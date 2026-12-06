@@ -27,8 +27,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rendered = Arc::new(AtomicBool::new(false));
     let report = Arc::clone(&rendered);
     let options = eframe::NativeOptions {
+        vsync: false,
         viewport: eframe::egui::ViewportBuilder::default()
-            .with_title("Cell Lab Rust - Evolution Sandbox")
+            .with_title(format!(
+                "Cell Lab Rust v{} - Evolution Sandbox",
+                env!("CARGO_PKG_VERSION")
+            ))
             .with_inner_size([1280.0, 820.0])
             .with_min_inner_size([960.0, 640.0]),
         ..Default::default()

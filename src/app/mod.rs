@@ -2,10 +2,12 @@ mod genome_editor;
 mod menu;
 mod plate;
 mod render;
+mod settings;
+mod simulation;
 mod theme;
 
 use cell_lab_rust::sim::{
-    CELL_LIMIT, CellKind, Challenge, DT, Experiment, Genome, PhysicsModel, PlateSummary, Profile,
+    CELL_LIMIT, CellKind, Challenge, Experiment, Genome, PhysicsModel, PlateSummary, Profile,
     Substrate, World, data_dir, list_saved_plates, load_plate_from, load_profile, plates_dir,
     profile_path, sanitize_filename, save_plate_to, save_profile,
 };
@@ -16,9 +18,14 @@ use plate::{
     MicroscopeEvent, PlateTab, SubstrateAction, Temperature, Tool, ToolbarAction,
     draw_microscope_tab, draw_plate_info_modal, draw_plate_toolbar, draw_substrate_tab,
 };
+use settings::{
+    AppSettings, draw_display_settings, draw_plate_bounds, draw_speed_settings,
+    draw_substrate_groups, load_settings, save_settings,
+};
+use simulation::{RunMode, SimulationRunner, SimulationState, observe_challenge};
 use std::{
     path::PathBuf,
-    sync::{Arc, atomic::AtomicBool},
+    sync::{Arc, Mutex, atomic::AtomicBool},
     time::Instant,
 };
 use theme::{
@@ -47,6 +54,12 @@ pub struct LabApp {
     tool: Tool,
     temperature: Temperature,
     resume_temperature: Temperature,
+    settings: AppSettings,
+    settings_file: PathBuf,
+    settings_open: bool,
+    controls_open: bool,
+    runner: Option<SimulationRunner>,
+    reset_clock: bool,
     zoom: f32,
     pan: Vec2,
     show_guides: bool,
@@ -56,7 +69,6 @@ pub struct LabApp {
     challenge_hold: f32,
     challenge_won: bool,
     seeds_left: usize,
-    accumulator: f32,
     status: String,
     error: bool,
     save_path: String,
@@ -67,7 +79,7 @@ pub struct LabApp {
     ui_smoke: bool,
     frames: usize,
     screenshot_requested: bool,
-    smoke_captures: u8,
+    smoke_captures: u16,
     rendered: Arc<AtomicBool>,
     started: Instant,
 }
@@ -83,10 +95,29 @@ impl LabApp {
 
     fn with_context(ctx: &egui::Context, ui_smoke: bool, rendered: Arc<AtomicBool>) -> Self {
         apply_theme(ctx);
+        let settings_file = data_dir().join("settings.json");
+        let (settings, settings_error) = match if ui_smoke {
+            Ok(AppSettings::default())
+        } else {
+            load_settings(&settings_file)
+        } {
+            Ok(settings) => (settings, None),
+            Err(error) => (AppSettings::default(), Some(error)),
+        };
+        ctx.set_zoom_factor(settings.ui_scale);
+        let show_guides = settings.show_guides;
         let profile_file = profile_path();
         let plates_folder = plates_dir();
-        let profile = load_profile(&profile_file);
-        let saved_plates = list_saved_plates(&plates_folder);
+        let profile = if ui_smoke {
+            Profile::default()
+        } else {
+            load_profile(&profile_file)
+        };
+        let saved_plates = if ui_smoke {
+            Vec::new()
+        } else {
+            list_saved_plates(&plates_folder)
+        };
         let save_path = data_dir()
             .join("sandbox.experiment.json")
             .to_string_lossy()
@@ -122,18 +153,23 @@ impl LabApp {
             tool: Tool::Synthesizer,
             temperature: Temperature::Observe,
             resume_temperature: Temperature::Observe,
+            settings,
+            settings_file,
+            settings_open: false,
+            controls_open: false,
+            runner: None,
+            reset_clock: false,
             zoom: 1.0,
             pan: Vec2::ZERO,
-            show_guides: false,
+            show_guides,
             selected_cell: None,
             tweezers_cell: None,
             challenge: None,
             challenge_hold: 0.0,
             challenge_won: false,
             seeds_left: 8,
-            accumulator: 0.0,
-            status: "Welcome to Cell Lab Rust. Choose a Challenge, open a New Plate, or browse the Gene Bank.".into(),
-            error: false,
+            error: settings_error.is_some(),
+            status: settings_error.unwrap_or_else(|| "Welcome to Cell Lab Rust. Choose a Challenge, open a New Plate, or browse the Gene Bank.".into()),
             save_path,
             json_modal_open: false,
             plate_info_open: false,
@@ -153,10 +189,40 @@ impl LabApp {
         self.error = error;
     }
 
-    fn persist_profile(&mut self) {
+    fn persist_profile(&mut self) -> bool {
         if let Err(e) = save_profile(&self.profile_file, &self.profile) {
             self.message(e, true);
+            false
+        } else {
+            true
         }
+    }
+
+    fn save_bank_genome(&mut self, genome: Genome) -> Result<(), String> {
+        if !genome.is_valid() {
+            return Err("Cannot save an invalid genome.".into());
+        }
+        let mut profile = self.profile.clone();
+        profile.save_genome(genome);
+        save_profile(&self.profile_file, &profile)?;
+        self.profile = profile;
+        Ok(())
+    }
+
+    fn delete_bank_genome(&mut self, index: usize, expected_name: &str) -> Result<(), String> {
+        let saved = self
+            .profile
+            .gene_bank
+            .get(index)
+            .ok_or("That saved genome no longer exists.")?;
+        if saved.name != expected_name {
+            return Err("The Gene Bank changed; select the genome again before deleting.".into());
+        }
+        let mut profile = self.profile.clone();
+        profile.delete_genome(index);
+        save_profile(&self.profile_file, &profile)?;
+        self.profile = profile;
+        Ok(())
     }
 
     fn refresh_saved_plates(&mut self) {
@@ -165,7 +231,7 @@ impl LabApp {
 
     fn start_challenge(&mut self, ch: Challenge) {
         self.challenge = Some(ch);
-        self.accumulator = 0.0;
+        self.reset_clock = true;
         self.world = ch.world();
         self.challenge_hold = 0.0;
         self.challenge_won = false;
@@ -207,7 +273,7 @@ impl LabApp {
         self.zoom = 1.0;
         self.pan = Vec2::ZERO;
         self.temperature = Temperature::Freeze;
-        self.accumulator = 0.0;
+        self.reset_clock = true;
         self.tool = Tool::Synthesizer;
         self.screen = Screen::Plate;
         self.plate_tab = if blank {
@@ -222,7 +288,7 @@ impl LabApp {
     }
 
     fn reset_plate(&mut self) {
-        self.accumulator = 0.0;
+        self.reset_clock = true;
         self.selected_cell = None;
         self.tweezers_cell = None;
         self.challenge_hold = 0.0;
@@ -276,7 +342,7 @@ impl LabApp {
     }
 
     fn open_experiment(&mut self, exp: Experiment) {
-        self.accumulator = 0.0;
+        self.reset_clock = true;
         self.genome = exp.genome;
         self.genome_editor.mode = self.genome.initial_mode;
         self.genome_editor.invalidate_preview();
@@ -337,18 +403,6 @@ impl LabApp {
                     }
                 }
             });
-        }
-
-        if self.screen == Screen::Plate && self.temperature != Temperature::Freeze {
-            let dt = ctx.input(|i| i.stable_dt).clamp(0.0, 0.1);
-            self.accumulator += dt * self.temperature.speed_multiplier();
-            let mut steps = 0;
-            while self.accumulator >= DT && steps < 90 {
-                self.advance();
-                self.accumulator -= DT;
-                steps += 1;
-            }
-            self.accumulator = self.accumulator.min(DT * 90.0);
         }
 
         if self.ui_smoke {
@@ -412,6 +466,46 @@ impl LabApp {
                         self.menu_tab = MenuTab::Experiments;
                     }
                     136 => capture("menu"),
+                    144 => {
+                        self.screen = Screen::Plate;
+                        self.plate_tab = PlateTab::Microscope;
+                        self.world = World::from_substrate(Substrate {
+                            nutrient_rate: 0.0,
+                            light_amount: 0.0,
+                            ..Substrate::default()
+                        });
+                        self.reset_clock = true;
+                        self.temperature = Temperature::Superspeed;
+                        self.settings.display_fps = 1;
+                        self.controls_open = true;
+                    }
+                    152 => capture("controls"),
+                    160 => self.settings_open = true,
+                    168 => capture("settings"),
+                    176 => {
+                        self.settings_open = false;
+                        self.controls_open = false;
+                        self.temperature = Temperature::Freeze;
+                        self.plate_tab = PlateTab::Genome;
+                        self.profile.gene_bank = vec![Genome::preset(2)];
+                        self.genome_editor.save_popup_open = true;
+                        self.genome_editor.mode = 0;
+                    }
+                    184 => capture("genome-save"),
+                    192 => {
+                        self.genome_editor.save_popup_open = false;
+                        self.genome_editor.load_popup_open = true;
+                    }
+                    200 => capture("genome-load"),
+                    208 => {
+                        self.genome_editor.load_popup_open = false;
+                        self.screen = Screen::MainMenu;
+                        self.advanced_draft.open = true;
+                        self.advanced_draft.substrate.cell_limit = 10000;
+                        self.advanced_draft.substrate.food_limit = 0;
+                        self.advanced_draft.substrate.dish_diameter = 1200.0;
+                    }
+                    216 => capture("advanced-plate"),
                     _ => {}
                 }
             } else if self.frames > 45 && !self.screenshot_requested {
@@ -450,6 +544,11 @@ impl LabApp {
                     "menu" => 32,
                     "illumination" => 64,
                     "legacy" => 128,
+                    "controls" => 256,
+                    "settings" => 512,
+                    "genome-save" => 1024,
+                    "genome-load" => 2048,
+                    "advanced-plate" => 4096,
                     _ => 0,
                 };
                 println!(
@@ -458,7 +557,7 @@ impl LabApp {
                     image.size[1],
                     self.world.cells.len()
                 );
-                if self.smoke_captures == if dump_dir.is_some() { 255 } else { 1 } {
+                if self.smoke_captures == if dump_dir.is_some() { 8191 } else { 1 } {
                     self.rendered
                         .store(true, std::sync::atomic::Ordering::Relaxed);
                     println!(
@@ -475,48 +574,180 @@ impl LabApp {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
         }
-        if self.ui_smoke
-            || (self.screen == Screen::Plate && self.temperature != Temperature::Freeze)
-        {
+        if self.ui_smoke {
             ctx.request_repaint_after(std::time::Duration::from_millis(16));
+        } else if self.screen == Screen::Plate && self.run_mode().is_some() {
+            ctx.request_repaint_after(self.settings.frame_interval());
         }
     }
 
     fn advance(&mut self) {
         self.world.step();
-        if let Some(ch) = self.challenge
-            && !self.challenge_won
-        {
-            if ch.satisfied(&self.world) {
-                self.challenge_hold += DT;
-                if self.challenge_hold >= 10.0 {
-                    self.challenge_won = true;
-                    let newly_solved = !self.profile.is_completed(ch);
-                    self.profile.mark_completed(ch);
-                    self.persist_profile();
-                    let unlocks = ch.unlocks();
-                    if newly_solved && !unlocks.is_empty() {
-                        let names: Vec<_> = unlocks.iter().map(|k| k.name()).collect();
-                        self.message(
-                            format!(
-                                "Challenge complete! Unlocked cell types: {}.",
-                                names.join(", ")
-                            ),
-                            false,
-                        );
-                    } else {
-                        self.message("Challenge complete! Organism sustained the goal.", false);
-                    }
-                }
+        if observe_challenge(
+            &self.world,
+            self.challenge,
+            &mut self.challenge_hold,
+            &mut self.challenge_won,
+        ) {
+            self.complete_challenge();
+        }
+    }
+
+    fn complete_challenge(&mut self) {
+        if let Some(ch) = self.challenge {
+            let newly_solved = !self.profile.is_completed(ch);
+            self.profile.mark_completed(ch);
+            if !self.persist_profile() {
+                return;
+            }
+            let unlocks = ch.unlocks();
+            if newly_solved && !unlocks.is_empty() {
+                let names: Vec<_> = unlocks.iter().map(|k| k.name()).collect();
+                self.message(
+                    format!(
+                        "Challenge complete! Unlocked cell types: {}.",
+                        names.join(", ")
+                    ),
+                    false,
+                );
             } else {
-                self.challenge_hold = 0.0;
+                self.message("Challenge complete! Organism sustained the goal.", false);
             }
         }
+    }
+
+    fn run_mode(&self) -> Option<RunMode> {
+        if self.screen != Screen::Plate {
+            return None;
+        }
+        match self.temperature {
+            Temperature::Freeze => None,
+            Temperature::Superspeed => Some(RunMode::Maximum),
+            Temperature::Custom => Some(RunMode::Rate(self.settings.custom_speed)),
+            temperature => Some(RunMode::Rate(f64::from(temperature.speed_multiplier()))),
+        }
+    }
+
+    fn run_frame(&mut self, ctx: &egui::Context) {
+        let shared = self
+            .runner
+            .as_ref()
+            .map(|runner| Arc::clone(&runner.shared));
+        let mut state = shared.as_ref().map(|shared| match shared.lock() {
+            Ok(state) => state,
+            Err(error) => {
+                self.temperature = Temperature::Freeze;
+                self.message("Simulation worker failed; the plate has been frozen.", true);
+                error.into_inner()
+            }
+        });
+        if let Some(state) = &mut state {
+            // The UI edits the authoritative world under the worker lock, never an older snapshot.
+            std::mem::swap(&mut self.world, &mut state.world);
+            self.challenge_hold = state.challenge_hold;
+            if state.challenge_won && !self.challenge_won {
+                self.challenge_won = true;
+                self.complete_challenge();
+            }
+        }
+        let settings_before = self.settings.clone();
+        let temperature_before = self.temperature;
+        let screen_before = self.screen;
+        self.draw_ui(ctx);
+        if self.screen != screen_before {
+            ctx.request_repaint();
+        }
+        if self.temperature == Temperature::Freeze && temperature_before != Temperature::Freeze {
+            self.resume_temperature = temperature_before;
+        }
+        if self.settings != settings_before {
+            if self.settings.is_valid() {
+                ctx.set_zoom_factor(self.settings.ui_scale);
+                if self.settings.show_guides != settings_before.show_guides {
+                    self.show_guides = self.settings.show_guides;
+                }
+                if !self.ui_smoke
+                    && let Err(error) = save_settings(&self.settings_file, &self.settings)
+                {
+                    self.message(format!("Settings applied, but not saved: {error}"), true);
+                }
+            } else {
+                self.settings = settings_before;
+                self.message(
+                    "Settings require positive FPS/speed and a UI scale from 0.5 to 3.",
+                    true,
+                );
+            }
+        }
+        if let Some(state) = &mut state {
+            let mode = self.run_mode().unwrap_or(state.mode);
+            if state.mode != mode || self.reset_clock {
+                state.epoch = state.epoch.wrapping_add(1);
+                state.mode = mode;
+            }
+            state.challenge = self.challenge;
+            state.challenge_hold = self.challenge_hold;
+            state.challenge_won = self.challenge_won;
+            std::mem::swap(&mut self.world, &mut state.world);
+        }
+        if self.run_mode().is_none()
+            && let Some(runner) = &self.runner
+        {
+            runner.request_stop();
+        }
+        drop(state);
+        match (self.run_mode(), self.runner.is_some()) {
+            (Some(mode), false) => {
+                let shared = Arc::new(Mutex::new(SimulationState {
+                    world: std::mem::replace(&mut self.world, World::empty()),
+                    challenge: self.challenge,
+                    challenge_hold: self.challenge_hold,
+                    challenge_won: self.challenge_won,
+                    mode,
+                    epoch: 1,
+                }));
+                match SimulationRunner::start(Arc::clone(&shared)) {
+                    Ok(runner) => self.runner = Some(runner),
+                    Err(error) => {
+                        let mut state = shared.lock().expect("worker was not started");
+                        std::mem::swap(&mut self.world, &mut state.world);
+                        self.temperature = Temperature::Freeze;
+                        self.message(error, true);
+                    }
+                }
+            }
+            (None, true) => {
+                if let Some(mut runner) = self.runner.take() {
+                    if let Err(error) = runner.stop() {
+                        self.message(error, true);
+                    }
+                    let mut state = match runner.shared.lock() {
+                        Ok(state) => state,
+                        Err(error) => {
+                            self.message("Simulation state was interrupted; inspect the frozen plate before saving.", true);
+                            error.into_inner()
+                        }
+                    };
+                    std::mem::swap(&mut self.world, &mut state.world);
+                    self.challenge_hold = state.challenge_hold;
+                }
+            }
+            _ => {}
+        }
+        self.reset_clock = false;
     }
 
     fn draw_modals(&mut self, ctx: &egui::Context) {
         show_help_popup(ctx, &mut self.help_popup);
         draw_plate_info_modal(ctx, &mut self.plate_info_open, &self.world);
+        if self.settings_open {
+            egui::Window::new("Settings")
+                .open(&mut self.settings_open)
+                .default_width(400.0)
+                .show(ctx, |ui| {
+                    draw_display_settings(ui, &mut self.settings);
+                });
+        }
 
         if self.json_modal_open {
             let mut open = true;
@@ -603,8 +834,8 @@ impl LabApp {
     }
 }
 
-impl eframe::App for LabApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+impl LabApp {
+    fn draw_ui(&mut self, ctx: &egui::Context) {
         self.tick(ctx);
 
         // Status footer bar
@@ -666,14 +897,25 @@ impl eframe::App for LabApp {
                     }
                     MenuAction::DuplicateGenomeToBank(g) => {
                         let name = g.name.clone();
-                        self.profile.save_genome(g);
-                        self.persist_profile();
-                        self.message(format!("Saved '{name}' to your Gene Bank."), false);
+                        match self.save_bank_genome(g) {
+                            Ok(()) => {
+                                self.message(format!("Saved '{name}' to your Gene Bank."), false)
+                            }
+                            Err(error) => self.message(error, true),
+                        }
                     }
                     MenuAction::DeleteBankGenome(idx) => {
-                        self.profile.delete_genome(idx);
-                        self.persist_profile();
-                        self.message("Removed genome from Gene Bank.", false);
+                        let result = self
+                            .profile
+                            .gene_bank
+                            .get(idx)
+                            .map(|g| g.name.clone())
+                            .ok_or_else(|| "That genome no longer exists.".to_string())
+                            .and_then(|name| self.delete_bank_genome(idx, &name));
+                        match result {
+                            Ok(()) => self.message("Removed genome from Gene Bank.", false),
+                            Err(error) => self.message(error, true),
+                        }
                     }
                     MenuAction::ToggleSandboxUnlock(val) => {
                         self.profile.sandbox_unlock_all = val;
@@ -682,6 +924,7 @@ impl eframe::App for LabApp {
                     MenuAction::OpenGuide => {
                         self.guide_open = true;
                     }
+                    MenuAction::OpenSettings => self.settings_open = true,
                 }
             }
             Screen::Plate => {
@@ -710,8 +953,110 @@ impl eframe::App for LabApp {
                     ToolbarAction::OpenJsonModal => self.json_modal_open = true,
                     ToolbarAction::SingleStep => self.advance(),
                     ToolbarAction::OpenGuide => self.guide_open = true,
+                    ToolbarAction::ToggleControls => self.controls_open = !self.controls_open,
+                    ToolbarAction::OpenSettings => self.settings_open = true,
                 }
 
+                if self.plate_tab == PlateTab::Microscope && self.controls_open {
+                    egui::SidePanel::right("simulation_controls")
+                        .default_width(330.0)
+                        .width_range(260.0..=500.0)
+                        .frame(egui::Frame::new().fill(theme::BG_CARD).inner_margin(12))
+                        .show(ctx, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.label(
+                                    RichText::new("Simulation controls")
+                                        .color(ACCENT_GOLD)
+                                        .strong(),
+                                );
+                                if ui.button("Close").clicked() {
+                                    self.controls_open = false;
+                                }
+                            });
+                            egui::ScrollArea::vertical().show(ui, |ui| {
+                                egui::CollapsingHeader::new("Speed")
+                                    .default_open(true)
+                                    .show(ui, |ui| {
+                                        if draw_speed_settings(
+                                            ui,
+                                            &mut self.temperature,
+                                            &mut self.settings,
+                                        ) {
+                                            self.advance();
+                                        }
+                                    });
+                                egui::CollapsingHeader::new("Display and settings").show(
+                                    ui,
+                                    |ui| {
+                                        draw_display_settings(ui, &mut self.settings);
+                                        if ui.button("Open Settings").clicked() {
+                                            self.settings_open = true;
+                                        }
+                                    },
+                                );
+                                let before = self.world.substrate.clone();
+                                let mut draft = before.clone();
+                                if self.challenge.is_some() {
+                                    ui.colored_label(
+                                        ACCENT_GOLD,
+                                        "Challenge-changing controls are locked.",
+                                    );
+                                }
+                                ui.add_enabled_ui(self.challenge.is_none(), |ui| {
+                                    egui::CollapsingHeader::new("Substrate")
+                                        .default_open(true)
+                                        .show(ui, |ui| {
+                                            draw_substrate_groups(ui, &mut draft);
+                                        });
+                                    egui::CollapsingHeader::new("Advanced plate settings")
+                                        .default_open(true)
+                                        .show(ui, |ui| {
+                                            draw_plate_bounds(ui, &mut draft);
+                                        });
+                                });
+                                if draft != before
+                                    && let Err(error) = self.world.apply_substrate(draft)
+                                {
+                                    self.message(error, true);
+                                }
+                                egui::CollapsingHeader::new("Live actions").show(ui, |ui| {
+                                    ui.label(format!(
+                                        "{} cells, {} food particles",
+                                        self.world.cells.len(),
+                                        self.world.food.len()
+                                    ));
+                                    ui.add_enabled_ui(self.challenge.is_none(), |ui| {
+                                        if ui.button("Add 100 food particles").clicked() {
+                                            self.world.feed(100);
+                                        }
+                                        if ui.button("Clear food particles").clicked() {
+                                            self.world.food.clear();
+                                        }
+                                        ui.horizontal(|ui| {
+                                            ui.label("Current nitrates:");
+                                            let mut nitrates = self.world.nitrates;
+                                            if ui
+                                                .add(
+                                                    egui::DragValue::new(&mut nitrates)
+                                                        .range(0.0..=f32::MAX),
+                                                )
+                                                .changed()
+                                            {
+                                                if nitrates.is_finite() && nitrates >= 0.0 {
+                                                    self.world.nitrates = nitrates;
+                                                } else {
+                                                    self.message(
+                                                        "Nitrates must be finite and nonnegative.",
+                                                        true,
+                                                    );
+                                                }
+                                            }
+                                        });
+                                    });
+                                });
+                            });
+                        });
+                }
                 egui::CentralPanel::default()
                     .frame(egui::Frame::new().fill(Color32::from_rgb(20, 24, 21)))
                     .show(ctx, |ui| match self.plate_tab {
@@ -726,6 +1071,7 @@ impl eframe::App for LabApp {
                                 &mut self.help_popup,
                             ) {
                                 SubstrateAction::None => {}
+                                SubstrateAction::Error(error) => self.message(error, true),
                                 SubstrateAction::OpenInfo => self.plate_info_open = true,
                                 SubstrateAction::ResetChallenge => self.reset_plate(),
                                 SubstrateAction::LoadSuggestedPreset => {
@@ -792,13 +1138,21 @@ impl eframe::App for LabApp {
                                         self.seeds_left = self.seeds_left.saturating_sub(added);
                                     }
                                     self.message(
-                                        format!("Synthesized {added} cells (max {CELL_LIMIT})."),
+                                        format!(
+                                            "Synthesized {added} cells (limit {}).",
+                                            settings::limit_label(self.world.substrate.cell_limit)
+                                        ),
                                         added == 0,
                                     );
                                 }
                                 MicroscopeEvent::AddFood => {
+                                    let before = self.world.food.len();
                                     self.world.feed(100);
-                                    self.message("Added 100 nutrient chunks.", false);
+                                    let added = self.world.food.len() - before;
+                                    self.message(
+                                        format!("Added {added} nutrient chunks."),
+                                        added == 0,
+                                    );
                                 }
                                 MicroscopeEvent::NextChallenge(next) => {
                                     self.start_challenge(next);
@@ -818,12 +1172,25 @@ impl eframe::App for LabApp {
                                 GenomeAction::None => {}
                                 GenomeAction::SaveToBank => {
                                     let name = self.genome.name.clone();
-                                    self.profile.save_genome(self.genome.clone());
-                                    self.persist_profile();
-                                    self.message(format!("Saved '{name}' to Gene Bank."), false);
+                                    match self.save_bank_genome(self.genome.clone()) {
+                                        Ok(()) => self.message(
+                                            format!("Saved '{name}' to Gene Bank."),
+                                            false,
+                                        ),
+                                        Err(error) => self.message(error, true),
+                                    }
                                 }
                                 GenomeAction::Loaded(name) => {
                                     self.message(format!("Loaded genome '{name}'."), false);
+                                }
+                                GenomeAction::DeleteFromBank(index, name) => {
+                                    match self.delete_bank_genome(index, &name) {
+                                        Ok(()) => self.message(
+                                            format!("Deleted saved genome '{name}'."),
+                                            false,
+                                        ),
+                                        Err(error) => self.message(error, true),
+                                    }
                                 }
                             }
                         }
@@ -832,6 +1199,12 @@ impl eframe::App for LabApp {
         }
 
         self.draw_modals(ctx);
+    }
+}
+
+impl eframe::App for LabApp {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.run_frame(ctx);
     }
 }
 
@@ -867,7 +1240,102 @@ mod tests {
                 .unwrap()
                 .as_nanos()
         ));
+        app.settings_file = app.profile_file.with_extension("settings.json");
+        app.settings = AppSettings::default();
         app
+    }
+
+    #[test]
+    fn deleting_bank_genomes_persists_without_touching_live_organisms_and_rolls_back_on_error() {
+        let mut app = test_app();
+        app.profile = Profile::default();
+        let saved = Genome::preset(2);
+        let name = saved.name.clone();
+        app.save_bank_genome(saved).unwrap();
+        let organisms = serde_json::to_string(&app.world.cells).unwrap();
+        let editor = app.genome.clone();
+        let original_path = app.profile_file.clone();
+        let blocker = original_path.with_extension("blocked");
+        std::fs::write(&blocker, "not a directory").unwrap();
+        app.profile_file = blocker.join("profile.json");
+        assert!(app.delete_bank_genome(0, &name).is_err());
+        assert_eq!(app.profile.gene_bank.len(), 1);
+        app.profile_file = original_path.clone();
+        assert!(app.delete_bank_genome(0, "stale selection").is_err());
+        app.delete_bank_genome(0, &name).unwrap();
+        assert!(load_profile(&original_path).gene_bank.is_empty());
+        assert_eq!(app.genome, editor);
+        assert_eq!(serde_json::to_string(&app.world.cells).unwrap(), organisms);
+        std::fs::remove_file(original_path).unwrap();
+        std::fs::remove_file(blocker).unwrap();
+    }
+
+    #[test]
+    fn low_fps_background_play_can_be_saved_frozen_and_reloaded_without_stale_worlds() {
+        let mut app = test_app();
+        app.start_new_plate(
+            Substrate {
+                nutrient_rate: 0.0,
+                light_amount: 0.0,
+                ..Substrate::default()
+            },
+            None,
+        );
+        app.temperature = Temperature::Superspeed;
+        app.plate_tab = PlateTab::Microscope;
+        app.settings.display_fps = 1;
+        app.controls_open = true;
+        let ctx = egui::Context::default();
+        let draw = |app: &mut LabApp, events: Vec<egui::Event>| {
+            ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        Vec2::new(1280.0, 820.0),
+                    )),
+                    events,
+                    ..Default::default()
+                },
+                |ctx| app.run_frame(ctx),
+            )
+        };
+        let _ = draw(&mut app, Vec::new());
+        let shared = Arc::clone(&app.runner.as_ref().unwrap().shared);
+        let deadline = Instant::now() + std::time::Duration::from_secs(5);
+        loop {
+            if shared.lock().unwrap().world.elapsed >= 2.0 {
+                break;
+            }
+            assert!(Instant::now() < deadline);
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        let _ = draw(
+            &mut app,
+            vec![egui::Event::Key {
+                key: egui::Key::Space,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+        );
+        assert!(app.runner.is_none());
+        assert_eq!(app.temperature, Temperature::Freeze);
+        assert_eq!(app.resume_temperature, Temperature::Superspeed);
+        assert!(app.world.elapsed >= 2.0);
+        let frozen = serde_json::to_string(&app.world).unwrap();
+        app.save_path = app
+            .profile_file
+            .with_extension("plate.json")
+            .to_string_lossy()
+            .into_owned();
+        app.save_json_path().unwrap();
+        let _ = draw(&mut app, Vec::new());
+        assert_eq!(serde_json::to_string(&app.world).unwrap(), frozen);
+        app.start_new_plate(Substrate::blank_plate(), None);
+        app.load_json_path().unwrap();
+        assert_eq!(serde_json::to_string(&app.world).unwrap(), frozen);
+        std::fs::remove_file(&app.save_path).unwrap();
     }
 
     #[test]
@@ -926,14 +1394,12 @@ mod tests {
     }
 
     #[test]
-    fn a_new_blank_plate_starts_frozen_empty_and_resets_pending_simulation_time() {
+    fn a_new_blank_plate_starts_frozen_empty() {
         let mut app = test_app();
-        app.accumulator = 0.8;
         app.start_new_plate(Substrate::blank_plate(), None);
         assert_eq!(app.temperature, Temperature::Freeze);
         assert!(app.world.cells.is_empty() && app.world.food.is_empty());
         assert_eq!(app.world.elapsed, 0.0);
-        assert_eq!(app.accumulator, 0.0);
         assert!(app.plate_tab == PlateTab::Substrate);
         assert_eq!(app.genome.modes[0].kind, CellKind::Phagocyte);
         app.advance();

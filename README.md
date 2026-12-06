@@ -33,9 +33,13 @@ Linux and macOS are not yet verified.
     reopen saved plates from `%LOCALAPPDATA%\CellLabRust\plates\` with cell count and age.
     New plates start empty and frozen on the Substrate tab; Quick Sandbox keeps
     the ready-to-use sunlit, nutrient-rich setup.
+    Advanced Plates include cell/food count limits and the petri dish diameter.
+    A count limit of **0 means unlimited**. Lowering a limit keeps existing
+    organisms/food, but blocks new additions until the count falls below it.
   - **Gene Bank**: Browse 12 built-in starter organisms and save/load your own genomes.
 - **Plate Workspace (`SUBSTRATE` / `MICROSCOPE` / `GENOME`)**:
-  - **Bright-field Optical Microscope**: Up to 1,200 cells, dynamic illumination field
+  - **Bright-field Optical Microscope**: 1,200 cells and 2,400 food particles by
+    default, with configurable or unlimited counts, dynamic illumination field
     tinting and curved, rotating light fields, coated nutrient drops, secretion plumes,
     hatched adhesin junctions, and distinct procedural organelles for all **17 cell types**:
     Phagocyte, Flagellocyte, Photocyte, Devorocyte, Lipocyte, Keratinocyte, Buoyocyte,
@@ -73,6 +77,31 @@ Linux and macOS are not yet verified.
     food, nitrates cycle, radiation, viscosity, dynamic & static friction, nutrient
     rate / chunk size / lumpiness / lump size / coating, salinity, light amount &
     light range and rotation, gravity, density, and density gradient.
+- **Live Simulation Controls**: In Microscope, click **Controls** to open the
+  right-hand panel. Expand/collapse **Speed**, **Display and settings**,
+  **Substrate**, **Advanced plate settings**, and **Live actions**. Substrate
+  subgroups separate dish rules, illumination, nutrients, and forces/fluid.
+  Numeric controls are not capped at the old slider maxima; finite/representable
+  physical values are required and normalized fractions still use 0-1.
+  Resizing confines existing contents to the new rim without scaling cell sizes.
+  Challenge-changing controls remain locked; speed and display controls remain available.
+- **Custom Speed and Superspeed**: A custom positive multiplier can exceed the
+  presets. **Superspeed** runs unthrottled on a background simulation thread,
+  bounded by actual CPU/memory performance, not by a per-frame step cap.
+  Simulation advances independently of the display FPS, including at **1 FPS**.
+  Pausing, live edits, saving, resetting and challenge checks use the authoritative
+  world; the worker stops on pause, leaving a plate, and closing the application.
+  Calibrated elapsed-time and cell-age counters retain rounding corrections so
+  long accelerated runs do not stall when a timestep becomes smaller than the
+  clock's floating-point precision. These corrections survive save/load.
+- **Settings**: The main-menu Settings button, Dish menu and live panel expose
+  display FPS, UI scale, and default guides. They persist in
+  `%LOCALAPPDATA%\CellLabRust\settings.json`. Input still redraws immediately,
+  even at a low idle display FPS.
+- **Gene Bank Management**: Both **Load Genome** and **Save Genome** dialogs expose
+  confirmed deletion of your saved organisms. Save lets you choose a new name or
+  explicitly replace an existing bank entry. Deleting a bank entry keeps living
+  cells and the active editor genome. Built-in starter organisms are read-only.
 
 | Control | Action |
 | --- | --- |
@@ -103,7 +132,8 @@ models keeps the organisms and settings, but resets the light phase and pending
 nutrient cluster; subsequent trajectories can differ. Light rotation is unavailable
 in Legacy mode. Challenge physics cannot be changed during play. Genomes alone do
 not select physics: synthesized cells and editor previews use the plate's model.
-Format v3 saves retain the selected model; formats v1 and v2 remain readable.
+Format v4 saves retain the selected model, count limits and dish diameter;
+formats v1-v3 remain readable with the historical default bounds.
 
 ### Simulation refinements (Calibrated)
 
@@ -111,8 +141,13 @@ Format v3 saves retain the selected model; formats v1 and v2 remain readable.
   mass supply. Lumps persist across individual emission ticks and save/load.
 - Coated nutrients require shell dissolution before ingestion.
 - Unequal division preserves the parent's center of mass.
+- Daughters begin close to the parent's position and receive opposing,
+  mass-weighted separation impulses instead of appearing at their final spacing.
+  Contact and bond corrections preserve their mass-weighted center.
 - Cells must be older than 0.5 simulated seconds before dividing; each daughter
   starts that maturation period again. Legacy keeps its immediate-division behavior.
+- With Mobile food disabled, ambient gravity, drift and residual velocity do not
+  move food; active Ciliocyte pushes still work. Legacy retains its recorded rules.
 - Food/cell neighbourhoods cover the full requested sensing or interaction radius,
   including across spatial-grid boundaries.
 - Cilia impulses are applied before consumed particles are removed, so they cannot
@@ -132,7 +167,8 @@ Both models share the UI and performance improvements: holding Boost works witho
 dragging and uses elapsed time rather than rendered-frame count; flat spatial bins
 replace per-bucket allocations; empty bond networks skip unnecessary maps; preview
 seeking reuses deterministic checkpoints; frozen screens/menus avoid continuous
-simulation repaints.
+simulation repaints. Running plates use a background worker independently of UI
+refresh rate, and challenge conditions are checked on every simulated step.
 
 ## Scope and provenance
 
@@ -213,15 +249,16 @@ cargo build --release --locked
 cargo run --release --locked --example benchmark
 ```
 
-The simulation smoke test verifies growth to the population cap after 60 simulated
+The simulation smoke test verifies growth to the default population cap after 60 simulated
 seconds plus JSON save/load round-trip validation. The native UI smoke test opens a
 real window, captures an egui framebuffer, checks dimensions, and exits cleanly.
 Set `CELL_LAB_UI_DUMP` to a local output directory to additionally capture the
 Microscope, Genome, Substrate, 960x640 editor displaying M40, 1,200-cell dish, rotating light field,
-Legacy physics controls, and menu as eight PPM
+Legacy physics controls, menu, live controls with Superspeed at 1 FPS, Settings,
+Save Genome, Load Genome, and Advanced Plate dialogs as thirteen PPM
 images. Every requested capture must succeed, and write errors fail the check.
 
-The 40 automated Windows tests cover mitosis and daughter modes, priority-weighted nutrient
+The 51 automated Windows tests cover mitosis and daughter modes, priority-weighted nutrient
 equilibrium, mirrored handedness, Keratinocyte neighbor shielding, coated-food
 lipase dissolution, Stereocyte directional gradients, Ciliocyte tangential sweeping,
 Genome Preview development, population and dish-boundary invariants, deterministic
@@ -234,6 +271,12 @@ rate/cluster invariants, deterministic cached preview seeking, calibrated light-
 samples, rotation, model switching, and legacy saves without physics/illumination
 metadata, M40 development/save-load, and preservation of 20-mode genomes and their
 mutation bounds, signal kinetics, Lipocyte insulation, and symmetric signal networks.
+Additional regressions reproduce immobile-food gravity and missing split impulses,
+exercise configurable/unlimited bounds and save/load after resizing, click deletion
+and confirmation in both genome dialogs, verify persistence rollback on errors,
+and check background progression, long-run clock/age continuation after save/load,
+low-FPS pause/save/load, per-step challenge tracking, persistent display settings,
+and advanced physics selection without stale main-selector overrides.
 A Windows x64 MSVC regression test checks full-state fingerprints from an
 independent build of published v0.3 (`07618f1`): three scenarios at four checkpoints
 and three preview timelines. All 15 normalized JSON snapshots were also compared

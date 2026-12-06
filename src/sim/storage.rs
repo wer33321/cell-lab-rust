@@ -1,11 +1,11 @@
 use crate::sim::challenges::Challenge;
 use crate::sim::genome::{CellKind, Genome};
-use crate::sim::world::{CELL_LIMIT, DISH_RADIUS, FOOD_LIMIT, World, length};
+use crate::sim::world::{World, length};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-pub const EXPERIMENT_VERSION: u32 = 3;
+pub const EXPERIMENT_VERSION: u32 = 4;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Experiment {
@@ -44,21 +44,21 @@ impl Experiment {
             || !world.substrate.is_valid()
             || !world.elapsed.is_finite()
             || world.elapsed < 0.0
+            || !world.elapsed_correction.is_finite()
+            || world.elapsed_correction.abs() > world.elapsed * f32::EPSILON + crate::sim::world::DT
             || !world.light_phase.is_finite()
             || !(0.0..std::f32::consts::TAU).contains(&world.light_phase)
             || !world.food_budget.is_finite()
             || !(0.0..=1.0).contains(&world.food_budget)
             || !world.nitrates.is_finite()
-            || !(0.0..=1000.0).contains(&world.nitrates)
+            || world.nitrates < 0.0
             || world.rng == 0
             || world.next_id == u64::MAX
-            || world.cells.len() > CELL_LIMIT
-            || world.food.len() > FOOD_LIMIT
-            || world.bonds.len() > CELL_LIMIT * 6
+            || world.bonds.len() > world.cells.len().saturating_mul(20)
             || world.food_cluster.as_ref().is_some_and(|cluster| {
                 cluster.center.iter().any(|v| !v.is_finite())
-                    || length(cluster.center) > DISH_RADIUS
-                    || !(1..=15).contains(&cluster.remaining)
+                    || length(cluster.center) > world.radius()
+                    || cluster.remaining == 0
             })
         {
             return Err("Experiment contains invalid genome or substrate values".into());
@@ -71,11 +71,13 @@ impl Experiment {
                 || !(0.0..=100.0).contains(&cell.mass)
                 || !cell.age.is_finite()
                 || cell.age < 0.0
+                || !cell.age_correction.is_finite()
+                || cell.age_correction.abs() > cell.age * f32::EPSILON + crate::sim::world::DT
                 || !cell.angle.is_finite()
                 || !cell.angular_vel.is_finite()
                 || cell.vel.iter().any(|v| !v.is_finite())
                 || !cell.pos.iter().all(|p| p.is_finite())
-                || length(cell.pos) > DISH_RADIUS + 1.0
+                || length(cell.pos) > world.radius() + 1.0
                 || cell.signals.iter().any(|s| !s.is_finite())
                 || cell.id == 0
                 || cell.id >= world.next_id
@@ -90,7 +92,7 @@ impl Experiment {
                 || !f.mass.is_finite()
                 || f.mass <= 0.0
                 || !f.coating.is_finite()
-                || length(f.pos) > DISH_RADIUS + 1.0
+                || length(f.pos) > world.radius() + 1.0
         }) || world
             .bonds
             .iter()

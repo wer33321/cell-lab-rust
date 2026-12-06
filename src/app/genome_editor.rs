@@ -20,6 +20,8 @@ pub struct GenomeEditorState {
     pub snap_values: bool,
     pub show_mode_labels: bool,
     pub load_popup_open: bool,
+    pub save_popup_open: bool,
+    pending_delete: Option<(usize, String)>,
     pub physics_model: PhysicsModel,
     preview: DevelopmentPreview,
     fit_requested: bool,
@@ -36,6 +38,8 @@ impl Default for GenomeEditorState {
             snap_values: true,
             show_mode_labels: false,
             load_popup_open: false,
+            save_popup_open: false,
+            pending_delete: None,
             physics_model: PhysicsModel::Calibrated,
             preview: DevelopmentPreview::default(),
             fit_requested: true,
@@ -47,6 +51,7 @@ pub enum GenomeAction {
     None,
     SaveToBank,
     Loaded(String),
+    DeleteFromBank(usize, String),
 }
 
 impl GenomeEditorState {
@@ -109,20 +114,34 @@ impl GenomeEditorState {
             });
 
         // Gene Bank / Starter Load Modal
-        if self.load_popup_open {
+        if self.load_popup_open || self.save_popup_open {
+            let saving = self.save_popup_open;
             let mut open = true;
-            egui::Window::new(RichText::new("Load Genome").color(ACCENT_GOLD).strong())
+            egui::Window::new(RichText::new(if saving { "Save Genome" } else { "Load Genome" }).color(ACCENT_GOLD).strong())
                 .open(&mut open)
+                .fade_in(false)
                 .collapsible(false)
                 .resizable(true)
                 .default_size([460.0, 440.0])
                 .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
                 .show(ctx, |ui| {
+                    if saving {
+                        ui.horizontal(|ui| {
+                            ui.label("Save as:");
+                            ui.add(egui::TextEdit::singleline(&mut genome.name).char_limit(60));
+                        });
+                        let replacing = profile.gene_bank.iter().any(|saved| saved.name == genome.name);
+                        if ui.add_enabled(genome.is_valid(), egui::Button::new(if replacing { "Replace saved genome" } else { "Save to Gene Bank" })).clicked() {
+                            action = GenomeAction::SaveToBank;
+                        }
+                        ui.label(RichText::new("Select a bank name to replace it, or enter a new name. Deleting a saved genome does not erase the active editor or living cells.").small().color(TEXT_MUTED));
+                        green_divider(ui);
+                    }
                     egui::ScrollArea::vertical().show(ui, |ui| {
                         if !profile.gene_bank.is_empty() {
                             ui.label(RichText::new("Your Gene Bank").color(ACCENT_GOLD).strong());
                             ui.add_space(4.0);
-                            for saved in &profile.gene_bank {
+                            for (index, saved) in profile.gene_bank.iter().enumerate() {
                                 let allowed = !in_challenge
                                     || genome_uses_only_unlocked(saved, profile, true);
                                 ui.horizontal(|ui| {
@@ -132,11 +151,18 @@ impl GenomeEditorState {
                                             .min_size(Vec2::new(180.0, 26.0)),
                                     );
                                     if btn.clicked() {
-                                        *genome = saved.clone();
-                                        self.mode = genome.initial_mode;
-                                        self.invalidate_preview();
-                                        action = GenomeAction::Loaded(saved.name.clone());
-                                        self.load_popup_open = false;
+                                        if saving {
+                                            genome.name = saved.name.clone();
+                                        } else {
+                                            *genome = saved.clone();
+                                            self.mode = genome.initial_mode;
+                                            self.invalidate_preview();
+                                            action = GenomeAction::Loaded(saved.name.clone());
+                                            self.load_popup_open = false;
+                                        }
+                                    }
+                                    if ui.button("Delete...").clicked() {
+                                        self.pending_delete = Some((index, saved.name.clone()));
                                     }
                                     if !allowed {
                                         ui.label(
@@ -149,6 +175,7 @@ impl GenomeEditorState {
                             }
                             green_divider(ui);
                         }
+                        if !saving {
                         ui.label(
                             RichText::new("Starter Genomes")
                                 .color(ACCENT_GREEN)
@@ -180,10 +207,38 @@ impl GenomeEditorState {
                                 ui.label(RichText::new(summary).size(11.5).color(TEXT_MUTED));
                             });
                         }
+                        ui.label(RichText::new("Built-in starter genomes are read-only and cannot be deleted.").small().color(TEXT_MUTED));
+                        }
                     });
                 });
             if !open {
                 self.load_popup_open = false;
+                self.save_popup_open = false;
+            }
+        }
+        if let Some((index, name)) = self.pending_delete.clone() {
+            let mut open = true;
+            egui::Window::new("Delete saved genome?")
+                .open(&mut open)
+                .fade_in(false)
+                .collapsible(false)
+                .resizable(false)
+                .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+                .show(ctx, |ui| {
+                    ui.label(format!("Delete '{name}' from your Gene Bank?"));
+                    ui.label("Living cells and the active editor genome will be kept.");
+                    ui.horizontal(|ui| {
+                        if ui.button("Cancel").clicked() {
+                            self.pending_delete = None;
+                        }
+                        if ui.button("Delete permanently").clicked() {
+                            action = GenomeAction::DeleteFromBank(index, name.clone());
+                            self.pending_delete = None;
+                        }
+                    });
+                });
+            if !open {
+                self.pending_delete = None;
             }
         }
 
@@ -351,7 +406,7 @@ impl GenomeEditorState {
         in_challenge: bool,
         help_popup: &mut Option<HelpPopup>,
     ) -> GenomeAction {
-        let mut action = GenomeAction::None;
+        let action = GenomeAction::None;
         let reachable = reachable_modes(genome);
         self.mode = self.mode.min(genome.modes.len() - 1);
 
@@ -362,7 +417,8 @@ impl GenomeEditorState {
                 .on_hover_text("Save this genome to your Gene Bank")
                 .clicked()
             {
-                action = GenomeAction::SaveToBank;
+                self.save_popup_open = true;
+                self.load_popup_open = false;
             }
             if ui
                 .add(egui::Button::new("  Load  ").fill(BG_CARD))
@@ -370,6 +426,7 @@ impl GenomeEditorState {
                 .clicked()
             {
                 self.load_popup_open = true;
+                self.save_popup_open = false;
             }
             ui.add_space(6.0);
             help_label(
@@ -1083,6 +1140,113 @@ pub fn genome_uses_only_unlocked(genome: &Genome, profile: &Profile, in_challeng
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn both_genome_dialogs_require_confirmation_before_deleting_bank_entries() {
+        fn render(
+            ctx: &egui::Context,
+            editor: &mut GenomeEditorState,
+            genome: &mut Genome,
+            profile: &Profile,
+            events: Vec<egui::Event>,
+        ) -> (egui::FullOutput, GenomeAction) {
+            let mut action = GenomeAction::None;
+            let output = ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        Vec2::new(1280.0, 820.0),
+                    )),
+                    events,
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        action = editor.ui(ctx, ui, genome, profile, false, &mut None);
+                    });
+                },
+            );
+            (output, action)
+        }
+        fn button_center(output: &egui::FullOutput, label: &str) -> egui::Pos2 {
+            output
+                .shapes
+                .iter()
+                .find_map(|shape| match &shape.shape {
+                    egui::Shape::Text(text) if text.galley.text() == label => {
+                        Some(text.pos + text.galley.rect.center().to_vec2())
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("Missing visible button: {label}"))
+        }
+        for saving in [false, true] {
+            let ctx = egui::Context::default();
+            ctx.style_mut(|style| style.animation_time = 0.0);
+            let mut editor = GenomeEditorState {
+                save_popup_open: saving,
+                load_popup_open: !saving,
+                ..Default::default()
+            };
+            let profile = Profile {
+                gene_bank: vec![Genome::preset(2)],
+                ..Default::default()
+            };
+            let mut genome = Genome::preset(0);
+            let original = genome.clone();
+            let _ = render(&ctx, &mut editor, &mut genome, &profile, Vec::new());
+            let (output, _) = render(&ctx, &mut editor, &mut genome, &profile, Vec::new());
+            let delete = button_center(&output, "Delete...");
+            let pointer = |pos, pressed| {
+                vec![
+                    egui::Event::PointerMoved(pos),
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ]
+            };
+            let _ = render(
+                &ctx,
+                &mut editor,
+                &mut genome,
+                &profile,
+                pointer(delete, true),
+            );
+            let (_, action) = render(
+                &ctx,
+                &mut editor,
+                &mut genome,
+                &profile,
+                pointer(delete, false),
+            );
+            assert!(matches!(action, GenomeAction::None));
+            assert!(editor.pending_delete.is_some());
+            let _ = render(&ctx, &mut editor, &mut genome, &profile, Vec::new());
+            let (output, _) = render(&ctx, &mut editor, &mut genome, &profile, Vec::new());
+            let confirm = button_center(&output, "Delete permanently");
+            let _ = render(
+                &ctx,
+                &mut editor,
+                &mut genome,
+                &profile,
+                pointer(confirm, true),
+            );
+            let (_, action) = render(
+                &ctx,
+                &mut editor,
+                &mut genome,
+                &profile,
+                pointer(confirm, false),
+            );
+            assert!(
+                matches!(action, GenomeAction::DeleteFromBank(0, name) if name == profile.gene_bank[0].name)
+            );
+            assert_eq!(genome, original);
+        }
+    }
 
     #[test]
     fn loading_a_twenty_mode_genome_after_editing_mode_forty_preserves_its_data() {

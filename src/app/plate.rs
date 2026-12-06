@@ -1,10 +1,11 @@
 use crate::app::render::{RenderOptions, draw_world};
+use crate::app::settings::{draw_plate_bounds, draw_substrate_groups, limit_label};
 use crate::app::theme::{
     ACCENT_GOLD, ACCENT_GREEN, BG_BAR, BG_CARD, BORDER_GREEN, ERROR_RED, HelpPopup, TEXT_MUTED,
     TEXT_PRIMARY, badge, card_frame, green_divider, help_label, parameter_controls,
     parameter_slider, tab_button, zoom_at,
 };
-use cell_lab_rust::sim::{CELL_LIMIT, Challenge, Genome, PhysicsModel, World, distance};
+use cell_lab_rust::sim::{Challenge, Genome, PhysicsModel, World, distance};
 use eframe::egui::{self, Color32, Pos2, RichText, Sense, Stroke, Vec2};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -70,15 +71,19 @@ pub enum Temperature {
     Observe,
     Incubate,
     Turbo,
+    Custom,
+    Superspeed,
 }
 
 impl Temperature {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 7] = [
         Self::Freeze,
         Self::SlowObserve,
         Self::Observe,
         Self::Incubate,
         Self::Turbo,
+        Self::Custom,
+        Self::Superspeed,
     ];
 
     pub fn label(self) -> &'static str {
@@ -88,6 +93,8 @@ impl Temperature {
             Self::Observe => "Observe (1x)",
             Self::Incubate => "Incubate (6x)",
             Self::Turbo => "Turbo (14x)",
+            Self::Custom => "Custom speed",
+            Self::Superspeed => "Superspeed (maximum throughput)",
         }
     }
 
@@ -98,6 +105,8 @@ impl Temperature {
             Self::Observe => "Observe",
             Self::Incubate => "Incubate",
             Self::Turbo => "Turbo",
+            Self::Custom => "Custom",
+            Self::Superspeed => "Superspeed",
         }
     }
 
@@ -108,6 +117,7 @@ impl Temperature {
             Self::Observe => 1.0,
             Self::Incubate => 6.0,
             Self::Turbo => 14.0,
+            Self::Custom | Self::Superspeed => 0.0,
         }
     }
 }
@@ -121,6 +131,8 @@ pub enum ToolbarAction {
     OpenJsonModal,
     SingleStep,
     OpenGuide,
+    ToggleControls,
+    OpenSettings,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -186,6 +198,9 @@ pub fn draw_plate_toolbar(
                     if *temp == Temperature::Freeze && ui.button("Step").clicked() {
                         action = ToolbarAction::SingleStep;
                     }
+                    if *tab == PlateTab::Microscope && ui.button("Controls").clicked() {
+                        action = ToolbarAction::ToggleControls;
+                    }
 
                     // Tool dropdown
                     egui::ComboBox::from_id_salt("tool_combo")
@@ -200,6 +215,10 @@ pub fn draw_plate_toolbar(
 
                     // Dish actions menu button
                     ui.menu_button("Dish", |ui| {
+                        if ui.button("Settings...").clicked() {
+                            action = ToolbarAction::OpenSettings;
+                            ui.close();
+                        }
                         if !in_challenge && ui.button("Save Plate to Experiments").clicked() {
                             action = ToolbarAction::SavePlate;
                             ui.close();
@@ -221,12 +240,14 @@ pub fn draw_plate_toolbar(
                     });
 
                     ui.add_space(6.0);
-                    ui.label(
-                        RichText::new(format!("{cell_count} cells  |  {age_hours:.2} h"))
-                            .monospace()
-                            .size(12.0)
-                            .color(TEXT_MUTED),
-                    );
+                    if ctx.content_rect().width() >= 1100.0 {
+                        ui.label(
+                            RichText::new(format!("{cell_count} cells  |  {age_hours:.2} h"))
+                                .monospace()
+                                .size(12.0)
+                                .color(TEXT_MUTED),
+                        );
+                    }
                 });
             });
         });
@@ -239,6 +260,7 @@ pub enum SubstrateAction {
     OpenInfo,
     LoadSuggestedPreset,
     ResetChallenge,
+    Error(String),
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -268,7 +290,7 @@ pub fn draw_substrate_tab(
                                 "Age: {:.2} h   |   Cells: {} / {}   |   Food: {:.1} ({} chunks)   |   Bonds: {}",
                                 world.age_hours(),
                                 world.cells.len(),
-                                CELL_LIMIT,
+                                limit_label(world.substrate.cell_limit),
                                 world.total_food_mass(),
                                 world.food.len(),
                                 world.bonds.len()
@@ -388,9 +410,18 @@ pub fn draw_substrate_tab(
                                 "Legacy preserves v0.3 simulation dynamics. Calibrated applies the new rules. Switching can change how existing organisms develop.",
                             );
                     });
+                    world.set_physics_model(physics_model);
+                    let before = world.substrate.clone();
+                    let mut draft = before.clone();
+                    egui::CollapsingHeader::new("Advanced plate settings and unrestricted inputs")
+                        .show(ui, |ui| {
+                            draw_plate_bounds(ui, &mut draft);
+                            draw_substrate_groups(ui, &mut draft);
+                        });
+                    if draft != before && let Err(error) = world.apply_substrate(draft) {
+                        action = SubstrateAction::Error(error);
+                    }
                 });
-                world.set_physics_model(physics_model);
-
                 green_divider(ui);
 
                 // Two-column Substrate Controls
@@ -443,7 +474,7 @@ pub fn draw_substrate_tab(
                             &mut sub.mobile_food,
                             "Mobile food",
                             "Mobile food",
-                            "Nutrient particles gently drift through the fluid instead of staying stationary.",
+                            "Calibrated: enables ambient drift and gravity for food. When disabled, food stays fixed unless actively pushed by cells. Legacy preserves v0.3 food motion.",
                             help_popup,
                         );
                         check_help(
@@ -789,7 +820,10 @@ pub fn draw_microscope_tab(
                     );
                 } else {
                     event = MicroscopeEvent::Status(
-                        format!("Place cells inside the dish rim (max {CELL_LIMIT} cells)."),
+                        format!(
+                            "Place cells inside the dish rim (cell limit: {}).",
+                            limit_label(world.substrate.cell_limit)
+                        ),
                         true,
                     );
                 }
@@ -1194,7 +1228,7 @@ pub fn draw_plate_info_modal(ctx: &egui::Context, open: &mut bool, world: &World
         ui.label(format!(
             "Living cells: {} / {}",
             world.cells.len(),
-            CELL_LIMIT
+            limit_label(world.substrate.cell_limit)
         ));
         ui.label(format!("Adhesin bonds: {}", world.bonds.len()));
         ui.label(format!(
@@ -1247,6 +1281,88 @@ fn _keep_unused_color_import() -> Color32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn advanced_substrate_physics_selection_is_not_overwritten_by_the_main_selector() {
+        fn render(
+            ctx: &egui::Context,
+            world: &mut World,
+            events: Vec<egui::Event>,
+        ) -> egui::FullOutput {
+            ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        Pos2::ZERO,
+                        Vec2::new(1280.0, 1200.0),
+                    )),
+                    events,
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        draw_substrate_tab(ui, world, None, 0.0, false, 8, &mut None);
+                    });
+                },
+            )
+        }
+        fn last_label(output: &egui::FullOutput, label: &str) -> Pos2 {
+            output
+                .shapes
+                .iter()
+                .filter_map(|shape| match &shape.shape {
+                    egui::Shape::Text(text) if text.galley.text() == label => {
+                        Some(text.pos + text.galley.rect.center().to_vec2())
+                    }
+                    _ => None,
+                })
+                .max_by(|a, b| a.y.total_cmp(&b.y))
+                .unwrap_or_else(|| panic!("Missing visible control: {label}"))
+        }
+        fn click(ctx: &egui::Context, world: &mut World, pos: Pos2) {
+            for pressed in [true, false] {
+                let _ = render(
+                    ctx,
+                    world,
+                    vec![
+                        egui::Event::PointerMoved(pos),
+                        egui::Event::PointerButton {
+                            pos,
+                            button: egui::PointerButton::Primary,
+                            pressed,
+                            modifiers: egui::Modifiers::NONE,
+                        },
+                    ],
+                );
+            }
+        }
+        let ctx = egui::Context::default();
+        ctx.style_mut(|style| style.animation_time = 0.0);
+        let mut world = World::empty();
+        world.set_physics_model(PhysicsModel::LegacyV03);
+        let _ = render(&ctx, &mut world, Vec::new());
+        let output = render(&ctx, &mut world, Vec::new());
+        click(
+            &ctx,
+            &mut world,
+            last_label(&output, "Advanced plate settings and unrestricted inputs"),
+        );
+        let _ = render(&ctx, &mut world, Vec::new());
+        let output = render(&ctx, &mut world, Vec::new());
+        click(
+            &ctx,
+            &mut world,
+            last_label(&output, PhysicsModel::LegacyV03.label()),
+        );
+        let output = render(&ctx, &mut world, Vec::new());
+        click(
+            &ctx,
+            &mut world,
+            last_label(&output, PhysicsModel::Calibrated.label()),
+        );
+        assert_eq!(world.substrate.physics_model, PhysicsModel::Calibrated);
+        let _ = render(&ctx, &mut world, Vec::new());
+        assert_eq!(world.substrate.physics_model, PhysicsModel::Calibrated);
+    }
 
     #[test]
     fn opening_substrate_settings_does_not_modify_parameters() {

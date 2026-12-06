@@ -269,6 +269,169 @@ mod tests {
     }
 
     #[test]
+    fn reported_immobile_food_ignores_gravity_and_residual_velocity() {
+        let mut world = World::from_substrate(Substrate {
+            gravity: 1.0,
+            nutrient_rate: 0.0,
+            mobile_food: false,
+            ..Substrate::default()
+        });
+        world.food.push(FoodParticle {
+            pos: [20.0, -30.0],
+            vel: [4.0, 12.0],
+            mass: 0.5,
+            coating: 0.0,
+        });
+        for _ in 0..60 {
+            world.step();
+        }
+        assert_eq!(world.food[0].pos, [20.0, -30.0]);
+        assert_eq!(world.food[0].vel, [0.0; 2]);
+        world.substrate.mobile_food = true;
+        for _ in 0..60 {
+            world.step();
+        }
+        assert!(world.food[0].pos[1] > -30.0);
+    }
+
+    #[test]
+    fn long_superspeed_runs_keep_time_and_cell_age_advancing_after_save_load() {
+        let mut world = World::from_substrate(Substrate {
+            nutrient_rate: 0.0,
+            light_amount: 0.0,
+            cell_aging: false,
+            ..Substrate::default()
+        });
+        let mut genome = Genome::default();
+        genome.modes[0].split_mass = 4.0;
+        world.seed(&genome, 0, [0.0; 2]);
+        world.elapsed = 524288.0;
+        world.cells[0].age = world.elapsed;
+        let start = world.elapsed;
+        for _ in 0..20 {
+            world.step();
+        }
+        assert!(world.elapsed > start + 0.25);
+        assert!(world.cells[0].age > start + 0.25);
+        let json = Experiment::new(genome, world.clone()).to_json().unwrap();
+        let mut restored = Experiment::from_json(&json).unwrap().world;
+        for _ in 0..100 {
+            world.step();
+            restored.step();
+        }
+        assert!((world.elapsed - start - 2.0).abs() < 0.1);
+        assert!((world.cells[0].age - start - 2.0).abs() < 0.1);
+        assert_eq!(
+            serde_json::to_string(&restored).unwrap(),
+            serde_json::to_string(&world).unwrap()
+        );
+    }
+
+    #[test]
+    fn reported_division_separates_daughters_with_conserved_momentum() {
+        let mut world = World::from_substrate(Substrate {
+            light_amount: 0.0,
+            nutrient_rate: 0.0,
+            viscosity: 0.0,
+            dynamic_friction: 0.0,
+            static_friction: 1.0,
+            cell_aging: false,
+            ..Substrate::default()
+        });
+        let mut genome = Genome::default();
+        genome.modes[0].make_adhesin = false;
+        genome.modes[0].split_mass = 0.8;
+        genome.modes[0].split_ratio = 0.2;
+        genome.modes[0].daughters = [1, 2];
+        genome.modes[1].split_mass = 4.0;
+        genome.modes[2].split_mass = 4.0;
+        world.seed_with_angle(&genome, 0, [0.0; 2], Some(0.0));
+        world.cells[0].mass = 2.0;
+        world.cells[0].age = 1.0;
+        world.step();
+        assert_eq!(world.cells.len(), 2);
+        let a = &world.cells[0];
+        let b = &world.cells[1];
+        assert!(a.vel[0] < -1.0 && b.vel[0] > 1.0);
+        assert!((a.mass * a.vel[0] + b.mass * b.vel[0]).abs() < 0.0001);
+        let separation = distance(a.pos, b.pos);
+        assert!(separation < a.radius() + b.radius());
+        for _ in 0..30 {
+            world.step();
+        }
+        assert!(distance(world.cells[0].pos, world.cells[1].pos) > separation + 5.0);
+    }
+
+    #[test]
+    fn advanced_plate_limits_resize_and_uncapped_values_survive_save_load() {
+        let mut world = World::from_substrate(Substrate {
+            cell_limit: 3,
+            food_limit: 5,
+            dish_diameter: 1600.0,
+            light_amount: 4.0,
+            light_rotation: -2.0,
+            viscosity: 8.0,
+            nutrient_rate: 0.0,
+            nutrient_chunk_size: 4.0,
+            nutrient_lump_size: 100,
+            gravity: 2.0,
+            density: 3.0,
+            max_age_hours: 100.0,
+            initial_nitrates: 2000.0,
+            ..Substrate::default()
+        });
+        assert!(world.substrate.is_valid());
+        assert_eq!(world.sprinkle(&Genome::default(), 0, 8), 3);
+        world.feed(8);
+        assert_eq!(world.food.len(), 5);
+        let mut settings = world.substrate.clone();
+        settings.cell_limit = 2;
+        settings.food_limit = 3;
+        world.apply_substrate(settings).unwrap();
+        assert_eq!(world.cells.len(), 3);
+        assert_eq!(world.food.len(), 5);
+        assert_eq!(world.sprinkle(&Genome::default(), 0, 1), 0);
+        world.feed(1);
+        let experiment = Experiment::new(Genome::default(), world.clone());
+        let restored = Experiment::from_json(&experiment.to_json().unwrap()).unwrap();
+        assert_eq!(restored.world.substrate, world.substrate);
+        assert_eq!(restored.world.cells.len(), 3);
+
+        let mut settings = world.substrate.clone();
+        settings.cell_limit = 0;
+        settings.food_limit = 0;
+        world.apply_substrate(settings).unwrap();
+        assert_eq!(world.sprinkle(&Genome::default(), 0, 1200), 1200);
+        world.feed(2500);
+        assert_eq!(world.cells.len(), 1203);
+        assert_eq!(world.food.len(), 2505);
+        let mut settings = world.substrate.clone();
+        settings.dish_diameter = 400.0;
+        world.apply_substrate(settings).unwrap();
+        assert!(
+            world
+                .cells
+                .iter()
+                .all(|c| length(c.pos) + c.radius() <= 200.01)
+        );
+        assert!(world.food.iter().all(|f| length(f.pos) <= 197.01));
+        let serialized = Experiment::new(Genome::default(), world.clone())
+            .to_json()
+            .unwrap();
+        let mut restored = Experiment::from_json(&serialized).unwrap().world;
+        restored.step();
+        world.step();
+        assert_eq!(
+            serde_json::to_string(&restored).unwrap(),
+            serde_json::to_string(&world).unwrap()
+        );
+        assert!(world.nitrates > 1000.0);
+        let mut invalid = world.substrate.clone();
+        invalid.dish_diameter = 0.0;
+        assert!(world.apply_substrate(invalid).is_err());
+    }
+
+    #[test]
     fn twenty_mode_saves_keep_their_mutation_bounds_and_reject_missing_modes() {
         let mut genome = Genome::default();
         genome.modes.truncate(20);
@@ -726,7 +889,7 @@ mod tests {
         exp.world.light_phase = f32::NAN;
         assert!(exp.to_json().is_err());
         exp.world.light_phase = 0.0;
-        exp.world.substrate.light_rotation = 2.0;
+        exp.world.substrate.light_rotation = f32::NAN;
         assert!(exp.to_json().is_err());
         exp.world.substrate.light_rotation = 0.0;
         exp.version = 99;
@@ -816,9 +979,16 @@ mod tests {
             let object = value.as_object_mut().unwrap();
             object.remove("light_phase");
             object.remove("food_cluster");
+            object.remove("elapsed_correction");
             let substrate = object["substrate"].as_object_mut().unwrap();
             substrate.remove("physics_model");
             substrate.remove("light_rotation");
+            substrate.remove("cell_limit");
+            substrate.remove("food_limit");
+            substrate.remove("dish_diameter");
+            for cell in object["cells"].as_array_mut().unwrap() {
+                cell.as_object_mut().unwrap().remove("age_correction");
+            }
             value
                 .to_string()
                 .bytes()
