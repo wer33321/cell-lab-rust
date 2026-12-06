@@ -4,7 +4,9 @@ use std::f32::consts::{PI, TAU};
 pub const MODE_COUNT: usize = 40;
 pub(crate) const LEGACY_MODE_COUNT: usize = 20;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 pub enum CellKind {
     #[default]
     #[serde(alias = "Photosynthetic")]

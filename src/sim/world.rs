@@ -226,7 +226,7 @@ impl World {
 
     pub fn apply_substrate(&mut self, substrate: Substrate) -> Result<(), String> {
         if !substrate.is_valid() {
-            return Err("Settings require finite, physically valid values; fractions must remain between 0 and 1.".into());
+            return Err("Settings require finite, physically valid values; fractions must remain between 0 and 1 and cell multipliers between 0 and 1000.".into());
         }
         let radius = substrate.dish_diameter * 0.5;
         if self.cells.iter().any(|cell| cell.radius() > radius) {
@@ -595,7 +595,9 @@ impl World {
                         let d = distance(pos, snap_pos[j]);
                         let reach = rad + snap_rad[j] + 5.0;
                         if d < reach {
-                            shade += (1.0 - d / reach) * 0.22;
+                            shade += (1.0 - d / reach)
+                                * 0.22
+                                * self.substrate.cell_tuning.photocyte_shading;
                         }
                     }
                 }
@@ -607,7 +609,8 @@ impl World {
                 let fwd = [angle.cos(), angle.sin()];
                 let right = [-fwd[1], fwd[0]];
                 let stereo = mode.kind == CellKind::Stereocyte;
-                let range = 72.0;
+                let range =
+                    (72.0 * self.substrate.cell_tuning.sensing_range).min(dish_radius * 2.0);
                 match mode.sense_target {
                     SenseTarget::Food => {
                         let mut sum = 0.0_f32;
@@ -699,7 +702,8 @@ impl World {
             // Phagocyte eating
             let mut food_gain = 0.0_f32;
             if mode.kind == CellKind::Phagocyte {
-                let reach = rad + 5.2;
+                let reach =
+                    (rad + 5.2 * self.substrate.cell_tuning.phagocyte_reach).min(dish_radius * 2.0);
                 for fi in food_grid.neighbors_within(pos, reach, near_bins) {
                     if !food_claimed[fi] && distance(self.food[fi].pos, pos) <= reach {
                         let coating = self.food[fi].coating;
@@ -711,7 +715,10 @@ impl World {
                             continue;
                         };
                         if !legacy || coating < 0.75 || self.random() < 0.08 {
-                            food_gain += self.food[fi].mass * digest * 1.05;
+                            food_gain += self.food[fi].mass
+                                * digest
+                                * 1.05
+                                * self.substrate.cell_tuning.digestion;
                             food_claimed[fi] = true;
                             eaten_food.push(fi);
                             break;
@@ -722,9 +729,11 @@ impl World {
 
             // Ciliocyte tangential sweeping of nearby food & unbonded cells
             if mode.kind == CellKind::Ciliocyte {
-                let sweep_r = rad + 18.0;
+                let sweep_r =
+                    (rad + 18.0 * self.substrate.cell_tuning.cilia_reach).min(dish_radius * 2.0);
                 let dir_sign = if self.cells[i].mirrored { -1.0 } else { 1.0 };
-                let strength = mode.swim_force * 48.0 * dir_sign;
+                let strength =
+                    mode.swim_force * 48.0 * dir_sign * self.substrate.cell_tuning.cilia_strength;
                 for fi in food_grid.neighbors_within(pos, sweep_r, near_bins) {
                     let dv = subtract(self.food[fi].pos, pos);
                     let d = length(dv);
@@ -761,14 +770,21 @@ impl World {
                     && pl.source_strain != strain
                     && distance(pl.pos, pos) < pl.radius + rad
                 {
-                    let shield = if keratin_protected[i] { 0.1 } else { 1.0 };
-                    toxin_dmg += 0.45 * shield * DT;
+                    let shield = if keratin_protected[i] {
+                        keratin_pass(0.1, self.substrate.cell_tuning.keratin_protection)
+                    } else {
+                        1.0
+                    };
+                    toxin_dmg += 0.45 * shield * DT * self.substrate.cell_tuning.toxin_damage;
                 }
             }
 
-            let brownian_x = (self.random() - 0.5) * 4.0;
-            let brownian_y = (self.random() - 0.5) * 4.0;
-            let turn_noise = (self.random() - 0.5) * 0.10;
+            let brownian_x =
+                (self.random() - 0.5) * 4.0 * self.substrate.cell_tuning.brownian_motion;
+            let brownian_y =
+                (self.random() - 0.5) * 4.0 * self.substrate.cell_tuning.brownian_motion;
+            let turn_noise =
+                (self.random() - 0.5) * 0.10 * self.substrate.cell_tuning.brownian_motion;
             let mut_roll = self.random();
             let elapsed = self.elapsed;
             let nitrates_enabled = self.substrate.nitrates_enabled;
@@ -792,15 +808,27 @@ impl World {
                 CellKind::Keratinocyte => 0.024,
                 CellKind::Buoyocyte => 0.026,
                 CellKind::Glueocyte => 0.030,
-                CellKind::Flagellocyte => 0.042 + mode.swim_force * 0.048,
+                CellKind::Flagellocyte => {
+                    0.042
+                        + mode.swim_force * 0.048 * self.substrate.cell_tuning.flagellum_swim_upkeep
+                }
                 CellKind::Myocyte => 0.048,
                 CellKind::Devorocyte | CellKind::Virocyte => 0.058,
                 CellKind::Secrocyte => 0.045,
                 CellKind::Ciliocyte => 0.045 + mode.swim_force * 0.025,
                 _ => 0.036,
             };
-            let cyto_upkeep = 1.0 + (mode.cytoskeleton - 0.45).max(0.0) * 0.35;
-            cell.mass -= (base_upkeep * cyto_upkeep * salinity_mult) * DT + toxin_dmg;
+            let cyto_upkeep = 1.0
+                + (mode.cytoskeleton - 0.45).max(0.0)
+                    * 0.35
+                    * self.substrate.cell_tuning.cytoskeleton_upkeep;
+            cell.mass -= (base_upkeep
+                * cyto_upkeep
+                * salinity_mult
+                * self.substrate.cell_tuning.upkeep_for(mode.kind)
+                * self.substrate.cell_tuning.global_upkeep)
+                * DT
+                + toxin_dmg;
             cell.mass += food_gain;
 
             // Cell-type specific energy / signals / forces
@@ -812,26 +840,30 @@ impl World {
 
             match mode.kind {
                 CellKind::Photocyte => {
-                    let yield_rate = local_light * 0.34 / (1.0 + shade);
+                    let yield_rate = local_light * 0.34 / (1.0 + shade)
+                        * self.substrate.cell_tuning.photosynthesis;
                     cell.mass += yield_rate * DT;
                 }
                 CellKind::Nitrocyte => {
                     if nitrates_enabled {
-                        nitrate_delta += 8.5 * DT;
+                        nitrate_delta += 8.5 * DT * self.substrate.cell_tuning.nitrate_fixation;
                     }
                     // Mild chemosynthesis keeps Nitrocytes viable in dark ecosystems
-                    cell.mass += 0.14 * DT;
+                    cell.mass += 0.14 * DT * self.substrate.cell_tuning.nitrocyte_energy;
                 }
                 CellKind::Lipocyte => {
                     // Lipocytes retain energy very efficiently; cap higher
                 }
                 CellKind::Virocyte => {
                     // Viral cells have a small light boost so free vectors survive long enough to infect
-                    cell.mass += local_light * 0.08 * DT;
+                    cell.mass +=
+                        local_light * 0.08 * DT * self.substrate.cell_tuning.virocyte_energy;
                 }
                 CellKind::Senseocyte | CellKind::Stereocyte => {
                     if let Some(out) = mode.signal_out.index() {
-                        let v = (sensed_val * mode.signal_gain).clamp(-1.0, 1.0);
+                        let v =
+                            (sensed_val * mode.signal_gain * self.substrate.cell_tuning.sensing)
+                                .clamp(-1.0, 1.0);
                         if legacy {
                             cell.signals[out] = cell.signals[out] * 0.55 + v * 0.45;
                         } else if v != 0.0 {
@@ -846,23 +878,24 @@ impl World {
                     }
                 }
                 CellKind::Secrocyte => {
-                    let has_nitrate = !nitrates_enabled || self.nitrates >= 1.5;
+                    let sec_cost = self.substrate.cell_tuning.secretion_cost;
+                    let has_nitrate = !nitrates_enabled || self.nitrates >= 1.5 * sec_cost;
                     if has_nitrate {
                         match mode.secretion {
                             SecretionKind::CoatingDissolver => {
                                 if (elapsed * 3.0 + cell.phase).fract() < DT * 3.0 {
                                     secrocyte_plume = Some(SecretionKind::CoatingDissolver);
                                     if nitrates_enabled {
-                                        nitrate_delta -= 0.4;
+                                        nitrate_delta -= 0.4 * sec_cost;
                                     }
                                 }
                             }
                             SecretionKind::Food => {
                                 if cell.mass > 1.45 {
-                                    cell.mass -= 0.48;
+                                    cell.mass -= 0.48 * sec_cost;
                                     secrocyte_spawn_food = true;
                                     if nitrates_enabled {
-                                        nitrate_delta -= 1.0;
+                                        nitrate_delta -= 1.0 * sec_cost;
                                     }
                                 }
                             }
@@ -870,10 +903,10 @@ impl World {
                                 if cell.mass > 0.65
                                     && (elapsed * 2.5 + cell.phase).fract() < DT * 2.5
                                 {
-                                    cell.mass -= 0.04;
+                                    cell.mass -= 0.04 * sec_cost;
                                     secrocyte_plume = Some(mode.secretion);
                                     if nitrates_enabled {
-                                        nitrate_delta -= 0.5;
+                                        nitrate_delta -= 0.5 * sec_cost;
                                     }
                                 }
                             }
@@ -881,11 +914,14 @@ impl World {
                     }
                 }
                 CellKind::Stemocyte => {
-                    cell.mass += local_light * 0.10 * DT;
+                    cell.mass +=
+                        local_light * 0.10 * DT * self.substrate.cell_tuning.stemocyte_energy;
                     let triggered = if let Some(sig_idx) = mode.signal_in.index() {
                         cell.signals[sig_idx].abs() >= mode.stem_threshold
                     } else {
-                        cell.age >= 2.0 + mode.stem_threshold * 10.0
+                        cell.age
+                            >= (2.0 + mode.stem_threshold * 10.0)
+                                * self.substrate.cell_tuning.stemocyte_timer
                     };
                     if triggered {
                         let target_mode = if sig_in_val < 0.0 {
@@ -908,19 +944,26 @@ impl World {
             if mode.kind == CellKind::Flagellocyte {
                 // Signal modulates steering (differential turn) and/or thrust!
                 let thrust_scale = if mode.signal_in != crate::sim::genome::SignalChannel::None {
-                    cell.angular_vel += sig_in_val * mode.signal_gain * 14.0 * DT;
+                    cell.angular_vel += sig_in_val
+                        * mode.signal_gain
+                        * 14.0
+                        * DT
+                        * self.substrate.cell_tuning.flagellum_steering;
                     (1.0 + sig_in_val.abs() * 0.2).clamp(0.35, 1.45)
                 } else {
                     1.0
                 };
-                let thrust = mode.swim_force * 95.0 * thrust_scale;
+                let thrust = mode.swim_force
+                    * 95.0
+                    * thrust_scale
+                    * self.substrate.cell_tuning.flagellum_thrust;
                 accel[0] += fwd[0] * thrust;
                 accel[1] += fwd[1] * thrust;
                 cell.phase += DT * (8.0 + mode.swim_force * 14.0);
             } else if mode.kind == CellKind::Ciliocyte {
                 cell.phase += DT * (6.0 + mode.swim_force * 10.0);
                 // Mild tangential reaction traction
-                let thrust = mode.swim_force * 16.0;
+                let thrust = mode.swim_force * 16.0 * self.substrate.cell_tuning.cilia_thrust;
                 accel[0] += fwd[0] * thrust;
                 accel[1] += fwd[1] * thrust;
             } else {
@@ -936,7 +979,10 @@ impl World {
                     _ => 0.54,
                 };
                 // Positive y is downward; denser than medium sinks (+y), lighter rises (-y)
-                let buoy_accel = (cell_density - local_density) * self.substrate.gravity * 240.0;
+                let buoy_accel = (cell_density - local_density)
+                    * self.substrate.gravity
+                    * 240.0
+                    * self.substrate.cell_tuning.buoyancy_strength;
                 accel[1] += buoy_accel;
             }
 
@@ -1013,22 +1059,31 @@ impl World {
 
             // Cap maximum mass (Lipocyte stores more)
             let mass_cap = if mode.kind == CellKind::Lipocyte {
-                mode.split_mass * 1.4 + 4.0
+                ((mode.split_mass * 1.4 + 4.0)
+                    * self.substrate.cell_tuning.mass_storage
+                    * self.substrate.cell_tuning.lipocyte_storage)
+                    .min(100.0)
             } else {
-                mode.split_mass * 1.25 + 2.0
+                ((mode.split_mass * 1.25 + 2.0) * self.substrate.cell_tuning.mass_storage)
+                    .min(100.0)
             };
             cell.mass = cell.mass.min(mass_cap);
 
             // Mitosis!
-            let nitrate_cost = if nitrates_enabled { 2.0 } else { 0.0 };
+            let nitrate_cost = if nitrates_enabled {
+                2.0 * self.substrate.cell_tuning.division_nitrate_cost
+            } else {
+                0.0
+            };
             let can_divide = cell.mass >= mode.split_mass
-                && (legacy || cell.age > 0.5)
+                && (legacy || cell.age > 0.5 * self.substrate.cell_tuning.division_min_age)
                 && children.len() < available
                 && (!nitrates_enabled || self.nitrates + nitrate_delta >= nitrate_cost);
 
             if can_divide {
                 nitrate_delta -= nitrate_cost;
-                let cyto_cost = 0.08 + mode.cytoskeleton * 0.08;
+                let cyto_cost =
+                    (0.08 + mode.cytoskeleton * 0.08) * self.substrate.cell_tuning.division_cost;
                 let usable = (cell.mass - cyto_cost).max(0.24);
                 let m1 = usable * mode.split_ratio;
                 let m2 = usable * (1.0 - mode.split_ratio);
@@ -1088,7 +1143,8 @@ impl World {
                 ];
                 clamp_to_dish(&mut child, dish_radius);
                 if !legacy {
-                    let separation_speed = (r1 + r2) * 2.0;
+                    let separation_speed =
+                        (r1 + r2) * 2.0 * self.substrate.cell_tuning.division_force;
                     for (axis, direction) in axis_dir.iter().enumerate() {
                         cell.vel[axis] -= direction * separation_speed * (1.0 - mode.split_ratio);
                         child.vel[axis] += direction * separation_speed * mode.split_ratio;
@@ -1154,16 +1210,18 @@ impl World {
                 }
             }
             if let Some(kind) = secrocyte_plume {
+                let base_radius = match kind {
+                    SecretionKind::CoatingDissolver => 36.0,
+                    SecretionKind::Toxin => 28.0,
+                    SecretionKind::Scent => 52.0,
+                    SecretionKind::Food => 16.0,
+                };
                 new_plumes.push(Plume {
                     pos,
                     kind,
-                    radius: match kind {
-                        SecretionKind::CoatingDissolver => 36.0,
-                        SecretionKind::Toxin => 28.0,
-                        SecretionKind::Scent => 52.0,
-                        SecretionKind::Food => 16.0,
-                    },
-                    ttl: 2.2,
+                    radius: (base_radius * self.substrate.cell_tuning.plume_radius)
+                        .min(dish_radius * 2.0),
+                    ttl: 2.2 * self.substrate.cell_tuning.plume_lifetime,
                     source_strain: strain,
                 });
             }
@@ -1277,9 +1335,10 @@ impl World {
 
         // 7. Death check (starvation or aging)
         let aging = self.substrate.cell_aging;
+        let min_mass = 0.08 * self.substrate.cell_tuning.starvation_mass;
         let before = self.cells.len();
         self.cells
-            .retain(|cell| cell.mass > 0.08 && (!aging || cell.age < max_age_sec));
+            .retain(|cell| cell.mass > min_mass && (!aging || cell.age < max_age_sec));
         self.deaths += (before - self.cells.len()) as u64;
         if before != self.cells.len() && !self.bonds.is_empty() {
             let alive: HashSet<u64> = self.cells.iter().map(|c| c.id).collect();
@@ -1297,6 +1356,8 @@ impl World {
         {
             return;
         }
+        let decay_rate = 5.0 * self.substrate.cell_tuning.signal_decay;
+        let diffusion_rate = 5.0 * self.substrate.cell_tuning.signal_diffusion;
         let indices: HashMap<u64, usize> = if self.bonds.is_empty() && sensor_sources.is_empty() {
             HashMap::new()
         } else {
@@ -1346,12 +1407,13 @@ impl World {
                     }
                 }
                 for ch in 0..4 {
-                    next[i][ch] = current[i][ch] + (production[i][ch] - 5.0 * current[i][ch]) * dt;
+                    next[i][ch] =
+                        current[i][ch] + (production[i][ch] - decay_rate * current[i][ch]) * dt;
                 }
             }
             for &[a, b] in &edges {
                 for ch in 0..4 {
-                    let flow = 5.0 * (current[b][ch] - current[a][ch]) * dt;
+                    let flow = diffusion_rate * (current[b][ch] - current[a][ch]) * dt;
                     next[a][ch] += flow;
                     next[b][ch] -= flow;
                 }
@@ -1388,11 +1450,12 @@ impl World {
         let grav = self.substrate.gravity;
         let visc = (-self.substrate.viscosity * 1.6 * DT).exp();
         let t = self.elapsed;
+        let lipase = self.substrate.cell_tuning.lipase_strength;
         for f in &mut self.food {
             if f.coating > 0.0 && !dissolvers.is_empty() {
                 for &(p, r) in &dissolvers {
                     if distance(f.pos, p) < r {
-                        f.coating = (f.coating - 1.2 * DT).max(0.0);
+                        f.coating = (f.coating - 1.2 * DT * lipase).max(0.0);
                     }
                 }
             }
@@ -1510,7 +1573,8 @@ impl World {
                 if j <= i {
                     continue;
                 }
-                let infect_roll = self.random() < 0.08;
+                let infect_roll =
+                    self.random() < (0.08 * self.substrate.cell_tuning.infection_chance).min(1.0);
                 let prot_a = keratin_protected[i];
                 let prot_b = keratin_protected[j];
                 let (left, right) = self.cells.split_at_mut(j);
@@ -1549,13 +1613,28 @@ impl World {
 
                     // Devorocyte predation (Keratinocyte protects self AND bonded neighbors!)
                     if ka == CellKind::Devorocyte && kb != CellKind::Devorocyte {
-                        predate(a, b, prot_b);
+                        predate(
+                            a,
+                            b,
+                            prot_b,
+                            self.substrate.cell_tuning.predation,
+                            self.substrate.cell_tuning.predation_efficiency,
+                            self.substrate.cell_tuning.keratin_protection,
+                        );
                     } else if kb == CellKind::Devorocyte && ka != CellKind::Devorocyte {
-                        predate(b, a, prot_a);
+                        predate(
+                            b,
+                            a,
+                            prot_a,
+                            self.substrate.cell_tuning.predation,
+                            self.substrate.cell_tuning.predation_efficiency,
+                            self.substrate.cell_tuning.keratin_protection,
+                        );
                     }
 
                     // Virocyte genome injection
                     if infect_roll {
+                        let infect_cost = 0.08 * self.substrate.cell_tuning.infection_cost;
                         if ka == CellKind::Virocyte
                             && kb != CellKind::Virocyte
                             && !prot_b
@@ -1565,7 +1644,7 @@ impl World {
                             b.strain_id = a.strain_id;
                             b.mode = a.genome.initial_mode;
                             b.glow = 1.0;
-                            a.mass = (a.mass - 0.08).max(0.1);
+                            a.mass = (a.mass - infect_cost).max(0.1);
                         } else if kb == CellKind::Virocyte
                             && ka != CellKind::Virocyte
                             && !prot_a
@@ -1575,7 +1654,7 @@ impl World {
                             a.strain_id = b.strain_id;
                             a.mode = b.genome.initial_mode;
                             a.glow = 1.0;
-                            b.mass = (b.mass - 0.08).max(0.1);
+                            b.mass = (b.mass - infect_cost).max(0.1);
                         }
                     }
 
@@ -1596,7 +1675,8 @@ impl World {
                                 anchor_a: wrap_angle(theta - a.angle),
                                 anchor_b: wrap_angle(theta + PI - b.angle),
                                 rest_gap: 0.5,
-                                stiffness: 0.45,
+                                stiffness: (0.45 * self.substrate.cell_tuning.glue_stiffness)
+                                    .min(1.0),
                             });
                         }
                     }
@@ -1662,33 +1742,36 @@ impl World {
             let mut contract = 0.0_f32;
             let mut bend_a = 0.0_f32;
             let mut bend_b = 0.0_f32;
+            let muscle_freq = 3.5 * self.substrate.cell_tuning.muscle_frequency;
             if ma.kind == CellKind::Myocyte {
                 let s = ma
                     .signal_in
                     .index()
                     .map(|idx| a.signals[idx])
-                    .unwrap_or_else(|| (self.elapsed * 3.5 + a.phase).sin());
-                contract += s * ma.signal_gain * 3.0;
-                bend_a = s * ma.signal_gain * 0.45;
+                    .unwrap_or_else(|| (self.elapsed * muscle_freq + a.phase).sin());
+                contract += s * ma.signal_gain * 3.0 * self.substrate.cell_tuning.muscle_strength;
+                bend_a = s * ma.signal_gain * 0.45 * self.substrate.cell_tuning.muscle_strength;
             }
             if mb.kind == CellKind::Myocyte {
                 let s = mb
                     .signal_in
                     .index()
                     .map(|idx| b.signals[idx])
-                    .unwrap_or_else(|| (self.elapsed * 3.5 + b.phase).sin());
-                contract += s * mb.signal_gain * 3.0;
-                bend_b = s * mb.signal_gain * 0.45;
+                    .unwrap_or_else(|| (self.elapsed * muscle_freq + b.phase).sin());
+                contract += s * mb.signal_gain * 3.0 * self.substrate.cell_tuning.muscle_strength;
+                bend_b = s * mb.signal_gain * 0.45 * self.substrate.cell_tuning.muscle_strength;
             }
 
             let target_dist = (ra + rb + bond.rest_gap + contract).max((ra + rb) * 0.65);
-            if dist > target_dist * 2.6 + 34.0 {
+            if dist > (target_dist * 2.6 + 34.0) * self.substrate.cell_tuning.bond_break_stretch {
                 return false;
             }
 
             // 1. Distance spring
             let dir = [delta[0] / dist, delta[1] / dist];
-            let k_dist = 0.14 + bond.stiffness * 0.22;
+            let k_dist = ((0.14 + bond.stiffness * 0.22)
+                * self.substrate.cell_tuning.bond_stiffness)
+                .min(0.95);
             let corr = (dist - target_dist) * k_dist;
             a.pos[0] += dir[0] * corr * wa;
             a.pos[1] += dir[1] * corr * wa;
@@ -1701,21 +1784,25 @@ impl World {
             } else {
                 [a.vel[0] * wb + b.vel[0] * wa, a.vel[1] * wb + b.vel[1] * wa]
             };
-            let v_couple = 0.14 + bond.stiffness * 0.12;
+            let v_couple = ((0.14 + bond.stiffness * 0.12)
+                * self.substrate.cell_tuning.bond_stiffness)
+                .min(0.95);
             for axis in 0..2 {
                 a.vel[axis] += (v_avg[axis] - a.vel[axis]) * v_couple;
                 b.vel[axis] += (v_avg[axis] - b.vel[axis]) * v_couple;
             }
 
             // 2. Angular spring (bending stiffness that preserves organism geometry!)
-            if bond.stiffness > 0.01 {
+            if bond.stiffness > 0.01 && self.substrate.cell_tuning.bond_stiffness > 0.0 {
                 let theta_ab = delta[1].atan2(delta[0]);
                 let theta_ba = wrap_angle(theta_ab + PI);
                 let want_ab = a.angle + anchor_i + bend_a;
                 let want_ba = b.angle + anchor_j + bend_b;
                 let err_a = wrap_angle(theta_ab - want_ab);
                 let err_b = wrap_angle(theta_ba - want_ba);
-                let k_ang = 0.06 + bond.stiffness * 0.36;
+                let k_ang = ((0.06 + bond.stiffness * 0.36)
+                    * self.substrate.cell_tuning.bond_stiffness)
+                    .min(2.5);
 
                 a.angle = wrap_angle(a.angle + err_a * k_ang * 0.38);
                 b.angle = wrap_angle(b.angle + err_b * k_ang * 0.38);
@@ -1741,9 +1828,10 @@ impl World {
             let pa = eff_prio(a, &ma);
             let pb = eff_prio(b, &mb);
             let rate = if ma.kind == CellKind::Lipocyte || mb.kind == CellKind::Lipocyte {
-                0.85
+                0.85 * self.substrate.cell_tuning.lipocyte_transfer
+                    * self.substrate.cell_tuning.nutrient_transfer
             } else {
-                0.50
+                0.50 * self.substrate.cell_tuning.nutrient_transfer
             };
             let raw_flow = (a.mass * pb - b.mass * pa) * rate * DT;
             let flow = raw_flow.clamp(-b.mass * 0.25, a.mass * 0.25);
@@ -1788,11 +1876,32 @@ struct SplitTransfer {
     keep: [bool; 2],
 }
 
-fn predate(predator: &mut Cell, prey: &mut Cell, prey_protected: bool) {
-    let mult = if prey_protected { 0.05 } else { 1.0 };
-    let amount = (DT * 1.65 * mult).min((prey.mass - 0.05).max(0.0));
+fn keratin_pass(base_pass: f32, protection: f32) -> f32 {
+    if protection == 1.0 {
+        base_pass
+    } else if protection < 1.0 {
+        1.0 - (1.0 - base_pass) * protection
+    } else {
+        base_pass / protection
+    }
+}
+
+fn predate(
+    predator: &mut Cell,
+    prey: &mut Cell,
+    prey_protected: bool,
+    strength: f32,
+    efficiency: f32,
+    keratin_protection: f32,
+) {
+    let mult = if prey_protected {
+        keratin_pass(0.05, keratin_protection)
+    } else {
+        1.0
+    };
+    let amount = (DT * 1.65 * mult * strength).min((prey.mass - 0.05).max(0.0));
     prey.mass -= amount;
-    predator.mass += amount * 0.80;
+    predator.mass += amount * 0.80 * efficiency;
 }
 
 fn clamp_to_dish(cell: &mut Cell, dish_radius: f32) {

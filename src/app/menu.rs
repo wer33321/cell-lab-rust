@@ -19,7 +19,7 @@ pub enum MenuTab {
 pub enum MenuAction {
     None,
     StartChallenge(Challenge),
-    NewPlate(Substrate),
+    NewPlate(Box<Substrate>),
     QuickSandbox,
     OpenSavedPlate(PathBuf),
     DeleteSavedPlate(PathBuf),
@@ -213,7 +213,7 @@ pub fn draw_menu(
                         )
                         .clicked()
                     {
-                        action = MenuAction::NewPlate(s.clone());
+                        action = MenuAction::NewPlate(Box::new(s.clone()));
                         advanced.open = false;
                     }
                 });
@@ -334,7 +334,7 @@ fn draw_experiments_tab(
             )
             .clicked()
         {
-            action = MenuAction::NewPlate(Substrate::blank_plate());
+            action = MenuAction::NewPlate(Box::new(Substrate::blank_plate()));
         }
         if ui
             .add(

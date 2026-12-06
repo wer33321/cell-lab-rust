@@ -1,8 +1,42 @@
+#![cfg_attr(
+    all(target_os = "windows", not(feature = "console"), not(test)),
+    windows_subsystem = "windows"
+)]
+
 mod app;
 
 use std::sync::{Arc, atomic::AtomicBool};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() {
+    if let Err(error) = run() {
+        eprintln!("{error}");
+        #[cfg(all(target_os = "windows", not(feature = "console")))]
+        if !std::env::args().any(|arg| arg == "--smoke-test" || arg == "--ui-smoke-test") {
+            show_startup_error(&error.to_string());
+        }
+        std::process::exit(1);
+    }
+}
+
+#[cfg(all(target_os = "windows", not(feature = "console")))]
+fn show_startup_error(error: &str) {
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn MessageBoxW(
+            window: *mut std::ffi::c_void,
+            text: *const u16,
+            caption: *const u16,
+            flags: u32,
+        ) -> i32;
+    }
+    let text: Vec<u16> = error.encode_utf16().chain(Some(0)).collect();
+    let caption: Vec<u16> = "Cell Lab Rust".encode_utf16().chain(Some(0)).collect();
+    unsafe {
+        MessageBoxW(std::ptr::null_mut(), text.as_ptr(), caption.as_ptr(), 0x10);
+    }
+}
+
+fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--smoke-test") {
         let mut world = cell_lab_rust::sim::World::default();

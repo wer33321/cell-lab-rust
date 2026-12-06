@@ -11,7 +11,8 @@ data, or verbatim text from the original APK are included or redistributed.
 
 Download `cell-lab-rust-windows-x64.zip` from this repository's Releases, extract
 it, and run `cell-lab-rust.exe`. No Android subsystem or Rust installation is
-needed. A graphics driver supporting OpenGL is required.
+needed. The game opens without an extra console window. A graphics driver
+supporting OpenGL is required.
 
 To build from source, install stable Rust (1.88 or newer):
 
@@ -79,12 +80,38 @@ Linux and macOS are not yet verified.
     light range and rotation, gravity, density, and density gradient.
 - **Live Simulation Controls**: In Microscope, click **Controls** to open the
   right-hand panel. Expand/collapse **Speed**, **Display and settings**,
-  **Substrate**, **Advanced plate settings**, and **Live actions**. Substrate
+  **Substrate**, **Advanced plate settings**, **Cell and division tuning**, and
+  **Live actions**. Substrate
   subgroups separate dish rules, illumination, nutrients, and forces/fluid.
   Numeric controls are not capped at the old slider maxima; finite/representable
   physical values are required and normalized fractions still use 0-1.
   Resizing confines existing contents to the new rim without scaling cell sizes.
   Challenge-changing controls remain locked; speed and display controls remain available.
+- **Cell and division tuning**: In Microscope **Controls**, expand this group
+  for over 50 plate-wide multipliers organized into six collapsible subgroups:
+  **Division & growth** (separation force, maturation time, division mass/nitrate
+  cost, cytoskeleton upkeep penalty, max/Lipocyte energy storage, starvation
+  threshold, thermal drift), **Energy upkeep by cell type** (global upkeep plus
+  all 17 cell types individually), **Movement & buoyancy** (Flagellocyte thrust,
+  signal steering, and swimming energy; Ciliocyte sweep force, reaction thrust,
+  and reach; buoyancy force), **Energy, feeding & predation** (Photocyte energy
+  and shading, Phagocyte food yield and reach, Devorocyte attack and absorption,
+  Keratinocyte armor, Nitrocyte fixation and energy), **Adhesin, muscles & glue**
+  (spring stiffness, break stretch, nutrient sharing, Lipocyte sharing bonus,
+  Myocyte contraction and rhythm speed, Glueocyte bond stiffness), and
+  **Signals, virus & secretions** (Senseocyte/Stereocyte gain and range, signal
+  decay and bond diffusion, Virocyte infection chance/cost/energy, Secrocyte
+  toxin damage, lipase strength, secretion cost, plume radius/lifetime, and
+  Stemocyte energy and timer).
+  Values are multipliers (1x = unchanged, 0x = no effect), limited to 0-1000x
+  for numerical safety. The upkeep multiplier covers basal and movement upkeep,
+  not toxin damage or secretion costs. Food yield changes energy gained, not
+  whether food is consumed; infection probability is capped at 100%.
+  Changes apply immediately to all cells on the plate and are saved with it.
+  **Reset cell settings to defaults** restores every multiplier to 1x.
+  Legacy physics does not use a division separation impulse, maturation wait,
+  or calibrated signal solver; its other tunings work when explicitly changed.
+  Challenge tuning is locked, and the genome development preview uses default tuning.
 - **Custom Speed and Superspeed**: A custom positive multiplier can exceed the
   presets. **Superspeed** runs unthrottled on a background simulation thread,
   bounded by actual CPU/memory performance, not by a per-frame step cap.
@@ -132,8 +159,10 @@ models keeps the organisms and settings, but resets the light phase and pending
 nutrient cluster; subsequent trajectories can differ. Light rotation is unavailable
 in Legacy mode. Challenge physics cannot be changed during play. Genomes alone do
 not select physics: synthesized cells and editor previews use the plate's model.
-Format v4 saves retain the selected model, count limits and dish diameter;
-formats v1-v3 remain readable with the historical default bounds.
+Format v5 saves retain the selected model, count limits, dish diameter and cell
+tuning; formats v1-v4 remain readable with default tuning. With default tuning,
+Legacy preserves the recorded v0.3 dynamics; changing a multiplier intentionally
+changes them. Older versions of this game cannot read v5 saves.
 
 ### Simulation refinements (Calibrated)
 
@@ -244,10 +273,19 @@ cargo fmt --check
 cargo test --release --locked
 cargo clippy --release --locked --all-targets -- -D warnings
 cargo build --release --locked
-.\target\release\cell-lab-rust.exe --smoke-test
-.\target\release\cell-lab-rust.exe --ui-smoke-test
+$p = Start-Process .\target\release\cell-lab-rust.exe -ArgumentList '--smoke-test' -Wait -PassThru -RedirectStandardOutput smoke-out.txt -RedirectStandardError smoke-err.txt
+Get-Content smoke-out.txt, smoke-err.txt
+if ($p.ExitCode -ne 0) { throw "Simulation smoke failed: $($p.ExitCode)" }
+$p = Start-Process .\target\release\cell-lab-rust.exe -ArgumentList '--ui-smoke-test' -Wait -PassThru -RedirectStandardOutput ui-out.txt -RedirectStandardError ui-err.txt
+Get-Content ui-out.txt, ui-err.txt
+if ($p.ExitCode -ne 0) { throw "UI smoke failed: $($p.ExitCode)" }
 cargo run --release --locked --example benchmark
 ```
+
+The Windows executable uses the GUI subsystem, so PowerShell's `Start-Process
+-Wait` is needed to wait for smoke-test exit. For an optional console-subsystem
+developer build, use `cargo run --features console -- --smoke-test`; this is not
+needed to play.
 
 The simulation smoke test verifies growth to the default population cap after 60 simulated
 seconds plus JSON save/load round-trip validation. The native UI smoke test opens a
@@ -258,7 +296,7 @@ Legacy physics controls, menu, live controls with Superspeed at 1 FPS, Settings,
 Save Genome, Load Genome, and Advanced Plate dialogs as thirteen PPM
 images. Every requested capture must succeed, and write errors fail the check.
 
-The 51 automated Windows tests cover mitosis and daughter modes, priority-weighted nutrient
+The 57 automated Windows tests cover mitosis and daughter modes, priority-weighted nutrient
 equilibrium, mirrored handedness, Keratinocyte neighbor shielding, coated-food
 lipase dissolution, Stereocyte directional gradients, Ciliocyte tangential sweeping,
 Genome Preview development, population and dish-boundary invariants, deterministic
@@ -271,6 +309,8 @@ rate/cluster invariants, deterministic cached preview seeking, calibrated light-
 samples, rotation, model switching, and legacy saves without physics/illumination
 metadata, M40 development/save-load, and preservation of 20-mode genomes and their
 mutation bounds, signal kinetics, Lipocyte insulation, and symmetric signal networks.
+They also check per-type upkeep and cell abilities, adjustable division force/cost,
+live-worker edits, tuning validation and save compatibility, and the tuning UI.
 Additional regressions reproduce immobile-food gravity and missing split impulses,
 exercise configurable/unlimited bounds and save/load after resizing, click deletion
 and confirmation in both genome dialogs, verify persistence rollback on errors,

@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-pub const EXPERIMENT_VERSION: u32 = 4;
+pub const EXPERIMENT_VERSION: u32 = 5;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Experiment {
@@ -32,7 +32,18 @@ impl Experiment {
 
     pub fn to_json(&self) -> Result<String, String> {
         self.validate()?;
-        serde_json::to_string_pretty(self).map_err(|e| format!("Cannot encode experiment: {e}"))
+        #[derive(Serialize)]
+        struct CurrentExperiment<'a> {
+            version: u32,
+            genome: &'a Genome,
+            world: &'a World,
+        }
+        serde_json::to_string_pretty(&CurrentExperiment {
+            version: EXPERIMENT_VERSION,
+            genome: &self.genome,
+            world: &self.world,
+        })
+        .map_err(|e| format!("Cannot encode experiment: {e}"))
     }
 
     pub fn validate(&self) -> Result<(), String> {

@@ -19,7 +19,7 @@ pub use storage::{
     load_plate_from, load_profile, plates_dir, profile_path, sanitize_filename, save_plate_to,
     save_profile,
 };
-pub use substrate::{PhysicsModel, Substrate};
+pub use substrate::{CellTuning, MAX_CELL_TUNING, PhysicsModel, Substrate};
 pub use world::{
     Bond, CELL_LIMIT, Cell, DISH_RADIUS, DT, FOOD_LIMIT, FoodParticle, Plume, SECONDS_PER_HOUR,
     World, distance, length, subtract, wrap_angle,
@@ -360,6 +360,272 @@ mod tests {
             world.step();
         }
         assert!(distance(world.cells[0].pos, world.cells[1].pos) > separation + 5.0);
+    }
+
+    fn tuning_world(kind: CellKind) -> World {
+        let mut world = World::from_substrate(Substrate {
+            nutrient_rate: 0.0,
+            light_amount: 0.0,
+            viscosity: 0.0,
+            dynamic_friction: 0.0,
+            static_friction: 0.0,
+            cell_aging: false,
+            ..Substrate::default()
+        });
+        let mut genome = Genome::default();
+        genome.modes[0] = Mode::with_kind(kind);
+        genome.modes[0].split_mass = 4.5;
+        world.seed_with_angle(&genome, 0, [0.0; 2], Some(0.0));
+        world.cells[0].mass = 1.0;
+        world
+    }
+
+    #[test]
+    fn cell_upkeep_is_adjustable_for_every_type_without_changing_others() {
+        for kind in CellKind::ALL {
+            let mut normal = tuning_world(kind);
+            let mut no_upkeep = normal.clone();
+            no_upkeep.substrate.cell_tuning.upkeep.insert(kind, 0.0);
+            normal.step();
+            no_upkeep.step();
+            assert!(
+                no_upkeep.cells[0].mass > normal.cells[0].mass,
+                "{} upkeep had no effect",
+                kind.name()
+            );
+            let mut other_kind = tuning_world(kind);
+            let mut unchanged = other_kind.clone();
+            let other = CellKind::ALL.into_iter().find(|&k| k != kind).unwrap();
+            other_kind.substrate.cell_tuning.upkeep.insert(other, 0.0);
+            other_kind.step();
+            unchanged.step();
+            assert_eq!(other_kind.cells[0].mass, unchanged.cells[0].mass);
+        }
+    }
+
+    #[test]
+    fn division_tuning_controls_force_and_mass_cost() {
+        let mut initial = tuning_world(CellKind::Photocyte);
+        initial.cells[0].genome.modes[0].split_mass = 0.8;
+        initial.cells[0].genome.modes[0].make_adhesin = false;
+        initial.cells[0].mass = 2.0;
+        initial.cells[0].age = 1.0;
+        let mut no_force = initial.clone();
+        no_force.substrate.cell_tuning.division_force = 0.0;
+        let mut no_cost = initial.clone();
+        no_cost.substrate.cell_tuning.division_cost = 0.0;
+        initial.step();
+        no_force.step();
+        no_cost.step();
+        assert_eq!(initial.cells.len(), 2);
+        let relative = |world: &World| world.cells[1].vel[0] - world.cells[0].vel[0];
+        assert!(relative(&initial) > 1.0);
+        assert!(relative(&no_force).abs() < 0.00001);
+        assert!(
+            no_cost.cells.iter().map(|c| c.mass).sum::<f32>()
+                > initial.cells.iter().map(|c| c.mass).sum::<f32>() + 0.08
+        );
+    }
+
+    #[test]
+    fn cell_ability_tuning_changes_live_simulation() {
+        let mut photo = tuning_world(CellKind::Photocyte);
+        photo.substrate.light_amount = 1.0;
+        let mut no_photo = photo.clone();
+        no_photo.substrate.cell_tuning.photosynthesis = 0.0;
+        photo.step();
+        no_photo.step();
+        assert!(photo.cells[0].mass > no_photo.cells[0].mass);
+
+        let mut feeder = tuning_world(CellKind::Phagocyte);
+        feeder.food.push(FoodParticle {
+            pos: [0.0; 2],
+            vel: [0.0; 2],
+            mass: 0.5,
+            coating: 0.0,
+        });
+        let mut no_yield = feeder.clone();
+        no_yield.substrate.cell_tuning.digestion = 0.0;
+        feeder.step();
+        no_yield.step();
+        assert!(feeder.cells[0].mass > no_yield.cells[0].mass + 0.5);
+        assert!(no_yield.food.is_empty());
+
+        let mut swimmer = tuning_world(CellKind::Flagellocyte);
+        let mut no_thrust = swimmer.clone();
+        no_thrust.substrate.cell_tuning.flagellum_thrust = 0.0;
+        swimmer.step();
+        no_thrust.step();
+        assert!(swimmer.cells[0].vel[0] > no_thrust.cells[0].vel[0]);
+
+        let mut cilia = tuning_world(CellKind::Ciliocyte);
+        cilia.food.push(FoodParticle {
+            pos: [10.0, 0.0],
+            vel: [0.0; 2],
+            mass: 0.5,
+            coating: 0.0,
+        });
+        let mut no_cilia = cilia.clone();
+        no_cilia.substrate.cell_tuning.cilia_strength = 0.0;
+        no_cilia.substrate.cell_tuning.cilia_thrust = 0.0;
+        cilia.step();
+        no_cilia.step();
+        assert!(cilia.food[0].vel[1].abs() > 0.01);
+        assert_eq!(no_cilia.food[0].vel, [0.0; 2]);
+        assert!(cilia.cells[0].vel[0] > no_cilia.cells[0].vel[0]);
+
+        let mut swimmer_cheap = tuning_world(CellKind::Flagellocyte);
+        swimmer_cheap.cells[0].genome.modes[0].swim_force = 1.0;
+        let mut swimmer_full = swimmer_cheap.clone();
+        swimmer_cheap.substrate.cell_tuning.flagellum_swim_upkeep = 0.0;
+        swimmer_cheap.step();
+        swimmer_full.step();
+        assert!(swimmer_cheap.cells[0].mass > swimmer_full.cells[0].mass);
+
+        let mut instant_split = tuning_world(CellKind::Photocyte);
+        instant_split.cells[0].genome.modes[0].split_mass = 0.8;
+        instant_split.cells[0].mass = 2.0;
+        instant_split.substrate.cell_tuning.division_min_age = 0.0;
+        instant_split.step();
+        assert_eq!(instant_split.cells.len(), 2);
+
+        let mut fast_decay = signaling_world(&[CellKind::Photocyte, CellKind::Photocyte]);
+        fast_decay.cells[0].signals[0] = 1.0;
+        let mut no_decay = fast_decay.clone();
+        no_decay.substrate.cell_tuning.signal_decay = 0.0;
+        no_decay.substrate.cell_tuning.signal_diffusion = 0.0;
+        fast_decay.step();
+        no_decay.step();
+        assert_eq!(no_decay.cells[0].signals[0], 1.0);
+        assert_eq!(no_decay.cells[1].signals[0], 0.0);
+        assert!(fast_decay.cells[0].signals[0] < 1.0);
+        assert!(fast_decay.cells[1].signals[0] > 0.0);
+
+        let mut high_storage = tuning_world(CellKind::Lipocyte);
+        high_storage.substrate.cell_tuning.mass_storage = MAX_CELL_TUNING;
+        high_storage.substrate.cell_tuning.lipocyte_storage = MAX_CELL_TUNING;
+        high_storage.cells[0].mass = 150.0;
+        high_storage.step();
+        assert!(high_storage.cells[0].mass <= 100.0);
+        assert!(
+            Experiment::new(Genome::default(), high_storage)
+                .to_json()
+                .is_ok()
+        );
+
+        let mut nitro = tuning_world(CellKind::Nitrocyte);
+        nitro.substrate.nitrates_enabled = true;
+        let mut no_nitro = nitro.clone();
+        no_nitro.substrate.cell_tuning.nitrate_fixation = 0.0;
+        no_nitro.substrate.cell_tuning.nitrocyte_energy = 0.0;
+        nitro.step();
+        no_nitro.step();
+        assert!(nitro.nitrates > no_nitro.nitrates);
+        assert!(nitro.cells[0].mass > no_nitro.cells[0].mass);
+
+        let mut sensor = tuning_world(CellKind::Senseocyte);
+        sensor.substrate.light_amount = 1.0;
+        sensor.cells[0].genome.modes[0].sense_target = SenseTarget::Light;
+        sensor.cells[0].genome.modes[0].signal_out = SignalChannel::S1;
+        let mut no_sense = sensor.clone();
+        no_sense.substrate.cell_tuning.sensing = 0.0;
+        sensor.step();
+        no_sense.step();
+        assert!(sensor.cells[0].signals[0] > 0.0);
+        assert_eq!(no_sense.cells[0].signals[0], 0.0);
+    }
+
+    #[test]
+    fn attack_infection_and_muscle_tuning_change_interactions() {
+        let mut predator = tuning_world(CellKind::Devorocyte);
+        let mut victim = Genome {
+            name: "Victim".into(),
+            ..Genome::default()
+        };
+        victim.modes[0].split_mass = 4.5;
+        predator.seed_with_angle(&victim, 0, [5.0, 0.0], Some(0.0));
+        let mut no_attack = predator.clone();
+        no_attack.substrate.cell_tuning.predation = 0.0;
+        predator.resolve_contacts();
+        no_attack.resolve_contacts();
+        assert!(predator.cells[1].mass < no_attack.cells[1].mass);
+
+        let mut virus = tuning_world(CellKind::Virocyte);
+        virus.seed_with_angle(&victim, 0, [5.0, 0.0], Some(0.0));
+        let original_strain = virus.cells[1].strain_id;
+        let mut no_infection = virus.clone();
+        virus.substrate.cell_tuning.infection_chance = 1000.0;
+        no_infection.substrate.cell_tuning.infection_chance = 0.0;
+        virus.resolve_contacts();
+        no_infection.resolve_contacts();
+        assert_eq!(virus.cells[1].strain_id, virus.cells[0].strain_id);
+        assert_eq!(no_infection.cells[1].strain_id, original_strain);
+
+        let mut muscle = signaling_world(&[CellKind::Myocyte, CellKind::Photocyte]);
+        muscle.cells[0].genome.modes[0].signal_in = SignalChannel::S1;
+        muscle.cells[0].signals[0] = 1.0;
+        let mut no_muscle = muscle.clone();
+        no_muscle.substrate.cell_tuning.muscle_strength = 0.0;
+        muscle.resolve_bonds();
+        no_muscle.resolve_bonds();
+        assert_ne!(muscle.cells[0].pos, no_muscle.cells[0].pos);
+    }
+
+    #[test]
+    fn tuning_round_trips_validates_and_old_saves_default_to_original_values() {
+        let mut world = tuning_world(CellKind::Flagellocyte);
+        world
+            .substrate
+            .cell_tuning
+            .upkeep
+            .insert(CellKind::Flagellocyte, 0.25);
+        world.substrate.cell_tuning.division_force = 3.5;
+        world.substrate.cell_tuning.photosynthesis = 2.0;
+        let json = Experiment::new(Genome::default(), world.clone())
+            .to_json()
+            .unwrap();
+        let mut restored = Experiment::from_json(&json).unwrap().world;
+        assert_eq!(restored.substrate.cell_tuning, world.substrate.cell_tuning);
+        for _ in 0..10 {
+            world.step();
+            restored.step();
+        }
+        assert_eq!(
+            serde_json::to_string(&world).unwrap(),
+            serde_json::to_string(&restored).unwrap()
+        );
+
+        let mut old: serde_json::Value = serde_json::from_str(&json).unwrap();
+        old["version"] = 4.into();
+        old["world"]["substrate"]
+            .as_object_mut()
+            .unwrap()
+            .remove("cell_tuning");
+        let mut old = Experiment::from_json(&old.to_string()).unwrap();
+        assert_eq!(old.world.substrate.cell_tuning, CellTuning::default());
+        old.world.substrate.cell_tuning.division_force = 2.0;
+        let saved: serde_json::Value = serde_json::from_str(&old.to_json().unwrap()).unwrap();
+        assert_eq!(saved["version"], 5);
+        assert_eq!(
+            saved["world"]["substrate"]["cell_tuning"]["division_force"],
+            2.0
+        );
+
+        for invalid in [-1.0, MAX_CELL_TUNING + 1.0, f32::NAN, f32::INFINITY] {
+            let mut draft = world.substrate.clone();
+            draft
+                .cell_tuning
+                .upkeep
+                .insert(CellKind::Flagellocyte, invalid);
+            assert!(world.apply_substrate(draft).is_err());
+            assert_eq!(
+                world
+                    .substrate
+                    .cell_tuning
+                    .upkeep_for(CellKind::Flagellocyte),
+                0.25
+            );
+        }
     }
 
     #[test]
@@ -986,6 +1252,7 @@ mod tests {
             substrate.remove("cell_limit");
             substrate.remove("food_limit");
             substrate.remove("dish_diameter");
+            substrate.remove("cell_tuning");
             for cell in object["cells"].as_array_mut().unwrap() {
                 cell.as_object_mut().unwrap().remove("age_correction");
             }

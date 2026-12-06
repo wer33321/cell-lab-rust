@@ -19,7 +19,7 @@ use plate::{
     draw_microscope_tab, draw_plate_info_modal, draw_plate_toolbar, draw_substrate_tab,
 };
 use settings::{
-    AppSettings, draw_display_settings, draw_plate_bounds, draw_speed_settings,
+    AppSettings, draw_cell_tuning, draw_display_settings, draw_plate_bounds, draw_speed_settings,
     draw_substrate_groups, load_settings, save_settings,
 };
 use simulation::{RunMode, SimulationRunner, SimulationState, observe_challenge};
@@ -866,7 +866,7 @@ impl LabApp {
                 ) {
                     MenuAction::None => {}
                     MenuAction::StartChallenge(ch) => self.start_challenge(ch),
-                    MenuAction::NewPlate(sub) => self.start_new_plate(sub, None),
+                    MenuAction::NewPlate(sub) => self.start_new_plate(*sub, None),
                     MenuAction::QuickSandbox => {
                         self.start_new_plate(Substrate::default(), Some(Genome::preset(0)));
                         self.temperature = Temperature::Observe;
@@ -1013,6 +1013,8 @@ impl LabApp {
                                         .show(ui, |ui| {
                                             draw_plate_bounds(ui, &mut draft);
                                         });
+                                    egui::CollapsingHeader::new("Cell and division tuning")
+                                        .show(ui, |ui| draw_cell_tuning(ui, &mut draft));
                                 });
                                 if draft != before
                                     && let Err(error) = self.world.apply_substrate(draft)

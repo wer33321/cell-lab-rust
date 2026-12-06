@@ -174,6 +174,11 @@ mod tests {
             if state.world.elapsed >= 2.0 {
                 let mut substrate = state.world.substrate.clone();
                 substrate.cell_limit = 7;
+                substrate
+                    .cell_tuning
+                    .upkeep
+                    .insert(cell_lab_rust::sim::CellKind::Flagellocyte, 0.25);
+                substrate.cell_tuning.division_force = 3.0;
                 state.world.apply_substrate(substrate).unwrap();
                 assert!(state.world.seed(&Genome::preset(0), 0, [0.0; 2]));
                 break;
@@ -191,6 +196,15 @@ mod tests {
         let state = shared.lock().unwrap();
         assert_eq!(state.world.elapsed, elapsed);
         assert_eq!(state.world.substrate.cell_limit, 7);
+        assert_eq!(
+            state
+                .world
+                .substrate
+                .cell_tuning
+                .upkeep_for(cell_lab_rust::sim::CellKind::Flagellocyte),
+            0.25
+        );
+        assert_eq!(state.world.substrate.cell_tuning.division_force, 3.0);
         assert!(!state.world.cells.is_empty());
     }
 

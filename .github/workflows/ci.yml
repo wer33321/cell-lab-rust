@@ -16,7 +16,11 @@ jobs:
       - run: cargo test --locked
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo build --release --locked
-      - run: .\target\release\cell-lab-rust.exe --smoke-test
+      - run: |
+          $process = Start-Process -FilePath '.\target\release\cell-lab-rust.exe' -ArgumentList '--smoke-test' -Wait -PassThru -RedirectStandardOutput smoke-out.txt -RedirectStandardError smoke-err.txt
+          Get-Content smoke-out.txt
+          Get-Content smoke-err.txt
+          if ($process.ExitCode -ne 0) { exit $process.ExitCode }
       - uses: actions/upload-artifact@v4
         with:
           name: cell-lab-rust-windows-x64

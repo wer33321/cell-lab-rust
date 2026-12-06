@@ -1,5 +1,179 @@
+use crate::sim::genome::CellKind;
 use crate::sim::world::{CELL_LIMIT, DISH_RADIUS, FOOD_LIMIT};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+pub const MAX_CELL_TUNING: f32 = 1000.0;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CellTuning {
+    pub upkeep: BTreeMap<CellKind, f32>,
+    pub global_upkeep: f32,
+    pub division_force: f32,
+    pub division_cost: f32,
+    pub division_min_age: f32,
+    pub division_nitrate_cost: f32,
+    pub cytoskeleton_upkeep: f32,
+    pub mass_storage: f32,
+    pub lipocyte_storage: f32,
+    pub starvation_mass: f32,
+    pub brownian_motion: f32,
+    pub photosynthesis: f32,
+    pub photocyte_shading: f32,
+    pub digestion: f32,
+    pub phagocyte_reach: f32,
+    pub flagellum_thrust: f32,
+    pub flagellum_steering: f32,
+    pub flagellum_swim_upkeep: f32,
+    pub cilia_strength: f32,
+    pub cilia_thrust: f32,
+    pub cilia_reach: f32,
+    pub buoyancy_strength: f32,
+    pub predation: f32,
+    pub predation_efficiency: f32,
+    pub keratin_protection: f32,
+    pub infection_chance: f32,
+    pub infection_cost: f32,
+    pub virocyte_energy: f32,
+    pub nitrate_fixation: f32,
+    pub nitrocyte_energy: f32,
+    pub sensing: f32,
+    pub sensing_range: f32,
+    pub signal_decay: f32,
+    pub signal_diffusion: f32,
+    pub muscle_strength: f32,
+    pub muscle_frequency: f32,
+    pub bond_stiffness: f32,
+    pub bond_break_stretch: f32,
+    pub nutrient_transfer: f32,
+    pub lipocyte_transfer: f32,
+    pub glue_stiffness: f32,
+    pub toxin_damage: f32,
+    pub lipase_strength: f32,
+    pub secretion_cost: f32,
+    pub plume_radius: f32,
+    pub plume_lifetime: f32,
+    pub stemocyte_energy: f32,
+    pub stemocyte_timer: f32,
+}
+
+impl Default for CellTuning {
+    fn default() -> Self {
+        Self {
+            upkeep: BTreeMap::new(),
+            global_upkeep: 1.0,
+            division_force: 1.0,
+            division_cost: 1.0,
+            division_min_age: 1.0,
+            division_nitrate_cost: 1.0,
+            cytoskeleton_upkeep: 1.0,
+            mass_storage: 1.0,
+            lipocyte_storage: 1.0,
+            starvation_mass: 1.0,
+            brownian_motion: 1.0,
+            photosynthesis: 1.0,
+            photocyte_shading: 1.0,
+            digestion: 1.0,
+            phagocyte_reach: 1.0,
+            flagellum_thrust: 1.0,
+            flagellum_steering: 1.0,
+            flagellum_swim_upkeep: 1.0,
+            cilia_strength: 1.0,
+            cilia_thrust: 1.0,
+            cilia_reach: 1.0,
+            buoyancy_strength: 1.0,
+            predation: 1.0,
+            predation_efficiency: 1.0,
+            keratin_protection: 1.0,
+            infection_chance: 1.0,
+            infection_cost: 1.0,
+            virocyte_energy: 1.0,
+            nitrate_fixation: 1.0,
+            nitrocyte_energy: 1.0,
+            sensing: 1.0,
+            sensing_range: 1.0,
+            signal_decay: 1.0,
+            signal_diffusion: 1.0,
+            muscle_strength: 1.0,
+            muscle_frequency: 1.0,
+            bond_stiffness: 1.0,
+            bond_break_stretch: 1.0,
+            nutrient_transfer: 1.0,
+            lipocyte_transfer: 1.0,
+            glue_stiffness: 1.0,
+            toxin_damage: 1.0,
+            lipase_strength: 1.0,
+            secretion_cost: 1.0,
+            plume_radius: 1.0,
+            plume_lifetime: 1.0,
+            stemocyte_energy: 1.0,
+            stemocyte_timer: 1.0,
+        }
+    }
+}
+
+impl CellTuning {
+    pub fn upkeep_for(&self, kind: CellKind) -> f32 {
+        self.upkeep.get(&kind).copied().unwrap_or(1.0)
+    }
+
+    pub fn is_valid(&self) -> bool {
+        let valid = |v: f32| v.is_finite() && (0.0..=MAX_CELL_TUNING).contains(&v);
+        self.upkeep.values().copied().all(valid)
+            && [
+                self.global_upkeep,
+                self.division_force,
+                self.division_cost,
+                self.division_min_age,
+                self.division_nitrate_cost,
+                self.cytoskeleton_upkeep,
+                self.mass_storage,
+                self.lipocyte_storage,
+                self.starvation_mass,
+                self.brownian_motion,
+                self.photosynthesis,
+                self.photocyte_shading,
+                self.digestion,
+                self.phagocyte_reach,
+                self.flagellum_thrust,
+                self.flagellum_steering,
+                self.flagellum_swim_upkeep,
+                self.cilia_strength,
+                self.cilia_thrust,
+                self.cilia_reach,
+                self.buoyancy_strength,
+                self.predation,
+                self.predation_efficiency,
+                self.keratin_protection,
+                self.infection_chance,
+                self.infection_cost,
+                self.virocyte_energy,
+                self.nitrate_fixation,
+                self.nitrocyte_energy,
+                self.sensing,
+                self.sensing_range,
+                self.signal_decay,
+                self.signal_diffusion,
+                self.muscle_strength,
+                self.muscle_frequency,
+                self.bond_stiffness,
+                self.bond_break_stretch,
+                self.nutrient_transfer,
+                self.lipocyte_transfer,
+                self.glue_stiffness,
+                self.toxin_damage,
+                self.lipase_strength,
+                self.secretion_cost,
+                self.plume_radius,
+                self.plume_lifetime,
+                self.stemocyte_energy,
+                self.stemocyte_timer,
+            ]
+            .into_iter()
+            .all(valid)
+    }
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -140,6 +314,8 @@ pub struct Substrate {
     pub food_limit: usize,
     #[serde(default = "default_dish_diameter")]
     pub dish_diameter: f32,
+    #[serde(default)]
+    pub cell_tuning: CellTuning,
 }
 
 impl Default for Substrate {
@@ -174,6 +350,7 @@ impl Default for Substrate {
             cell_limit: default_cell_limit(),
             food_limit: default_food_limit(),
             dish_diameter: default_dish_diameter(),
+            cell_tuning: CellTuning::default(),
         }
     }
 }
@@ -196,6 +373,7 @@ impl Substrate {
         let maximum_density = f64::from(self.density) + f64::from(self.density_gradient) * 0.5;
         let gravity_acceleration = f64::from(self.gravity) * (maximum_density + 2.0) * 240.0;
         self.name.len() <= 80
+            && self.cell_tuning.is_valid()
             && ok(self.radiation, 0.0, 1.0)
             && nonnegative(self.viscosity)
             && nonnegative(self.dynamic_friction)
