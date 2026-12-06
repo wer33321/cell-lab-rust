@@ -1,10 +1,11 @@
 # Cell Lab Rust
 
-An **independent, playable Rust desktop adaptation** inspired by
+An **independent, clean-room Rust desktop adaptation** inspired by
 [Cell Lab](https://www.cell-lab.net/) by Petter Saterskog.
-This is not an official port, a decompilation, or a feature-complete replacement.
-All implementation and graphics in this repository are original.
-No Android code, assets, challenge text, or save files are redistributed.
+This is not an official port, a decompilation, or a drop-in binary/file replacement.
+All source code, procedural graphics, physics math, UI wording, starter organisms,
+and challenges in this repository are original. No Android code, assets, challenge
+data, or verbatim text from the original APK are included or redistributed.
 
 ## Play on Windows
 
@@ -22,67 +23,79 @@ The native GUI uses eframe/egui. Linux builds require the normal development
 libraries for X11/Wayland and OpenGL. Windows is the locally verified platform;
 Linux and macOS are not yet verified.
 
-## Gameplay
+## Gameplay & Features (v0.3.0)
 
-- Animated circular petri dish with up to 1,000 cells, collision resolution,
-  food particles, cell division, energy consumption, starvation, and aging.
-- Genome editor with **20 modes** and all **16 cell types** named on the
-  original game's public page: Photocyte, Phagocyte, Flagellocyte, Devorocyte,
-  Keratinocyte, Lipocyte, Buoyocyte, Glueocyte, Virocyte, Nitrocyte,
-  Stereocyte, Senseocyte, Myocyte, Neurocyte, Secrocyte, and Stemocyte. Each
-  type's behavior is this project's own simplified interpretation; the in-game
-  guide explains each one.
-- Program two daughter modes, split angles, movement, division energy, and
-  adhesion. Bonded cells share energy and influence one another's movement.
-- Eight starter genomes and eight original challenges (sunlight, darkness,
-  swimming partnership, food chain, glue, contagion, specialists, night farm).
-  Challenges fix the environment, allow eight starting seeds, and require
-  targets to be sustained for ten simulated seconds. The food-chain and
-  contagion challenges start with resident populations.
-- Sandbox environment editor: light, nutrients, viscosity, and mutation.
-- Pause, single-step, 1x–16x speed, zoom, pan, cell inspection, genome copying,
-  removal, and JSON save/load.
-
-Choose the **Sun** preset, seed a few cells, and watch them multiply.
-Choose **Swim** to build a bonded colony of photocytes and flagellocytes.
-Open **How to play** for the complete guide.
+- **Main Menu**:
+  - **Challenges**: 3 guided tutorials + 9 original ecological/engineering challenges
+    with progressive cell-type unlocks persisted in `%LOCALAPPDATA%\CellLabRust\profile.json`.
+  - **Experiments**: Create standard or **Advanced Plates** (gravity, medium density,
+    density gradient, nitrates cycle, light penetration range, coated nutrients) and
+    reopen saved plates from `%LOCALAPPDATA%\CellLabRust\plates\` with cell count and age.
+  - **Gene Bank**: Browse 12 built-in starter organisms and save/load your own genomes.
+- **Plate Workspace (`SUBSTRATE` / `MICROSCOPE` / `GENOME`)**:
+  - **Bright-field Optical Microscope**: Up to 1,200 cells, dynamic illumination field
+    tinting and light-range depth falloff, coated nutrient drops, secretion plumes,
+    hatched adhesin junctions, and distinct procedural organelles for all **17 cell types**:
+    Phagocyte, Flagellocyte, Photocyte, Devorocyte, Lipocyte, Keratinocyte, Buoyocyte,
+    Glueocyte, Virocyte, Nitrocyte, Myocyte, Neurocyte, Senseocyte, Stereocyte,
+    Secrocyte, Stemocyte, and Ciliocyte.
+  - **5 Interactive Tools**: Cell Synthesizer (`1`), Optical Tweezers drag (`2`),
+    Cell Boost (`3`), Cell Removal (`4`), and Cell Diagnostics (`5`) with live signal
+    readouts (`S1`–`S4`) and genome copying.
+  - **5 Speed / Temperature Presets**: Freeze (with single-step), Slow observe (`0.45x`),
+    Observe (`1x`), Incubate (`6x`), and Turbo (`14x`).
+- **Full 20-Mode Genome Editor with Live Development Preview**:
+  - Deterministic split-screen organism preview with a scrubbable timeline slider,
+    split-mass ring, dashed split plane, heading arrows, and pan/zoom.
+  - Per-mode controls: `Make adhesin`, `Prioritize` (starvation protection), `Initial`
+    mode, Child 1 & Child 2 `Mode` / `Keep adhesin` / `Mirror` handedness, `Snap values`,
+    `Split mass`, `Split ratio`, weighted `Nutrient priority`, `Split angle`, `Child 1/2 angles`,
+    RGB membrane color, `Adhesin stiffness` (angular joint springs), `Cytoskeleton`,
+    `Adhesin length`, `Max connections`, plus type-specific parameters (flagellum thrust,
+    buoyancy density, signal channels `S1`–`S4`, sensory targets, secretions, neuro modes).
+  - Click any green parameter label in **Genome** or **Substrate** for an instant
+    explanation popup.
+- **Full Substrate Physics**:
+  - Contamination, lethal dish edge, point-mutations-only toggle, cell aging, mobile
+    food, nitrates cycle, radiation, viscosity, dynamic & static friction, nutrient
+    rate / chunk size / lumpiness / lump size / coating, salinity, light amount &
+    light range, gravity, density, and density gradient.
 
 | Control | Action |
 | --- | --- |
-| Left click | Seed, inspect, or remove using the selected tool |
-| Mouse wheel | Zoom |
-| Right drag | Pan |
-| Space | Pause/resume |
-| R | Reset the current dish/challenge |
-| H | Open/close the guide |
+| `1`–`5` | Switch tool (Add / Tweezers / Boost / Remove / Diagnostics) |
+| Left click / drag | Use active tool in Microscope dish |
+| Mouse wheel | Zoom (Microscope & Genome Preview) |
+| Right / Middle drag | Pan |
+| Double click | Recenter view |
+| `Space` | Freeze / Observe |
+| `R` | Sterilize dish / Reset challenge |
+| `H` | Open/close Field Guide |
 
-Editor changes affect **new seeds only**; existing cells retain their own
-genomes. Use the inspector to copy an existing genome, including mutations.
-Challenges can be retried with Reset. Saving stores the editor genome and full
-simulation state, not challenge progress. Loading returns to sandbox and pauses.
-The default Windows save location is
-`%LOCALAPPDATA%\CellLabRust\sandbox.experiment.json`; the save panel accepts an
-absolute path. Invalid files are rejected before replacing the current dish.
+Editor changes affect **newly synthesized seeds**; existing cells keep their own
+genomes. Use **Cell Diagnostics** to inspect or copy a mutated genome back into
+the editor. Android `.genome` / `.substrate` files are **not compatible**; this
+project uses its own validated JSON format.
 
 ## Scope and provenance
 
-The supplied Windows shortcut was inspected with the Reverse Engineer Anything
-skill's REA 7.0.0 CLI (evidence ID
-`ev_984e7cd5c7bc261fd26a0c4c1b7a03dc009558cb6b2e51274daf395fbbd85842`).
-It identifies WSA's launcher for
-`com.saterskog.cell_lab`. The Android application launched, but ADB inspection
-was blocked by device authorization and interactive Computer Use was
-unavailable in the unattended session. **No gameplay runtime capture or APK
-decompilation is claimed.**
+The supplied Windows shortcut and installed Android package (`com.saterskog.cell_lab`)
+were inspected using the Reverse Engineer Anything (REA 7.0.0) CLI and authorized
+ADB runtime observation on Windows Subsystem for Android:
 
-Gameplay inspiration comes from the author's public description at
-https://www.cell-lab.net/. That description lists 16 cell types, 45 challenges,
-and considerably more parameters than this independent adaptation implements.
-The physics, parameters, cell-type behaviors, challenges, UI, and JSON format
-here are original design choices, not recovered algorithms. Only the publicly
-listed cell-type names are shared with the original; its 45 challenges and
-exact mechanics are not reproduced. Android `.genome` /
-`.substrate` files are **not compatible**.
+- Windows `.lnk` inspection:
+  `ev_984e7cd5c7bc261fd26a0c4c1b7a03dc009558cb6b2e51274daf395fbbd85842`
+- APK artifact graph & complete 643-entry container inventory:
+  `ev_81fa97eca6e68f239a000dd1d10f2ec3531b2d3176fb356d69bc087a9e48aaf5`,
+  `ev_bdebda383423a5fd58548c8f2882b1a1b8c4bff3161013a29175123ab8bf049e`
+- Live runtime observation via ADB screenshots and UI tree inspection informed
+  the functional specification (screen layout, genome and substrate parameter set,
+  tool set, speed modes, and high-level cell-type roles).
+
+**Clean-room boundary:** No Java/DEX bytecode was decompiled into this repository,
+and no APK assets, `.substrate` / `.genome` level files, graphics, or proprietary
+challenge/tutorial text were copied. All physics equations, procedural rendering,
+UI implementation, documentation text, presets, and challenges are original work.
 
 The original game and its name belong to their respective owner. This project
 is unaffiliated. MIT applies only to this repository's original implementation.
@@ -91,23 +104,23 @@ is unaffiliated. MIT applies only to this repository's original implementation.
 
 ```powershell
 cargo fmt --check
-cargo test --locked
-cargo clippy --locked --all-targets -- -D warnings
+cargo test --release --locked
+cargo clippy --release --locked --all-targets -- -D warnings
 cargo build --release --locked
 .\target\release\cell-lab-rust.exe --smoke-test
 .\target\release\cell-lab-rust.exe --ui-smoke-test
 ```
 
-The simulation smoke test checks growth after 60 simulated seconds and JSON
-save/load. The native UI smoke test opens a real window, requests an egui
-framebuffer capture, checks its dimensions, reports the rendered frame, and
-exits. It requires a desktop session; it is not a full manual gameplay test.
+The simulation smoke test verifies growth to the population cap after 60 simulated
+seconds plus JSON save/load round-trip validation. The native UI smoke test opens a
+real window, captures an egui framebuffer, checks dimensions, and exits cleanly.
 
-The eleven automated tests cover cell division and daughter modes, starvation,
-feeding, devorocyte resistance, glueocyte/virocyte/stemocyte/buoyocyte/
-stereocyte/nitrocyte/secrocyte behavior, population/boundary limits,
-deterministic save/load (including legacy type names), invalid saves,
-completion of all eight challenges with the actual eight-seed limit, disk save
-replacement, and sustained challenge timing.
-The Windows build statically links the C runtime.
+The 15 automated tests cover mitosis and daughter modes, priority-weighted nutrient
+equilibrium, mirrored handedness, Keratinocyte neighbor shielding, coated-food
+lipase dissolution, Stereocyte directional gradients, Ciliocyte tangential sweeping,
+Genome Preview development, population and dish-boundary invariants, deterministic
+save/load (including legacy type-name aliases), invalid save rejection, all 12
+challenges within the 8-seed budget, disk save replacement, and sustained challenge
+timing with gene unlocks.
+The Windows release build statically links the C runtime.
 

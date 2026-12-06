@@ -1,0 +1,1586 @@
+use crate::sim::genome::{
+    CellKind, Genome, MODE_COUNT, Mode, NeuroMode, SecretionKind, SenseTarget,
+};
+use crate::sim::substrate::Substrate;
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+use std::f32::consts::{PI, TAU};
+
+pub const CELL_LIMIT: usize = 1200;
+pub const FOOD_LIMIT: usize = 2400;
+pub const DT: f32 = 1.0 / 60.0;
+pub const SECONDS_PER_HOUR: f32 = 30.0;
+pub const DISH_RADIUS: f32 = 260.0;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct FoodParticle {
+    pub pos: [f32; 2],
+    #[serde(default)]
+    pub vel: [f32; 2],
+    pub mass: f32,
+    #[serde(default)]
+    pub coating: f32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Plume {
+    pub pos: [f32; 2],
+    pub kind: SecretionKind,
+    pub radius: f32,
+    pub ttl: f32,
+    pub source_strain: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Cell {
+    pub id: u64,
+    #[serde(alias = "position")]
+    pub pos: [f32; 2],
+    #[serde(default, alias = "velocity")]
+    pub vel: [f32; 2],
+    pub angle: f32,
+    #[serde(default)]
+    pub angular_vel: f32,
+    #[serde(alias = "energy")]
+    pub mass: f32,
+    #[serde(default)]
+    pub age: f32,
+    pub mode: usize,
+    #[serde(default)]
+    pub mirrored: bool,
+    #[serde(default)]
+    pub signals: [f32; 4],
+    pub genome: Genome,
+    #[serde(default)]
+    pub strain_id: u64,
+    #[serde(default)]
+    pub phase: f32,
+    #[serde(default)]
+    pub glow: f32,
+    #[serde(default)]
+    pub wall_glued: bool,
+}
+
+impl Cell {
+    pub fn mode_ref(&self) -> &Mode {
+        &self.genome.modes[self.mode.min(MODE_COUNT - 1)]
+    }
+
+    pub fn kind(&self) -> CellKind {
+        self.mode_ref().kind
+    }
+
+    pub fn radius(&self) -> f32 {
+        self.mode_ref().radius_for_mass(self.mass)
+    }
+
+    pub fn split_radius(&self) -> f32 {
+        let m = self.mode_ref();
+        m.radius_for_mass(m.split_mass)
+    }
+
+    pub fn color_rgb(&self) -> [f32; 3] {
+        self.mode_ref().color
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Bond {
+    pub a: u64,
+    pub b: u64,
+    #[serde(default)]
+    pub anchor_a: f32,
+    #[serde(default)]
+    pub anchor_b: f32,
+    #[serde(default)]
+    pub rest_gap: f32,
+    #[serde(default = "default_bond_stiffness")]
+    pub stiffness: f32,
+}
+
+fn default_bond_stiffness() -> f32 {
+    0.55
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct World {
+    #[serde(alias = "environment")]
+    pub substrate: Substrate,
+    pub cells: Vec<Cell>,
+    pub food: Vec<FoodParticle>,
+    pub bonds: Vec<Bond>,
+    #[serde(default)]
+    pub plumes: Vec<Plume>,
+    #[serde(default = "default_nitrates")]
+    pub nitrates: f32,
+    pub elapsed: f32,
+    pub births: u64,
+    pub deaths: u64,
+    pub(crate) rng: u64,
+    pub(crate) next_id: u64,
+    pub(crate) food_budget: f32,
+    #[serde(default)]
+    contam_timer: f32,
+}
+
+fn default_nitrates() -> f32 {
+    120.0
+}
+
+impl Default for World {
+    fn default() -> Self {
+        let mut world = Self::from_substrate(Substrate::default());
+        world.feed(220);
+        let genome = Genome::preset(0);
+        world.sprinkle(&genome, genome.initial_mode, 8);
+        world
+    }
+}
+
+impl World {
+    pub fn empty() -> Self {
+        Self::from_substrate(Substrate::default())
+    }
+
+    pub fn from_substrate(substrate: Substrate) -> Self {
+        let nitrates = substrate.initial_nitrates;
+        Self {
+            substrate,
+            cells: Vec::new(),
+            food: Vec::new(),
+            bonds: Vec::new(),
+            plumes: Vec::new(),
+            nitrates,
+            elapsed: 0.0,
+            births: 0,
+            deaths: 0,
+            rng: 0x04d5_95df_4d0f_3317,
+            next_id: 1,
+            food_budget: 0.0,
+            contam_timer: 0.0,
+        }
+    }
+
+    pub fn sterilize(&mut self) {
+        self.cells.clear();
+        self.bonds.clear();
+        self.plumes.clear();
+        self.food.clear();
+        self.elapsed = 0.0;
+        self.births = 0;
+        self.deaths = 0;
+        self.nitrates = self.substrate.initial_nitrates;
+        self.food_budget = 0.0;
+        self.contam_timer = 0.0;
+        let initial_food = ((self.substrate.nutrient_rate * 140.0) as usize).min(360);
+        self.feed(initial_food);
+    }
+
+    pub fn age_hours(&self) -> f32 {
+        self.elapsed / SECONDS_PER_HOUR
+    }
+
+    pub fn total_food_mass(&self) -> f32 {
+        self.food.iter().map(|f| f.mass).sum()
+    }
+
+    pub fn radius(&self) -> f32 {
+        DISH_RADIUS
+    }
+
+    pub(crate) fn random(&mut self) -> f32 {
+        self.rng ^= self.rng << 13;
+        self.rng ^= self.rng >> 7;
+        self.rng ^= self.rng << 17;
+        (self.rng >> 40) as f32 / (1u32 << 24) as f32
+    }
+
+    pub(crate) fn random_position(&mut self) -> [f32; 2] {
+        let angle = self.random() * TAU;
+        let radius = self.random().sqrt() * (DISH_RADIUS - 14.0);
+        [angle.cos() * radius, angle.sin() * radius]
+    }
+
+    pub fn seed(&mut self, genome: &Genome, mode: usize, position: [f32; 2]) -> bool {
+        self.seed_with_angle(genome, mode, position, None)
+    }
+
+    pub fn seed_with_angle(
+        &mut self,
+        genome: &Genome,
+        mode: usize,
+        position: [f32; 2],
+        angle: Option<f32>,
+    ) -> bool {
+        if self.cells.len() >= CELL_LIMIT || length(position) > DISH_RADIUS - 8.0 {
+            return false;
+        }
+        let angle = angle.unwrap_or_else(|| self.random() * TAU);
+        let phase = self.random() * TAU;
+        let mode = mode.min(MODE_COUNT - 1);
+        let strain_id = hash_genome_name(&genome.name);
+        let initial_mass = (genome.modes[mode].split_mass * 0.62).clamp(0.75, 1.45);
+        self.cells.push(Cell {
+            id: self.next_id,
+            pos: position,
+            vel: [0.0; 2],
+            angle,
+            angular_vel: 0.0,
+            mass: initial_mass,
+            age: 0.0,
+            mode,
+            mirrored: false,
+            signals: [0.0; 4],
+            genome: genome.clone(),
+            strain_id,
+            phase,
+            glow: 0.65,
+            wall_glued: false,
+        });
+        self.next_id += 1;
+        true
+    }
+
+    pub fn sprinkle(&mut self, genome: &Genome, mode: usize, count: usize) -> usize {
+        let mut added = 0;
+        for _ in 0..count.min(CELL_LIMIT) {
+            let pos = self.random_position();
+            added += usize::from(self.seed(genome, mode, pos));
+        }
+        added
+    }
+
+    pub fn feed(&mut self, count: usize) {
+        let remaining = FOOD_LIMIT.saturating_sub(self.food.len());
+        let mut to_add = count.min(remaining);
+        while to_add > 0 {
+            let center = self.random_position();
+            let make_lump = self.substrate.nutrient_lumpiness > 0.01
+                && self.random() < self.substrate.nutrient_lumpiness;
+            let cluster = if make_lump {
+                (self.substrate.nutrient_lump_size as usize).min(to_add)
+            } else {
+                1
+            };
+            for _ in 0..cluster {
+                let jitter_a = self.random() * TAU;
+                let jitter_r = if cluster > 1 {
+                    self.random().sqrt() * 14.0
+                } else {
+                    0.0
+                };
+                let mut pos = [
+                    center[0] + jitter_a.cos() * jitter_r,
+                    center[1] + jitter_a.sin() * jitter_r,
+                ];
+                let len = length(pos);
+                if len > DISH_RADIUS - 8.0 {
+                    pos[0] *= (DISH_RADIUS - 8.0) / len;
+                    pos[1] *= (DISH_RADIUS - 8.0) / len;
+                }
+                let jitter_m = 0.85 + self.random() * 0.3;
+                self.food.push(FoodParticle {
+                    pos,
+                    vel: [0.0; 2],
+                    mass: (self.substrate.nutrient_chunk_size * 0.62 * jitter_m).clamp(0.12, 1.5),
+                    coating: self.substrate.nutrient_coating,
+                });
+            }
+            to_add -= cluster;
+        }
+    }
+
+    pub fn pick_cell(&self, pos: [f32; 2], hit_pad: f32) -> Option<u64> {
+        self.cells
+            .iter()
+            .filter(|c| distance(c.pos, pos) <= c.radius() + hit_pad)
+            .min_by(|a, b| distance(a.pos, pos).total_cmp(&distance(b.pos, pos)))
+            .map(|c| c.id)
+    }
+
+    pub fn remove_cell(&mut self, id: u64) -> bool {
+        let before = self.cells.len();
+        self.cells.retain(|c| c.id != id);
+        if self.cells.len() < before {
+            self.bonds.retain(|b| b.a != id && b.b != id);
+            self.deaths += 1;
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn tweezers_pull(&mut self, id: u64, target: [f32; 2]) {
+        if let Some(cell) = self.cells.iter_mut().find(|c| c.id == id) {
+            let max_r = DISH_RADIUS - cell.radius();
+            let mut t = target;
+            let len = length(t);
+            if len > max_r {
+                t[0] *= max_r / len;
+                t[1] *= max_r / len;
+            }
+            let delta = subtract(t, cell.pos);
+            cell.pos[0] += delta[0] * 0.45;
+            cell.pos[1] += delta[1] * 0.45;
+            cell.vel[0] = delta[0] * 6.0;
+            cell.vel[1] = delta[1] * 6.0;
+            cell.wall_glued = false;
+        }
+    }
+
+    pub fn boost_at(&mut self, pos: [f32; 2], radius: f32) -> usize {
+        let mut boosted = 0;
+        for cell in &mut self.cells {
+            if distance(cell.pos, pos) <= cell.radius() + radius {
+                cell.mass = (cell.mass + 0.55).min(cell.mode_ref().split_mass * 1.35 + 1.5);
+                cell.glow = 1.0;
+                boosted += 1;
+            }
+        }
+        boosted
+    }
+
+    pub fn step(&mut self) {
+        self.elapsed += DT;
+
+        // 1. Food spawning
+        let rate_scale =
+            self.substrate.nutrient_rate / self.substrate.nutrient_chunk_size.max(0.25) * 9.5;
+        self.food_budget += rate_scale * DT;
+        let additions = self.food_budget.floor() as usize;
+        self.food_budget -= additions as f32;
+        if additions > 0 {
+            self.feed(additions);
+        }
+
+        // 2. Random contamination (optional substrate checkbox)
+        if self.substrate.contamination {
+            self.contam_timer += DT;
+            if self.contam_timer >= 6.0 {
+                self.contam_timer = 0.0;
+                if self.cells.len() < CELL_LIMIT && self.random() < 0.35 {
+                    let kind_pick = match (self.random() * 4.0) as usize {
+                        0 => CellKind::Phagocyte,
+                        1 => CellKind::Photocyte,
+                        2 => CellKind::Flagellocyte,
+                        _ => CellKind::Devorocyte,
+                    };
+                    let mut g = Genome {
+                        name: format!("Wild {}", kind_pick.name()),
+                        ..Default::default()
+                    };
+                    g.modes[0] = Mode::with_kind(kind_pick);
+                    g.modes[0].daughters = [0, 0];
+                    g.modes[0].split_mass = 1.65;
+                    let pos = self.random_position();
+                    self.seed(&g, 0, pos);
+                }
+            }
+        }
+
+        // 3. Update mobile food & plumes
+        self.step_food_and_plumes();
+
+        // 4. Spatial indices + Keratinocyte shielding lookup
+        let cell_grid = SpatialGrid::new(&self.cells);
+        let food_grid = FoodGrid::new(&self.food);
+        let id_to_idx: HashMap<u64, usize> = self
+            .cells
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (c.id, i))
+            .collect();
+        let mut keratin_protected = vec![false; self.cells.len()];
+        let mut bond_counts = vec![0usize; self.cells.len()];
+        for (i, c) in self.cells.iter().enumerate() {
+            if c.kind() == CellKind::Keratinocyte {
+                keratin_protected[i] = true;
+            }
+        }
+        for bond in &self.bonds {
+            if let (Some(&ia), Some(&ib)) = (id_to_idx.get(&bond.a), id_to_idx.get(&bond.b)) {
+                bond_counts[ia] += 1;
+                bond_counts[ib] += 1;
+                if self.cells[ia].kind() == CellKind::Keratinocyte {
+                    keratin_protected[ib] = true;
+                }
+                if self.cells[ib].kind() == CellKind::Keratinocyte {
+                    keratin_protected[ia] = true;
+                }
+            }
+        }
+
+        // Precompute cell positions snapshot for sensing / shading without aliasing borrows
+        let snap_pos: Vec<[f32; 2]> = self.cells.iter().map(|c| c.pos).collect();
+        let snap_strain: Vec<u64> = self.cells.iter().map(|c| c.strain_id).collect();
+        let snap_rad: Vec<f32> = self.cells.iter().map(|c| c.radius()).collect();
+
+        // 5. Per-cell metabolism, sensing, propulsion, secretion, mitosis
+        let mut children: Vec<Cell> = Vec::new();
+        let mut new_bonds: Vec<Bond> = Vec::new();
+        let mut splits: HashMap<u64, SplitTransfer> = HashMap::new();
+        let mut new_plumes: Vec<Plume> = Vec::new();
+        let mut eaten_food: Vec<usize> = Vec::new();
+        let mut food_pushes: Vec<(usize, [f32; 2])> = Vec::new();
+        let mut cilia_cell_pushes: Vec<(usize, [f32; 2])> = Vec::new();
+        let mut edge_killed: Vec<usize> = Vec::new();
+
+        let available = CELL_LIMIT.saturating_sub(self.cells.len());
+        let salinity_mult = self.substrate.salinity_upkeep_factor();
+        let max_age_sec = self.substrate.max_age_hours * SECONDS_PER_HOUR;
+
+        for i in 0..self.cells.len() {
+            let mode = self.cells[i].mode_ref().clone();
+            let pos = self.cells[i].pos;
+            let angle = self.cells[i].angle;
+            let rad = snap_rad[i];
+            let local_light = self.substrate.light_at(pos, DISH_RADIUS);
+            let local_density = self.substrate.density_at(pos, DISH_RADIUS);
+            let strain = snap_strain[i];
+
+            // Photocyte shading from crowded neighbors
+            let mut shade = 0.0;
+            if mode.kind == CellKind::Photocyte {
+                for j in cell_grid.neighbors(pos) {
+                    if i != j {
+                        let d = distance(pos, snap_pos[j]);
+                        let reach = rad + snap_rad[j] + 5.0;
+                        if d < reach {
+                            shade += (1.0 - d / reach) * 0.22;
+                        }
+                    }
+                }
+            }
+
+            // Sensing (Senseocyte / Stereocyte)
+            let mut sensed_val = 0.0_f32;
+            if matches!(mode.kind, CellKind::Senseocyte | CellKind::Stereocyte) {
+                let fwd = [angle.cos(), angle.sin()];
+                let right = [-fwd[1], fwd[0]];
+                let stereo = mode.kind == CellKind::Stereocyte;
+                let range = 72.0;
+                match mode.sense_target {
+                    SenseTarget::Food => {
+                        let mut sum = 0.0_f32;
+                        for fi in food_grid.neighbors_wide(pos) {
+                            let dvec = subtract(self.food[fi].pos, pos);
+                            let d = length(dvec);
+                            if d > 0.5 && d < range {
+                                let w = (1.0 - d / range) * self.food[fi].mass;
+                                if stereo {
+                                    let side = (dvec[0] * right[0] + dvec[1] * right[1]) / d;
+                                    sum += side * w * 2.2;
+                                } else {
+                                    sum += w * 0.45;
+                                }
+                            }
+                        }
+                        sensed_val = sum;
+                    }
+                    SenseTarget::Cells => {
+                        let mut sum = 0.0_f32;
+                        for j in cell_grid.neighbors_wide(pos) {
+                            if j != i && snap_strain[j] != strain {
+                                let dvec = subtract(snap_pos[j], pos);
+                                let d = length(dvec);
+                                if d > 0.5 && d < range {
+                                    let w = 1.0 - d / range;
+                                    if stereo {
+                                        let side = (dvec[0] * right[0] + dvec[1] * right[1]) / d;
+                                        sum += side * w * 2.0;
+                                    } else {
+                                        sum += w * 0.6;
+                                    }
+                                }
+                            }
+                        }
+                        sensed_val = sum;
+                    }
+                    SenseTarget::Light => {
+                        if stereo {
+                            let p_l = [pos[0] - right[0] * 18.0, pos[1] - right[1] * 18.0];
+                            let p_r = [pos[0] + right[0] * 18.0, pos[1] + right[1] * 18.0];
+                            let diff = self.substrate.light_at(p_r, DISH_RADIUS)
+                                - self.substrate.light_at(p_l, DISH_RADIUS);
+                            sensed_val = diff * 12.0;
+                        } else {
+                            sensed_val = local_light * 0.7;
+                        }
+                    }
+                    SenseTarget::Wall => {
+                        let dist_center = length(pos);
+                        let proximity = ((dist_center / DISH_RADIUS) - 0.55).max(0.0) * 2.5;
+                        if stereo && dist_center > 1.0 {
+                            let out = [pos[0] / dist_center, pos[1] / dist_center];
+                            let side = out[0] * right[0] + out[1] * right[1];
+                            sensed_val = side * proximity * 2.0;
+                        } else {
+                            sensed_val = proximity;
+                        }
+                    }
+                    SenseTarget::Scent => {
+                        let mut sum = 0.0_f32;
+                        for pl in &self.plumes {
+                            if pl.kind == SecretionKind::Scent {
+                                let dvec = subtract(pl.pos, pos);
+                                let d = length(dvec);
+                                if d > 0.5 && d < range + pl.radius {
+                                    let w = 1.0 - d / (range + pl.radius);
+                                    if stereo {
+                                        let side = (dvec[0] * right[0] + dvec[1] * right[1]) / d;
+                                        sum += side * w * 2.0;
+                                    } else {
+                                        sum += w;
+                                    }
+                                }
+                            }
+                        }
+                        sensed_val = sum;
+                    }
+                }
+            }
+
+            // Phagocyte eating
+            let mut food_gain = 0.0_f32;
+            if mode.kind == CellKind::Phagocyte {
+                let reach = rad + 5.2;
+                for fi in food_grid.neighbors(pos) {
+                    if distance(self.food[fi].pos, pos) <= reach && !eaten_food.contains(&fi) {
+                        let coating = self.food[fi].coating;
+                        let fmass = self.food[fi].mass;
+                        // Coated food yields little unless coating is stripped!
+                        let digest = (1.0 - coating * 0.92).max(0.06);
+                        if coating < 0.75 || self.random() < 0.08 {
+                            food_gain += fmass * digest * 1.05;
+                            eaten_food.push(fi);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Ciliocyte tangential sweeping of nearby food & unbonded cells
+            if mode.kind == CellKind::Ciliocyte {
+                let sweep_r = rad + 18.0;
+                let dir_sign = if self.cells[i].mirrored { -1.0 } else { 1.0 };
+                let strength = mode.swim_force * 48.0 * dir_sign;
+                for fi in food_grid.neighbors(pos) {
+                    let dv = subtract(self.food[fi].pos, pos);
+                    let d = length(dv);
+                    if d > 0.5 && d < sweep_r {
+                        let t = [-dv[1] / d, dv[0] / d];
+                        let falloff = 1.0 - d / sweep_r;
+                        food_pushes
+                            .push((fi, [t[0] * strength * falloff, t[1] * strength * falloff]));
+                    }
+                }
+                for j in cell_grid.neighbors(pos) {
+                    if j != i {
+                        let dv = subtract(snap_pos[j], pos);
+                        let d = length(dv);
+                        if d > 0.5 && d < sweep_r + snap_rad[j] {
+                            let t = [-dv[1] / d, dv[0] / d];
+                            let falloff = 1.0 - d / (sweep_r + snap_rad[j]);
+                            cilia_cell_pushes.push((
+                                j,
+                                [
+                                    t[0] * strength * 0.65 * falloff,
+                                    t[1] * strength * 0.65 * falloff,
+                                ],
+                            ));
+                        }
+                    }
+                }
+            }
+
+            // Toxin plume exposure
+            let mut toxin_dmg = 0.0_f32;
+            for pl in &self.plumes {
+                if pl.kind == SecretionKind::Toxin
+                    && pl.source_strain != strain
+                    && distance(pl.pos, pos) < pl.radius + rad
+                {
+                    let shield = if keratin_protected[i] { 0.1 } else { 1.0 };
+                    toxin_dmg += 0.45 * shield * DT;
+                }
+            }
+
+            let brownian_x = (self.random() - 0.5) * 4.0;
+            let brownian_y = (self.random() - 0.5) * 4.0;
+            let turn_noise = (self.random() - 0.5) * 0.10;
+            let mut_roll = self.random();
+            let elapsed = self.elapsed;
+            let nitrates_enabled = self.substrate.nitrates_enabled;
+            let mut nitrate_delta = 0.0_f32;
+            let mut secrocyte_spawn_food = false;
+            let mut secrocyte_plume = None;
+            let mut mutate_last_child = false;
+
+            let cell = &mut self.cells[i];
+            cell.age += DT;
+            cell.glow = (cell.glow - DT * 1.4).max(0.0);
+            for s in &mut cell.signals {
+                *s *= (1.0 - 1.4 * DT).max(0.0);
+            }
+
+            // Basal upkeep (includes cytoskeleton cost + salinity multiplier)
+            let base_upkeep = match mode.kind {
+                CellKind::Lipocyte => 0.012,
+                CellKind::Keratinocyte => 0.024,
+                CellKind::Buoyocyte => 0.026,
+                CellKind::Glueocyte => 0.030,
+                CellKind::Flagellocyte => 0.042 + mode.swim_force * 0.048,
+                CellKind::Myocyte => 0.048,
+                CellKind::Devorocyte | CellKind::Virocyte => 0.058,
+                CellKind::Secrocyte => 0.045,
+                CellKind::Ciliocyte => 0.045 + mode.swim_force * 0.025,
+                _ => 0.036,
+            };
+            let cyto_upkeep = 1.0 + (mode.cytoskeleton - 0.45).max(0.0) * 0.35;
+            cell.mass -= (base_upkeep * cyto_upkeep * salinity_mult) * DT + toxin_dmg;
+            cell.mass += food_gain;
+
+            // Cell-type specific energy / signals / forces
+            let sig_in_val = mode
+                .signal_in
+                .index()
+                .map(|idx| cell.signals[idx])
+                .unwrap_or(0.0);
+
+            match mode.kind {
+                CellKind::Photocyte => {
+                    let yield_rate = local_light * 0.34 / (1.0 + shade);
+                    cell.mass += yield_rate * DT;
+                }
+                CellKind::Nitrocyte => {
+                    if nitrates_enabled {
+                        nitrate_delta += 8.5 * DT;
+                    }
+                    // Mild chemosynthesis keeps Nitrocytes viable in dark ecosystems
+                    cell.mass += 0.14 * DT;
+                }
+                CellKind::Lipocyte => {
+                    // Lipocytes retain energy very efficiently; cap higher
+                }
+                CellKind::Virocyte => {
+                    // Viral cells have a small light boost so free vectors survive long enough to infect
+                    cell.mass += local_light * 0.08 * DT;
+                }
+                CellKind::Senseocyte | CellKind::Stereocyte => {
+                    if let Some(out) = mode.signal_out.index() {
+                        let v = (sensed_val * mode.signal_gain).clamp(-1.0, 1.0);
+                        cell.signals[out] = cell.signals[out] * 0.55 + v * 0.45;
+                    }
+                }
+                CellKind::Neurocyte => {
+                    if let Some(out) = mode.signal_out.index() {
+                        let emitted = match mode.neuro_mode {
+                            NeuroMode::Steady => (0.65 * mode.signal_gain).clamp(-1.0, 1.0),
+                            NeuroMode::Oscillator => {
+                                let freq = 1.2 + mode.signal_gain.abs() * 1.4;
+                                (elapsed * freq + cell.phase).sin()
+                            }
+                            NeuroMode::Amplifier => {
+                                (sig_in_val * mode.signal_gain * 1.5).clamp(-1.0, 1.0)
+                            }
+                            NeuroMode::Inverter => {
+                                (-sig_in_val * mode.signal_gain).clamp(-1.0, 1.0)
+                            }
+                        };
+                        cell.signals[out] = cell.signals[out] * 0.4 + emitted * 0.6;
+                    }
+                }
+                CellKind::Secrocyte => {
+                    let has_nitrate = !nitrates_enabled || self.nitrates >= 1.5;
+                    if has_nitrate {
+                        match mode.secretion {
+                            SecretionKind::CoatingDissolver => {
+                                if (elapsed * 3.0 + cell.phase).fract() < DT * 3.0 {
+                                    secrocyte_plume = Some(SecretionKind::CoatingDissolver);
+                                    if nitrates_enabled {
+                                        nitrate_delta -= 0.4;
+                                    }
+                                }
+                            }
+                            SecretionKind::Food => {
+                                if cell.mass > 1.45 {
+                                    cell.mass -= 0.48;
+                                    secrocyte_spawn_food = true;
+                                    if nitrates_enabled {
+                                        nitrate_delta -= 1.0;
+                                    }
+                                }
+                            }
+                            SecretionKind::Scent | SecretionKind::Toxin => {
+                                if cell.mass > 0.65
+                                    && (elapsed * 2.5 + cell.phase).fract() < DT * 2.5
+                                {
+                                    cell.mass -= 0.04;
+                                    secrocyte_plume = Some(mode.secretion);
+                                    if nitrates_enabled {
+                                        nitrate_delta -= 0.5;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                CellKind::Stemocyte => {
+                    cell.mass += local_light * 0.10 * DT;
+                    let triggered = if let Some(sig_idx) = mode.signal_in.index() {
+                        cell.signals[sig_idx].abs() >= mode.stem_threshold
+                    } else {
+                        cell.age >= 2.0 + mode.stem_threshold * 10.0
+                    };
+                    if triggered {
+                        let target_mode = if sig_in_val < 0.0 {
+                            mode.daughters[0]
+                        } else {
+                            mode.daughters[1]
+                        };
+                        cell.mode = target_mode.min(MODE_COUNT - 1);
+                        cell.age = 0.0;
+                        cell.glow = 0.9;
+                    }
+                }
+                _ => {}
+            }
+
+            // Propulsion & steering
+            let fwd = [cell.angle.cos(), cell.angle.sin()];
+            let mut accel = [brownian_x * 0.25, brownian_y * 0.25];
+            if mode.kind == CellKind::Flagellocyte {
+                // Signal modulates steering (differential turn) and/or thrust!
+                let thrust_scale = if mode.signal_in != crate::sim::genome::SignalChannel::None {
+                    cell.angular_vel += sig_in_val * mode.signal_gain * 14.0 * DT;
+                    (1.0 + sig_in_val.abs() * 0.2).clamp(0.35, 1.45)
+                } else {
+                    1.0
+                };
+                let thrust = mode.swim_force * 95.0 * thrust_scale;
+                accel[0] += fwd[0] * thrust;
+                accel[1] += fwd[1] * thrust;
+                cell.phase += DT * (8.0 + mode.swim_force * 14.0);
+            } else if mode.kind == CellKind::Ciliocyte {
+                cell.phase += DT * (6.0 + mode.swim_force * 10.0);
+                // Mild tangential reaction traction
+                let thrust = mode.swim_force * 16.0;
+                accel[0] += fwd[0] * thrust;
+                accel[1] += fwd[1] * thrust;
+            } else {
+                cell.phase += DT * 2.0;
+            }
+
+            // Gravity & Buoyancy
+            if self.substrate.gravity > 0.001 {
+                let cell_density = match mode.kind {
+                    CellKind::Buoyocyte => mode.buoyancy_density,
+                    CellKind::Lipocyte => 0.42,
+                    CellKind::Keratinocyte => 0.62,
+                    _ => 0.54,
+                };
+                // Positive y is downward; denser than medium sinks (+y), lighter rises (-y)
+                let buoy_accel = (cell_density - local_density) * self.substrate.gravity * 240.0;
+                accel[1] += buoy_accel;
+            }
+
+            // Wall anchor for Glueocyte
+            if cell.wall_glued {
+                accel[0] *= 0.15;
+                accel[1] *= 0.15;
+                cell.vel[0] *= 0.7;
+                cell.vel[1] *= 0.7;
+            }
+
+            // Static friction check
+            let speed_now = length(cell.vel);
+            let accel_mag = length(accel);
+            let static_thresh = self.substrate.static_friction * 28.0;
+            if speed_now < 0.8 && accel_mag < static_thresh {
+                cell.vel = [0.0; 2];
+            } else {
+                cell.vel[0] += accel[0] * DT;
+                cell.vel[1] += accel[1] * DT;
+            }
+
+            // Dynamic friction (Coulomb) + Stokes viscosity drag
+            let new_speed = length(cell.vel);
+            if new_speed > 0.0001 {
+                let dyn_drag = self.substrate.dynamic_friction * 24.0 * DT;
+                let reduced = (new_speed - dyn_drag).max(0.0) / new_speed;
+                cell.vel[0] *= reduced;
+                cell.vel[1] *= reduced;
+            }
+            let visc_damp = (-self.substrate.viscosity * 2.8 * DT).exp();
+            cell.vel[0] *= visc_damp;
+            cell.vel[1] *= visc_damp;
+
+            cell.angular_vel += turn_noise;
+            cell.angular_vel *= (-4.5 * DT).exp();
+            cell.angle = wrap_angle(cell.angle + cell.angular_vel * DT);
+
+            cell.pos[0] += cell.vel[0] * DT;
+            cell.pos[1] += cell.vel[1] * DT;
+
+            // Boundary confinement / edge kill / Glueocyte rim stick
+            let max_r = DISH_RADIUS - rad;
+            let dist_c = length(cell.pos);
+            if dist_c > max_r {
+                if self.substrate.kill_at_edge {
+                    edge_killed.push(i);
+                } else {
+                    let nx = cell.pos[0] / dist_c.max(0.001);
+                    let ny = cell.pos[1] / dist_c.max(0.001);
+                    cell.pos[0] = nx * max_r;
+                    cell.pos[1] = ny * max_r;
+                    let vn = cell.vel[0] * nx + cell.vel[1] * ny;
+                    if vn > 0.0 {
+                        cell.vel[0] -= 1.45 * vn * nx;
+                        cell.vel[1] -= 1.45 * vn * ny;
+                    }
+                    if mode.kind == CellKind::Glueocyte {
+                        cell.wall_glued = true;
+                    } else {
+                        // Turn smoothly along the wall tangent so motile colonies glide instead of pinning
+                        let dot_fwd = cell.angle.cos() * nx + cell.angle.sin() * ny;
+                        if dot_fwd > 0.0 {
+                            let cross_fwd = nx * cell.angle.sin() - ny * cell.angle.cos();
+                            let turn_sign = if cross_fwd >= 0.0 { 1.0 } else { -1.0 };
+                            cell.angular_vel += turn_sign * 4.5 * dot_fwd;
+                            cell.angle = wrap_angle(cell.angle + turn_sign * 0.25 * dot_fwd);
+                        }
+                    }
+                }
+            } else {
+                cell.wall_glued = false;
+            }
+
+            // Cap maximum mass (Lipocyte stores more)
+            let mass_cap = if mode.kind == CellKind::Lipocyte {
+                mode.split_mass * 1.4 + 4.0
+            } else {
+                mode.split_mass * 1.25 + 2.0
+            };
+            cell.mass = cell.mass.min(mass_cap);
+
+            // Mitosis!
+            let nitrate_cost = if nitrates_enabled { 2.0 } else { 0.0 };
+            let can_divide = cell.mass >= mode.split_mass
+                && children.len() < available
+                && (!nitrates_enabled || self.nitrates + nitrate_delta >= nitrate_cost);
+
+            if can_divide {
+                nitrate_delta -= nitrate_cost;
+                let cyto_cost = 0.08 + mode.cytoskeleton * 0.08;
+                let usable = (cell.mass - cyto_cost).max(0.24);
+                let m1 = usable * mode.split_ratio;
+                let m2 = usable * (1.0 - mode.split_ratio);
+
+                let hand = if cell.mirrored { -1.0 } else { 1.0 };
+                let old_angle = cell.angle;
+                let split_axis = wrap_angle(old_angle + hand * mode.split_angle);
+                let axis_dir = [split_axis.cos(), split_axis.sin()];
+
+                let d1_mode = mode.daughters[0].min(MODE_COUNT - 1);
+                let d2_mode = mode.daughters[1].min(MODE_COUNT - 1);
+                let a1 = wrap_angle(split_axis + hand * mode.child_angles[0]);
+                let a2 = wrap_angle(split_axis + hand * mode.child_angles[1]);
+                let mir1 = cell.mirrored ^ mode.mirror[0];
+                let mir2 = cell.mirrored ^ mode.mirror[1];
+
+                let r1 = cell.genome.modes[d1_mode].radius_for_mass(m1);
+                let r2 = cell.genome.modes[d2_mode].radius_for_mass(m2);
+                let gap = mode.adhesin_length * 8.5;
+                let sep = (r1 + r2 + gap) * 0.5;
+                let base_pos = cell.pos;
+                let parent_id = cell.id;
+
+                let mut child = cell.clone();
+                // Daughter 1 replaces parent in-place
+                cell.mode = d1_mode;
+                cell.mass = m1;
+                cell.age = 0.0;
+                cell.angle = a1;
+                cell.mirrored = mir1;
+                cell.glow = 0.5;
+                cell.wall_glued = false;
+                cell.pos = [
+                    base_pos[0] - axis_dir[0] * sep,
+                    base_pos[1] - axis_dir[1] * sep,
+                ];
+                clamp_to_dish(cell);
+
+                // Daughter 2 is pushed as new child
+                let child_id = self.next_id;
+                self.next_id += 1;
+                child.id = child_id;
+                child.mode = d2_mode;
+                child.mass = m2;
+                child.age = 0.0;
+                child.angle = a2;
+                child.mirrored = mir2;
+                child.glow = 0.5;
+                child.wall_glued = false;
+                child.pos = [
+                    base_pos[0] + axis_dir[0] * sep,
+                    base_pos[1] + axis_dir[1] * sep,
+                ];
+                clamp_to_dish(&mut child);
+
+                let d1_max = cell.genome.modes[d1_mode].max_connections as usize;
+                let d2_max = child.genome.modes[d2_mode].max_connections as usize;
+
+                splits.insert(
+                    parent_id,
+                    SplitTransfer {
+                        d1_id: parent_id,
+                        d2_id: child_id,
+                        old_angle,
+                        split_axis,
+                        a1,
+                        a2,
+                        keep: mode.keep_adhesin,
+                    },
+                );
+
+                if mode.make_adhesin && d1_max > 0 && d2_max > 0 {
+                    new_bonds.push(Bond {
+                        a: parent_id,
+                        b: child_id,
+                        anchor_a: wrap_angle(split_axis - a1),
+                        anchor_b: wrap_angle(split_axis + PI - a2),
+                        rest_gap: gap,
+                        stiffness: mode.adhesin_stiffness,
+                    });
+                }
+
+                // Radiation mutations on daughter 2 (applied right after cell borrow ends)
+                if self.substrate.radiation > 0.001 && mut_roll < self.substrate.radiation * 0.45 {
+                    mutate_last_child = true;
+                }
+
+                children.push(child);
+            }
+
+            // Apply deferred side-effects outside cell borrow
+            if mutate_last_child && let Some(last) = children.last_mut() {
+                self.mutate_genome(&mut last.genome);
+            }
+            self.nitrates = (self.nitrates + nitrate_delta).clamp(0.0, 1000.0);
+            if secrocyte_spawn_food && self.food.len() < FOOD_LIMIT {
+                let p = [
+                    pos[0] + angle.cos() * (rad + 4.0),
+                    pos[1] + angle.sin() * (rad + 4.0),
+                ];
+                if length(p) < DISH_RADIUS - 4.0 {
+                    self.food.push(FoodParticle {
+                        pos: p,
+                        vel: [angle.cos() * 12.0, angle.sin() * 12.0],
+                        mass: 0.42,
+                        coating: 0.0,
+                    });
+                }
+            }
+            if let Some(kind) = secrocyte_plume {
+                new_plumes.push(Plume {
+                    pos,
+                    kind,
+                    radius: match kind {
+                        SecretionKind::CoatingDissolver => 36.0,
+                        SecretionKind::Toxin => 28.0,
+                        SecretionKind::Scent => 52.0,
+                        SecretionKind::Food => 16.0,
+                    },
+                    ttl: 2.2,
+                    source_strain: strain,
+                });
+            }
+        }
+
+        // Remove eaten food (sort descending so swap_remove indices stay valid)
+        if !eaten_food.is_empty() {
+            eaten_food.sort_unstable();
+            eaten_food.dedup();
+            for fi in eaten_food.into_iter().rev() {
+                if fi < self.food.len() {
+                    self.food.swap_remove(fi);
+                }
+            }
+        }
+        // Apply Ciliocyte pushes
+        for (fi, push) in food_pushes {
+            if fi < self.food.len() {
+                self.food[fi].vel[0] += push[0] * DT;
+                self.food[fi].vel[1] += push[1] * DT;
+                self.food[fi].pos[0] += push[0] * DT * 0.25;
+                self.food[fi].pos[1] += push[1] * DT * 0.25;
+            }
+        }
+        for (ci, push) in cilia_cell_pushes {
+            if ci < self.cells.len() {
+                self.cells[ci].vel[0] += push[0] * DT;
+                self.cells[ci].vel[1] += push[1] * DT;
+            }
+        }
+
+        // Transfer existing adhesin bonds across splits according to keep_adhesin!
+        if !splits.is_empty() {
+            self.bonds.retain_mut(|bond| {
+                let mut keep_bond = true;
+                if let Some(st) = splits.get(&bond.a) {
+                    let world_dir = st.old_angle + bond.anchor_a;
+                    let on_d2 = (world_dir - st.split_axis).cos() >= 0.0;
+                    if on_d2 {
+                        if st.keep[1] {
+                            bond.a = st.d2_id;
+                            bond.anchor_a = wrap_angle(world_dir - st.a2);
+                        } else {
+                            keep_bond = false;
+                        }
+                    } else if st.keep[0] {
+                        bond.a = st.d1_id;
+                        bond.anchor_a = wrap_angle(world_dir - st.a1);
+                    } else {
+                        keep_bond = false;
+                    }
+                }
+                if keep_bond && let Some(st) = splits.get(&bond.b) {
+                    let world_dir = st.old_angle + bond.anchor_b;
+                    let on_d2 = (world_dir - st.split_axis).cos() >= 0.0;
+                    if on_d2 {
+                        if st.keep[1] {
+                            bond.b = st.d2_id;
+                            bond.anchor_b = wrap_angle(world_dir - st.a2);
+                        } else {
+                            keep_bond = false;
+                        }
+                    } else if st.keep[0] {
+                        bond.b = st.d1_id;
+                        bond.anchor_b = wrap_angle(world_dir - st.a1);
+                    } else {
+                        keep_bond = false;
+                    }
+                }
+                keep_bond && bond.a != bond.b
+            });
+        }
+
+        // Edge kills
+        if !edge_killed.is_empty() {
+            edge_killed.sort_unstable();
+            edge_killed.dedup();
+            for idx in edge_killed.into_iter().rev() {
+                if idx < self.cells.len() {
+                    self.cells[idx].mass = -1.0;
+                }
+            }
+        }
+
+        self.births += children.len() as u64;
+        self.cells.extend(children);
+        self.bonds.extend(new_bonds);
+        if self.plumes.len() < 160 {
+            self.plumes.extend(new_plumes);
+        }
+
+        // 6. Contacts + Bonds
+        self.resolve_contacts();
+        self.resolve_bonds();
+
+        // 7. Death check (starvation or aging)
+        let aging = self.substrate.cell_aging;
+        let before = self.cells.len();
+        self.cells
+            .retain(|cell| cell.mass > 0.08 && (!aging || cell.age < max_age_sec));
+        self.deaths += (before - self.cells.len()) as u64;
+        let alive: HashSet<u64> = self.cells.iter().map(|c| c.id).collect();
+        self.bonds
+            .retain(|b| alive.contains(&b.a) && alive.contains(&b.b));
+    }
+
+    fn step_food_and_plumes(&mut self) {
+        // Plumes dissolve food coating and decay
+        for pl in &mut self.plumes {
+            pl.ttl -= DT;
+        }
+        self.plumes.retain(|p| p.ttl > 0.0);
+
+        let dissolvers: Vec<([f32; 2], f32)> = self
+            .plumes
+            .iter()
+            .filter(|p| p.kind == SecretionKind::CoatingDissolver)
+            .map(|p| (p.pos, p.radius))
+            .collect();
+
+        let mobile = self.substrate.mobile_food;
+        let grav = self.substrate.gravity;
+        let visc = (-self.substrate.viscosity * 1.6 * DT).exp();
+        let t = self.elapsed;
+        for f in &mut self.food {
+            if f.coating > 0.0 && !dissolvers.is_empty() {
+                for &(p, r) in &dissolvers {
+                    if distance(f.pos, p) < r {
+                        f.coating = (f.coating - 1.2 * DT).max(0.0);
+                    }
+                }
+            }
+            if mobile || length(f.vel) > 0.05 || grav > 0.001 {
+                if mobile {
+                    let swirl_x = ((f.pos[1] * 0.025 + t * 0.6).sin()) * 22.0;
+                    let swirl_y = ((f.pos[0] * 0.025 - t * 0.5).cos()) * 22.0;
+                    f.vel[0] += swirl_x * DT;
+                    f.vel[1] += swirl_y * DT;
+                }
+                if grav > 0.001 {
+                    f.vel[1] += grav * 26.0 * DT;
+                }
+                f.vel[0] *= visc;
+                f.vel[1] *= visc;
+                f.pos[0] += f.vel[0] * DT;
+                f.pos[1] += f.vel[1] * DT;
+                let dist = length(f.pos);
+                let max_r = DISH_RADIUS - 3.0;
+                if dist > max_r {
+                    f.pos[0] *= max_r / dist;
+                    f.pos[1] *= max_r / dist;
+                    f.vel[0] *= -0.4;
+                    f.vel[1] *= -0.4;
+                }
+            }
+        }
+    }
+
+    fn mutate_genome(&mut self, genome: &mut Genome) {
+        let idx = (self.random() * MODE_COUNT as f32) as usize % MODE_COUNT;
+        let m = &mut genome.modes[idx];
+        if self.substrate.point_mutations_only {
+            match (self.random() * 6.0) as usize {
+                0 => m.split_mass = (m.split_mass + (self.random() - 0.5) * 0.35).clamp(0.9, 4.2),
+                1 => m.split_angle = wrap_angle(m.split_angle + (self.random() - 0.5) * 0.4),
+                2 => {
+                    m.child_angles[0] = wrap_angle(m.child_angles[0] + (self.random() - 0.5) * 0.4)
+                }
+                3 => {
+                    m.nutrient_priority =
+                        (m.nutrient_priority + (self.random() - 0.5) * 0.5).clamp(0.2, 8.0)
+                }
+                4 => m.swim_force = (m.swim_force + (self.random() - 0.5) * 0.25).clamp(0.0, 1.0),
+                _ => {
+                    let ch = (self.random() * 3.0) as usize % 3;
+                    m.color[ch] = (m.color[ch] + (self.random() - 0.5) * 0.25).clamp(0.1, 1.0);
+                }
+            }
+        } else {
+            let pick = (self.random() * 8.0) as usize;
+            match pick {
+                0 => {
+                    let k =
+                        (self.random() * CellKind::ALL.len() as f32) as usize % CellKind::ALL.len();
+                    m.kind = CellKind::ALL[k];
+                    m.color = m.kind.default_rgb();
+                }
+                1 => m.make_adhesin = !m.make_adhesin,
+                2 => m.daughters[0] = (self.random() * MODE_COUNT as f32) as usize % MODE_COUNT,
+                3 => m.daughters[1] = (self.random() * MODE_COUNT as f32) as usize % MODE_COUNT,
+                4 => m.split_mass = (m.split_mass + (self.random() - 0.5) * 0.6).clamp(0.9, 4.2),
+                5 => m.split_angle = (self.random() - 0.5) * TAU,
+                6 => m.buoyancy_density = self.random(),
+                _ => m.swim_force = self.random(),
+            }
+        }
+    }
+
+    pub fn resolve_contacts(&mut self) {
+        let grid = SpatialGrid::new(&self.cells);
+        let id_to_idx: HashMap<u64, usize> = self
+            .cells
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (c.id, i))
+            .collect();
+        let mut bond_counts: HashMap<u64, usize> = HashMap::new();
+        let mut existing: HashSet<(u64, u64)> = HashSet::new();
+        let mut keratin_protected = vec![false; self.cells.len()];
+        for (i, c) in self.cells.iter().enumerate() {
+            if c.kind() == CellKind::Keratinocyte {
+                keratin_protected[i] = true;
+            }
+        }
+        for b in &self.bonds {
+            *bond_counts.entry(b.a).or_default() += 1;
+            *bond_counts.entry(b.b).or_default() += 1;
+            existing.insert((b.a.min(b.b), b.a.max(b.b)));
+            if let (Some(&ia), Some(&ib)) = (id_to_idx.get(&b.a), id_to_idx.get(&b.b)) {
+                if self.cells[ia].kind() == CellKind::Keratinocyte {
+                    keratin_protected[ib] = true;
+                }
+                if self.cells[ib].kind() == CellKind::Keratinocyte {
+                    keratin_protected[ia] = true;
+                }
+            }
+        }
+
+        let mut glue_bonds = Vec::new();
+        for i in 0..self.cells.len() {
+            for j in grid.neighbors(self.cells[i].pos) {
+                if j <= i {
+                    continue;
+                }
+                let infect_roll = self.random() < 0.08;
+                let prot_a = keratin_protected[i];
+                let prot_b = keratin_protected[j];
+                let (left, right) = self.cells.split_at_mut(j);
+                let a = &mut left[i];
+                let b = &mut right[0];
+                let delta = subtract(b.pos, a.pos);
+                let dist = length(delta);
+                let contact = a.radius() + b.radius();
+                if dist < contact {
+                    let normal = if dist > 0.0001 {
+                        [delta[0] / dist, delta[1] / dist]
+                    } else {
+                        [1.0, 0.0]
+                    };
+                    // Cytoskeleton weights how strongly each cell resists being compressed
+                    let ca = a.mode_ref().cytoskeleton;
+                    let cb = b.mode_ref().cytoskeleton;
+                    let sum_c = (ca + cb).max(0.1);
+                    let wa = cb / sum_c;
+                    let wb = ca / sum_c;
+                    let overlap = (contact - dist) * 0.85;
+                    a.pos[0] -= normal[0] * overlap * wa;
+                    a.pos[1] -= normal[1] * overlap * wa;
+                    b.pos[0] += normal[0] * overlap * wb;
+                    b.pos[1] += normal[1] * overlap * wb;
+
+                    let (ka, kb) = (a.kind(), b.kind());
+
+                    // Devorocyte predation (Keratinocyte protects self AND bonded neighbors!)
+                    if ka == CellKind::Devorocyte && kb != CellKind::Devorocyte {
+                        predate(a, b, prot_b);
+                    } else if kb == CellKind::Devorocyte && ka != CellKind::Devorocyte {
+                        predate(b, a, prot_a);
+                    }
+
+                    // Virocyte genome injection
+                    if infect_roll {
+                        if ka == CellKind::Virocyte
+                            && kb != CellKind::Virocyte
+                            && !prot_b
+                            && a.strain_id != b.strain_id
+                        {
+                            b.genome = a.genome.clone();
+                            b.strain_id = a.strain_id;
+                            b.mode = a.genome.initial_mode;
+                            b.glow = 1.0;
+                            a.mass = (a.mass - 0.08).max(0.1);
+                        } else if kb == CellKind::Virocyte
+                            && ka != CellKind::Virocyte
+                            && !prot_a
+                            && a.strain_id != b.strain_id
+                        {
+                            a.genome = b.genome.clone();
+                            a.strain_id = b.strain_id;
+                            a.mode = b.genome.initial_mode;
+                            a.glow = 1.0;
+                            b.mass = (b.mass - 0.08).max(0.1);
+                        }
+                    }
+
+                    // Glueocyte spontaneous adhesion on touch
+                    if ka == CellKind::Glueocyte || kb == CellKind::Glueocyte {
+                        let key = (a.id.min(b.id), a.id.max(b.id));
+                        let ca_n = bond_counts.get(&a.id).copied().unwrap_or(0);
+                        let cb_n = bond_counts.get(&b.id).copied().unwrap_or(0);
+                        let max_a = a.mode_ref().max_connections as usize;
+                        let max_b = b.mode_ref().max_connections as usize;
+                        if ca_n < max_a && cb_n < max_b && existing.insert(key) {
+                            *bond_counts.entry(a.id).or_default() += 1;
+                            *bond_counts.entry(b.id).or_default() += 1;
+                            let theta = delta[1].atan2(delta[0]);
+                            glue_bonds.push(Bond {
+                                a: a.id,
+                                b: b.id,
+                                anchor_a: wrap_angle(theta - a.angle),
+                                anchor_b: wrap_angle(theta + PI - b.angle),
+                                rest_gap: 0.5,
+                                stiffness: 0.45,
+                            });
+                        }
+                    }
+
+                    clamp_to_dish(a);
+                    clamp_to_dish(b);
+                }
+            }
+        }
+        self.bonds.extend(glue_bonds);
+    }
+
+    pub fn resolve_bonds(&mut self) {
+        let indices: HashMap<u64, usize> = self
+            .cells
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (c.id, i))
+            .collect();
+
+        self.bonds.retain(|bond| {
+            let (Some(&i0), Some(&j0)) = (indices.get(&bond.a), indices.get(&bond.b)) else {
+                return false;
+            };
+            if i0 == j0 {
+                return false;
+            }
+            let swapped = i0 > j0;
+            let (i, j) = if swapped { (j0, i0) } else { (i0, j0) };
+            let (anchor_i, anchor_j) = if swapped {
+                (bond.anchor_b, bond.anchor_a)
+            } else {
+                (bond.anchor_a, bond.anchor_b)
+            };
+
+            let (left, right) = self.cells.split_at_mut(j);
+            let a = &mut left[i];
+            let b = &mut right[0];
+            let ma = a.mode_ref().clone();
+            let mb = b.mode_ref().clone();
+
+            let delta = subtract(b.pos, a.pos);
+            let dist = length(delta).max(0.001);
+            let ra = a.radius();
+            let rb = b.radius();
+
+            // Myocyte contraction & bending from signal channel
+            let mut contract = 0.0_f32;
+            let mut bend_a = 0.0_f32;
+            let mut bend_b = 0.0_f32;
+            if ma.kind == CellKind::Myocyte {
+                let s = ma
+                    .signal_in
+                    .index()
+                    .map(|idx| a.signals[idx])
+                    .unwrap_or_else(|| (self.elapsed * 3.5 + a.phase).sin());
+                contract += s * ma.signal_gain * 3.0;
+                bend_a = s * ma.signal_gain * 0.45;
+            }
+            if mb.kind == CellKind::Myocyte {
+                let s = mb
+                    .signal_in
+                    .index()
+                    .map(|idx| b.signals[idx])
+                    .unwrap_or_else(|| (self.elapsed * 3.5 + b.phase).sin());
+                contract += s * mb.signal_gain * 3.0;
+                bend_b = s * mb.signal_gain * 0.45;
+            }
+
+            let target_dist = (ra + rb + bond.rest_gap + contract).max((ra + rb) * 0.65);
+            if dist > target_dist * 2.6 + 34.0 {
+                return false;
+            }
+
+            // 1. Distance spring
+            let dir = [delta[0] / dist, delta[1] / dist];
+            let k_dist = 0.14 + bond.stiffness * 0.22;
+            let corr = (dist - target_dist) * k_dist;
+            a.pos[0] += dir[0] * corr * 0.5;
+            a.pos[1] += dir[1] * corr * 0.5;
+            b.pos[0] -= dir[0] * corr * 0.5;
+            b.pos[1] -= dir[1] * corr * 0.5;
+
+            // Velocity coupling across adhesin (prevents jitter, lets Flagellocytes tow!)
+            let v_avg = [(a.vel[0] + b.vel[0]) * 0.5, (a.vel[1] + b.vel[1]) * 0.5];
+            let v_couple = 0.14 + bond.stiffness * 0.12;
+            for axis in 0..2 {
+                a.vel[axis] += (v_avg[axis] - a.vel[axis]) * v_couple;
+                b.vel[axis] += (v_avg[axis] - b.vel[axis]) * v_couple;
+            }
+
+            // 2. Angular spring (bending stiffness that preserves organism geometry!)
+            if bond.stiffness > 0.01 {
+                let theta_ab = delta[1].atan2(delta[0]);
+                let theta_ba = wrap_angle(theta_ab + PI);
+                let want_ab = a.angle + anchor_i + bend_a;
+                let want_ba = b.angle + anchor_j + bend_b;
+                let err_a = wrap_angle(theta_ab - want_ab);
+                let err_b = wrap_angle(theta_ba - want_ba);
+                let k_ang = 0.06 + bond.stiffness * 0.36;
+
+                a.angle = wrap_angle(a.angle + err_a * k_ang * 0.38);
+                b.angle = wrap_angle(b.angle + err_b * k_ang * 0.38);
+
+                let tang = [-dir[1], dir[0]];
+                let shift = ((err_a + err_b) * 0.5 * k_ang * 0.12 * dist).clamp(-2.5, 2.5);
+                a.pos[0] += tang[0] * shift;
+                a.pos[1] += tang[1] * shift;
+                b.pos[0] -= tang[0] * shift;
+                b.pos[1] -= tang[1] * shift;
+            }
+
+            // 3. Priority-weighted nutrient transport across adhesin
+            let eff_prio = |c: &Cell, m: &Mode| -> f32 {
+                let mut p = m.nutrient_priority;
+                if m.prioritize && c.mass < 0.52 {
+                    p += (0.52 - c.mass) * 6.5;
+                }
+                p.max(0.05)
+            };
+            let pa = eff_prio(a, &ma);
+            let pb = eff_prio(b, &mb);
+            let rate = if ma.kind == CellKind::Lipocyte || mb.kind == CellKind::Lipocyte {
+                0.85
+            } else {
+                0.50
+            };
+            let raw_flow = (a.mass * pb - b.mass * pa) * rate * DT;
+            let flow = raw_flow.clamp(-b.mass * 0.25, a.mass * 0.25);
+            a.mass -= flow;
+            b.mass += flow;
+
+            // 4. Chemical signal diffusion (S1..S4) across adhesin
+            for ch in 0..4 {
+                let diff = (a.signals[ch] - b.signals[ch]) * 0.32;
+                a.signals[ch] -= diff;
+                b.signals[ch] += diff;
+            }
+
+            clamp_to_dish(a);
+            clamp_to_dish(b);
+            true
+        });
+    }
+}
+
+struct SplitTransfer {
+    d1_id: u64,
+    d2_id: u64,
+    old_angle: f32,
+    split_axis: f32,
+    a1: f32,
+    a2: f32,
+    keep: [bool; 2],
+}
+
+fn predate(predator: &mut Cell, prey: &mut Cell, prey_protected: bool) {
+    let mult = if prey_protected { 0.05 } else { 1.0 };
+    let amount = (DT * 1.65 * mult).min((prey.mass - 0.05).max(0.0));
+    prey.mass -= amount;
+    predator.mass += amount * 0.80;
+}
+
+fn clamp_to_dish(cell: &mut Cell) {
+    let max_r = DISH_RADIUS - cell.radius();
+    let dist = length(cell.pos);
+    if dist > max_r {
+        cell.pos[0] *= max_r / dist;
+        cell.pos[1] *= max_r / dist;
+    }
+}
+
+pub fn wrap_angle(mut a: f32) -> f32 {
+    while a > PI {
+        a -= TAU;
+    }
+    while a < -PI {
+        a += TAU;
+    }
+    a
+}
+
+pub fn subtract(a: [f32; 2], b: [f32; 2]) -> [f32; 2] {
+    [a[0] - b[0], a[1] - b[1]]
+}
+
+pub fn length(a: [f32; 2]) -> f32 {
+    (a[0] * a[0] + a[1] * a[1]).sqrt()
+}
+
+pub fn distance(a: [f32; 2], b: [f32; 2]) -> f32 {
+    length(subtract(a, b))
+}
+
+fn hash_genome_name(name: &str) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in name.bytes() {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    h
+}
+
+const GRID_WIDTH: usize = 26;
+const GRID_SIZE: f32 = 20.0;
+
+struct SpatialGrid {
+    buckets: Vec<Vec<usize>>,
+}
+
+impl SpatialGrid {
+    fn new(cells: &[Cell]) -> Self {
+        let mut grid = Self {
+            buckets: vec![Vec::new(); GRID_WIDTH * GRID_WIDTH],
+        };
+        for (i, c) in cells.iter().enumerate() {
+            let (x, y) = Self::coords(c.pos);
+            grid.buckets[y * GRID_WIDTH + x].push(i);
+        }
+        grid
+    }
+
+    fn coords(pos: [f32; 2]) -> (usize, usize) {
+        let axis = |v: f32| {
+            (((v + DISH_RADIUS) / GRID_SIZE).floor() as isize).clamp(0, GRID_WIDTH as isize - 1)
+                as usize
+        };
+        (axis(pos[0]), axis(pos[1]))
+    }
+
+    fn neighbors(&self, pos: [f32; 2]) -> impl Iterator<Item = usize> + '_ {
+        self.neighbors_radius(pos, 1)
+    }
+
+    fn neighbors_wide(&self, pos: [f32; 2]) -> impl Iterator<Item = usize> + '_ {
+        self.neighbors_radius(pos, 3)
+    }
+
+    fn neighbors_radius(&self, pos: [f32; 2], r: usize) -> impl Iterator<Item = usize> + '_ {
+        let (x, y) = Self::coords(pos);
+        (y.saturating_sub(r)..=(y + r).min(GRID_WIDTH - 1)).flat_map(move |row| {
+            (x.saturating_sub(r)..=(x + r).min(GRID_WIDTH - 1))
+                .flat_map(move |col| self.buckets[row * GRID_WIDTH + col].iter().copied())
+        })
+    }
+}
+
+struct FoodGrid {
+    buckets: Vec<Vec<usize>>,
+}
+
+impl FoodGrid {
+    fn new(food: &[FoodParticle]) -> Self {
+        let mut grid = Self {
+            buckets: vec![Vec::new(); GRID_WIDTH * GRID_WIDTH],
+        };
+        for (i, f) in food.iter().enumerate() {
+            let (x, y) = SpatialGrid::coords(f.pos);
+            grid.buckets[y * GRID_WIDTH + x].push(i);
+        }
+        grid
+    }
+
+    fn neighbors(&self, pos: [f32; 2]) -> impl Iterator<Item = usize> + '_ {
+        self.neighbors_radius(pos, 1)
+    }
+
+    fn neighbors_wide(&self, pos: [f32; 2]) -> impl Iterator<Item = usize> + '_ {
+        self.neighbors_radius(pos, 3)
+    }
+
+    fn neighbors_radius(&self, pos: [f32; 2], r: usize) -> impl Iterator<Item = usize> + '_ {
+        let (x, y) = SpatialGrid::coords(pos);
+        (y.saturating_sub(r)..=(y + r).min(GRID_WIDTH - 1)).flat_map(move |row| {
+            (x.saturating_sub(r)..=(x + r).min(GRID_WIDTH - 1))
+                .flat_map(move |col| self.buckets[row * GRID_WIDTH + col].iter().copied())
+        })
+    }
+}

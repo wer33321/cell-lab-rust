@@ -1,0 +1,180 @@
+use serde::{Deserialize, Serialize};
+
+fn default_true() -> bool {
+    true
+}
+fn default_viscosity() -> f32 {
+    1.0
+}
+fn default_dyn_friction() -> f32 {
+    0.15
+}
+fn default_stat_friction() -> f32 {
+    0.05
+}
+fn default_nutrient_rate() -> f32 {
+    1.0
+}
+fn default_chunk_size() -> f32 {
+    0.65
+}
+fn default_lumpiness() -> f32 {
+    0.2
+}
+fn default_lump_size() -> u8 {
+    4
+}
+fn default_salinity() -> f32 {
+    0.5
+}
+fn default_light_amount() -> f32 {
+    1.0
+}
+fn default_light_range() -> f32 {
+    1.0
+}
+fn default_density() -> f32 {
+    0.5
+}
+fn default_max_age_hours() -> f32 {
+    8.0
+}
+fn default_initial_nitrates() -> f32 {
+    120.0
+}
+fn default_name() -> String {
+    "New Plate".into()
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Substrate {
+    #[serde(default = "default_name")]
+    pub name: String,
+    #[serde(default)]
+    pub contamination: bool,
+    #[serde(default)]
+    pub kill_at_edge: bool,
+    #[serde(default = "default_true")]
+    pub point_mutations_only: bool,
+    #[serde(default = "default_true")]
+    pub cell_aging: bool,
+    #[serde(default)]
+    pub mobile_food: bool,
+    #[serde(default)]
+    pub nitrates_enabled: bool,
+    #[serde(default, alias = "mutation")]
+    pub radiation: f32,
+    #[serde(default = "default_viscosity")]
+    pub viscosity: f32,
+    #[serde(default = "default_dyn_friction")]
+    pub dynamic_friction: f32,
+    #[serde(default = "default_stat_friction")]
+    pub static_friction: f32,
+    #[serde(default = "default_nutrient_rate", alias = "nutrients")]
+    pub nutrient_rate: f32,
+    #[serde(default = "default_chunk_size")]
+    pub nutrient_chunk_size: f32,
+    #[serde(default = "default_lumpiness")]
+    pub nutrient_lumpiness: f32,
+    #[serde(default = "default_lump_size")]
+    pub nutrient_lump_size: u8,
+    #[serde(default)]
+    pub nutrient_coating: f32,
+    #[serde(default = "default_salinity")]
+    pub salinity: f32,
+    #[serde(default = "default_light_amount", alias = "light")]
+    pub light_amount: f32,
+    #[serde(default = "default_light_range")]
+    pub light_range: f32,
+    #[serde(default)]
+    pub gravity: f32,
+    #[serde(default = "default_density")]
+    pub density: f32,
+    #[serde(default)]
+    pub density_gradient: f32,
+    #[serde(default = "default_max_age_hours")]
+    pub max_age_hours: f32,
+    #[serde(default = "default_initial_nitrates")]
+    pub initial_nitrates: f32,
+}
+
+impl Default for Substrate {
+    fn default() -> Self {
+        Self {
+            name: default_name(),
+            contamination: false,
+            kill_at_edge: false,
+            point_mutations_only: true,
+            cell_aging: true,
+            mobile_food: false,
+            nitrates_enabled: false,
+            radiation: 0.0,
+            viscosity: default_viscosity(),
+            dynamic_friction: default_dyn_friction(),
+            static_friction: default_stat_friction(),
+            nutrient_rate: default_nutrient_rate(),
+            nutrient_chunk_size: default_chunk_size(),
+            nutrient_lumpiness: default_lumpiness(),
+            nutrient_lump_size: default_lump_size(),
+            nutrient_coating: 0.0,
+            salinity: default_salinity(),
+            light_amount: default_light_amount(),
+            light_range: default_light_range(),
+            gravity: 0.0,
+            density: default_density(),
+            density_gradient: 0.0,
+            max_age_hours: default_max_age_hours(),
+            initial_nitrates: default_initial_nitrates(),
+        }
+    }
+}
+
+impl Substrate {
+    pub fn is_valid(&self) -> bool {
+        let ok = |v: f32, lo: f32, hi: f32| v.is_finite() && (lo..=hi).contains(&v);
+        self.name.len() <= 80
+            && ok(self.radiation, 0.0, 1.0)
+            && ok(self.viscosity, 0.2, 3.0)
+            && ok(self.dynamic_friction, 0.0, 1.0)
+            && ok(self.static_friction, 0.0, 1.0)
+            && ok(self.nutrient_rate, 0.0, 3.0)
+            && ok(self.nutrient_chunk_size, 0.2, 2.0)
+            && ok(self.nutrient_lumpiness, 0.0, 1.0)
+            && (1..=15).contains(&self.nutrient_lump_size)
+            && ok(self.nutrient_coating, 0.0, 1.0)
+            && ok(self.salinity, 0.0, 1.0)
+            && ok(self.light_amount, 0.0, 2.0)
+            && ok(self.light_range, 0.1, 1.0)
+            && ok(self.gravity, 0.0, 1.0)
+            && ok(self.density, 0.0, 1.0)
+            && ok(self.density_gradient, 0.0, 1.0)
+            && ok(self.max_age_hours, 1.0, 48.0)
+            && ok(self.initial_nitrates, 0.0, 1000.0)
+    }
+
+    /// Illumination at a world coordinate inside the dish.
+    /// Full light_range (1.0) illuminates evenly; shorter ranges attenuate from top (-R) downward (+R).
+    pub fn light_at(&self, pos: [f32; 2], dish_radius: f32) -> f32 {
+        if self.light_amount <= 0.0001 {
+            return 0.0;
+        }
+        if self.light_range >= 0.99 {
+            return self.light_amount;
+        }
+        let depth = ((pos[1] + dish_radius) / (2.0 * dish_radius)).clamp(0.0, 1.0);
+        let reach = self.light_range.max(0.1);
+        let atten = (1.0 - depth / reach).clamp(0.0, 1.0).powf(0.85);
+        self.light_amount * atten
+    }
+
+    /// Medium density at a world coordinate (denser toward bottom when density_gradient > 0).
+    pub fn density_at(&self, pos: [f32; 2], dish_radius: f32) -> f32 {
+        let depth = ((pos[1] + dish_radius) / (2.0 * dish_radius)).clamp(0.0, 1.0);
+        (self.density + (depth - 0.5) * self.density_gradient).clamp(0.0, 1.5)
+    }
+
+    /// Osmotic upkeep multiplier from salinity (low salinity costs extra upkeep; high salinity extends survival).
+    pub fn salinity_upkeep_factor(&self) -> f32 {
+        1.45 - self.salinity * 0.75
+    }
+}
