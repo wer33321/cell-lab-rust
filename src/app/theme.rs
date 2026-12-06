@@ -1,9 +1,9 @@
 use eframe::egui::{self, Color32, RichText, Sense, Stroke, Vec2};
 
-pub const BG_BAR: Color32 = Color32::from_rgb(20, 23, 21);
-pub const BG_PANEL: Color32 = Color32::from_rgb(26, 30, 27);
-pub const BG_CARD: Color32 = Color32::from_rgb(34, 39, 35);
-pub const BG_PREVIEW: Color32 = Color32::from_rgb(30, 32, 30);
+pub const BG_BAR: Color32 = Color32::from_rgb(29, 29, 29);
+pub const BG_PANEL: Color32 = Color32::from_rgb(36, 36, 36);
+pub const BG_CARD: Color32 = Color32::from_rgb(46, 46, 46);
+pub const BG_PREVIEW: Color32 = Color32::from_rgb(31, 31, 31);
 pub const BORDER_GREEN: Color32 = Color32::from_rgb(56, 98, 48);
 pub const ACCENT_GREEN: Color32 = Color32::from_rgb(104, 184, 68);
 pub const ACCENT_GOLD: Color32 = Color32::from_rgb(236, 170, 38);
@@ -36,7 +36,44 @@ pub fn apply_theme(ctx: &egui::Context) {
     style.visuals.window_stroke = Stroke::new(1.0_f32, BORDER_GREEN);
     style.spacing.item_spacing = Vec2::new(8.0, 6.0);
     style.spacing.slider_width = 180.0;
+    style.spacing.slider_rail_height = 4.0;
+    style.visuals.handle_shape = egui::style::HandleShape::Circle;
     ctx.set_style(style);
+}
+
+pub fn parameter_controls(ui: &mut egui::Ui, widget: impl FnOnce(&mut egui::Ui)) {
+    ui.scope(|ui| {
+        let visuals = ui.visuals_mut();
+        visuals.widgets.inactive.bg_fill = Color32::from_rgb(61, 104, 32);
+        visuals.widgets.inactive.fg_stroke = Stroke::new(2.0_f32, ACCENT_GOLD);
+        visuals.widgets.hovered.bg_fill = ACCENT_GOLD;
+        visuals.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, ACCENT_GOLD);
+        visuals.widgets.active.bg_fill = ACCENT_GOLD;
+        visuals.widgets.active.fg_stroke = Stroke::new(1.0_f32, ACCENT_GOLD);
+        widget(ui);
+    });
+}
+
+pub fn parameter_slider<N: egui::emath::Numeric>(
+    value: &mut N,
+    range: std::ops::RangeInclusive<N>,
+) -> egui::Slider<'_> {
+    // Display precision must not round a saved value just because its panel was opened.
+    egui::Slider::new(value, range).clamping(egui::SliderClamping::Edits)
+}
+
+pub fn zoom_at(
+    zoom: &mut f32,
+    pan: &mut Vec2,
+    center: egui::Pos2,
+    pointer: egui::Pos2,
+    factor: f32,
+    range: std::ops::RangeInclusive<f32>,
+) {
+    let old_zoom = *zoom;
+    *zoom = (*zoom * factor).clamp(*range.start(), *range.end());
+    let relative = pointer - center;
+    *pan = relative - (relative - *pan) * (*zoom / old_zoom);
 }
 
 pub fn tab_button(ui: &mut egui::Ui, label: &str, active: bool) -> egui::Response {
@@ -137,4 +174,23 @@ pub fn green_divider(ui: &mut egui::Ui) {
         [egui::pos2(rect.left(), y), egui::pos2(rect.right(), y)],
         Stroke::new(1.0_f32, BORDER_GREEN),
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zoom_keeps_the_point_under_the_pointer_stationary_even_at_limits() {
+        let center = egui::pos2(400.0, 300.0);
+        let pointer = egui::pos2(525.0, 215.0);
+        let mut zoom = 2.0;
+        let mut pan = Vec2::new(30.0, -12.0);
+        let original = (pointer - center - pan) / zoom;
+        for factor in [1.5, 100.0, 0.001, 2.0] {
+            zoom_at(&mut zoom, &mut pan, center, pointer, factor, 0.5..=12.0);
+            let after = (pointer - center - pan) / zoom;
+            assert!((after - original).length() < 0.0001);
+        }
+    }
 }

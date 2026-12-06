@@ -1,11 +1,11 @@
 use crate::sim::challenges::Challenge;
-use crate::sim::genome::{CellKind, Genome, MODE_COUNT};
+use crate::sim::genome::{CellKind, Genome};
 use crate::sim::world::{CELL_LIMIT, DISH_RADIUS, FOOD_LIMIT, World, length};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-pub const EXPERIMENT_VERSION: u32 = 2;
+pub const EXPERIMENT_VERSION: u32 = 3;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Experiment {
@@ -36,7 +36,7 @@ impl Experiment {
     }
 
     pub fn validate(&self) -> Result<(), String> {
-        if self.version != 1 && self.version != EXPERIMENT_VERSION {
+        if !(1..=EXPERIMENT_VERSION).contains(&self.version) {
             return Err("Unsupported experiment version".into());
         }
         let world = &self.world;
@@ -44,6 +44,8 @@ impl Experiment {
             || !world.substrate.is_valid()
             || !world.elapsed.is_finite()
             || world.elapsed < 0.0
+            || !world.light_phase.is_finite()
+            || !(0.0..std::f32::consts::TAU).contains(&world.light_phase)
             || !world.food_budget.is_finite()
             || !(0.0..=1.0).contains(&world.food_budget)
             || !world.nitrates.is_finite()
@@ -53,12 +55,17 @@ impl Experiment {
             || world.cells.len() > CELL_LIMIT
             || world.food.len() > FOOD_LIMIT
             || world.bonds.len() > CELL_LIMIT * 6
+            || world.food_cluster.as_ref().is_some_and(|cluster| {
+                cluster.center.iter().any(|v| !v.is_finite())
+                    || length(cluster.center) > DISH_RADIUS
+                    || !(1..=15).contains(&cluster.remaining)
+            })
         {
             return Err("Experiment contains invalid genome or substrate values".into());
         }
         let mut ids = HashSet::new();
         for cell in &world.cells {
-            if cell.mode >= MODE_COUNT
+            if cell.mode >= cell.genome.modes.len()
                 || !cell.genome.is_valid()
                 || !cell.mass.is_finite()
                 || !(0.0..=100.0).contains(&cell.mass)

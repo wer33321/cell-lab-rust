@@ -13,19 +13,13 @@ pub struct RenderOptions {
     pub tweezers_cell: Option<u64>,
     pub tweezers_target: Option<Pos2>,
     pub boost_cursor: Option<(Pos2, f32)>,
+    pub highlight_mode: Option<usize>,
 }
 
 pub fn dish_field_color(light_amount: f32) -> Color32 {
-    let t = (light_amount / 2.0).clamp(0.0, 1.0);
-    // Smooth bright-field optical microscope shift: cool pale lavender in dark -> warm cream-peach in bright light
-    let r = lerp(182.0, 240.0, t) as u8;
-    let g = lerp(176.0, 212.0, t) as u8;
-    let b = lerp(226.0, 182.0, t) as u8;
-    Color32::from_rgb(r, g, b)
-}
-
-fn lerp(a: f32, b: f32, t: f32) -> f32 {
-    a + (b - a) * t
+    let r = (216.75 + light_amount * 127.5).round().clamp(0.0, 255.0) as u8;
+    let g = (216.75 + light_amount * 89.25).round().clamp(0.0, 255.0) as u8;
+    Color32::from_rgb(r, g, 255)
 }
 
 pub fn draw_world(
@@ -41,43 +35,53 @@ pub fn draw_world(
 
     if !opts.dark_preview_bg {
         let field = dish_field_color(world.substrate.light_amount);
-        painter.rect_filled(rect, 0.0, field);
+        painter.rect_filled(rect, 0.0, dish_field_color(0.0));
 
-        // If light_range < 1.0, show illumination gradient inside the dish (bright top -> shaded abyss bottom)
-        if world.substrate.light_range < 0.99 && world.substrate.light_amount > 0.01 {
-            let bands = 24;
-            for band in 0..bands {
-                let f0 = band as f32 / bands as f32;
-                let f1 = (band + 1) as f32 / bands as f32;
-                let y0 = center.y - dish_r + f0 * 2.0 * dish_r;
-                let y1 = center.y - dish_r + f1 * 2.0 * dish_r;
-                let depth = (f0 + f1) * 0.5;
-                let reach = world.substrate.light_range.max(0.1);
-                let shade = (1.0 - (1.0 - depth / reach).clamp(0.0, 1.0)).powf(0.85);
-                if shade > 0.02 {
-                    let dy0 = ((f0 - 0.5) * 2.0).clamp(-1.0, 1.0);
-                    let dy1 = ((f1 - 0.5) * 2.0).clamp(-1.0, 1.0);
-                    let dy = dy0.abs().max(dy1.abs());
-                    let half_w = (1.0 - dy * dy).max(0.0).sqrt() * dish_r;
-                    if half_w > 1.0 {
-                        let band_rect = Rect::from_min_max(
-                            Pos2::new(center.x - half_w, y0),
-                            Pos2::new(center.x + half_w, y1),
-                        );
-                        let alpha = (shade * 125.0) as u8;
-                        painter.rect_filled(
-                            band_rect,
-                            0.0,
-                            Color32::from_rgba_unmultiplied(36, 30, 62, alpha),
-                        );
+        if world.substrate.light_range < 1.0 && world.substrate.light_amount > 0.0 {
+            const RINGS: usize = 24;
+            const SEGMENTS: usize = 64;
+            let directions: [[f32; 2]; SEGMENTS] = std::array::from_fn(|i| {
+                let (sin, cos) = (TAU * i as f32 / SEGMENTS as f32).sin_cos();
+                [cos, sin]
+            });
+            let light_direction = world.light_direction();
+            let light_color = |pos| {
+                dish_field_color(world.substrate.light_at_direction(
+                    pos,
+                    world.radius(),
+                    light_direction,
+                ))
+            };
+            let mut mesh = egui::Mesh::default();
+            mesh.vertices.reserve(1 + RINGS * SEGMENTS);
+            mesh.indices.reserve(3 * SEGMENTS * (2 * RINGS - 1));
+            mesh.colored_vertex(center, light_color([0.0; 2]));
+            for ring in 1..=RINGS {
+                let fraction = ring as f32 / RINGS as f32;
+                // Extra radial resolution near the rim resolves shallow light ranges.
+                let radius = world.radius() * fraction * (2.0 - fraction);
+                for (segment, direction) in directions.iter().enumerate() {
+                    let pos = [direction[0] * radius, direction[1] * radius];
+                    mesh.colored_vertex(to_screen(pos), light_color(pos));
+                    let current = (1 + (ring - 1) * SEGMENTS + segment) as u32;
+                    let next = (1 + (ring - 1) * SEGMENTS + (segment + 1) % SEGMENTS) as u32;
+                    if ring == 1 {
+                        mesh.add_triangle(0, current, next);
+                    } else {
+                        let inner = current - SEGMENTS as u32;
+                        mesh.add_triangle(inner, current, next);
+                        mesh.add_triangle(inner, next, next - SEGMENTS as u32);
                     }
                 }
             }
+            painter.add(mesh);
+        } else {
+            painter.circle_filled(center, dish_r, field);
         }
 
         // Subtle optical reticle
         let reticle = Color32::from_rgba_unmultiplied(60, 56, 82, 22);
-        for frac in [0.33, 0.66] {
+        for frac in [0.33, 0.66].into_iter().filter(|_| opts.show_guides) {
             painter.circle_stroke(center, dish_r * frac, Stroke::new(1.0_f32, reticle));
         }
 
@@ -94,7 +98,7 @@ pub fn draw_world(
         );
     } else {
         // Dark preview backdrop with faint center crosshair
-        painter.rect_filled(rect, 0.0, Color32::from_rgb(30, 32, 30));
+        painter.rect_filled(rect, 0.0, crate::app::theme::BG_PREVIEW);
         let guide = Color32::from_rgba_unmultiplied(90, 110, 90, 24);
         painter.line_segment(
             [
@@ -143,7 +147,7 @@ pub fn draw_world(
         if !rect.expand(6.0).contains(p) {
             continue;
         }
-        let r = ((1.2 + f.mass.sqrt() * 1.45) * scale).clamp(1.2, 8.0);
+        let r = ((0.45 + f.mass.sqrt() * 0.9) * scale).clamp(0.7, 8.0);
         if f.coating > 0.08 {
             let coat_alpha = (f.coating * 210.0).clamp(40.0, 220.0) as u8;
             painter.circle_filled(
@@ -197,6 +201,13 @@ pub fn draw_world(
             continue;
         }
         draw_cell(painter, cell, p, r, scale, opts);
+        if opts.highlight_mode == Some(cell.mode) {
+            painter.circle_stroke(
+                p,
+                r + 2.0,
+                Stroke::new(1.0_f32, Color32::from_rgb(236, 170, 38)),
+            );
+        }
     }
 
     // 5b. Crisp adhesin junction clasps right at the membrane seam (over cell edges)
@@ -424,17 +435,31 @@ pub fn draw_cell(
     if radius > 3.2 {
         match kind {
             CellKind::Photocyte => {
-                // Emerald chloroplast ovals arranged around the cytoplasm
                 let chloro = Color32::from_rgb(44, 174, 72);
                 let chloro_hi = Color32::from_rgb(96, 218, 114);
-                let count = 6;
+                let detailed = radius > 18.0;
+                let count = if detailed { 14 } else { 6 };
+                let variation = (cell.id.wrapping_mul(2654435761) % 1024) as f32 / 1024.0;
                 for k in 0..count {
-                    let a = cell.angle + k as f32 * TAU / count as f32 + 0.3;
-                    let off = Vec2::new(a.cos(), a.sin()) * (radius * 0.56);
-                    let r_c = (radius * 0.21).clamp(1.1, 6.0);
-                    painter.circle_filled(center + off, r_c, chloro);
-                    if r_c > 2.2 {
-                        painter.circle_filled(center + off * 0.92, r_c * 0.45, chloro_hi);
+                    let a = cell.angle + (k as f32 + variation) * 2.399_963;
+                    let radial = 0.23 + 0.5 * ((k as f32 + 0.5) / count as f32).sqrt();
+                    let p = center + Vec2::angled(a) * (radius * radial);
+                    if detailed {
+                        let direction = Vec2::angled(a + variation * TAU);
+                        let side = Vec2::new(-direction.y, direction.x);
+                        let points = (0..8)
+                            .map(|segment| {
+                                let t = segment as f32 * TAU / 8.0;
+                                p + direction * (t.cos() * radius * 0.135)
+                                    + side * (t.sin() * radius * 0.065)
+                            })
+                            .collect();
+                        painter.add(Shape::convex_polygon(points, chloro, Stroke::NONE));
+                    } else {
+                        painter.circle_filled(p, (radius * 0.15).max(0.7), chloro);
+                    }
+                    if radius > 36.0 && k % 3 == 0 {
+                        painter.circle_filled(p, radius * 0.035, chloro_hi);
                     }
                 }
             }

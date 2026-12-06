@@ -1,9 +1,9 @@
 use crate::app::theme::{
-    ACCENT_GOLD, ACCENT_GREEN, BG_BAR, BG_CARD, BORDER_GREEN, ERROR_RED, TEXT_MUTED, TEXT_PRIMARY,
-    badge, card_frame, green_divider, tab_button,
+    ACCENT_GOLD, ACCENT_GREEN, BG_BAR, BG_CARD, BG_PANEL, BORDER_GREEN, ERROR_RED, TEXT_MUTED,
+    TEXT_PRIMARY, badge, card_frame, green_divider, parameter_slider, tab_button,
 };
 use cell_lab_rust::sim::{
-    CellKind, Challenge, Difficulty, Genome, PlateSummary, Profile, Substrate,
+    CellKind, Challenge, Difficulty, Genome, PhysicsModel, PlateSummary, Profile, Substrate,
 };
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use std::path::PathBuf;
@@ -19,6 +19,7 @@ pub enum MenuAction {
     None,
     StartChallenge(Challenge),
     NewPlate(Substrate),
+    QuickSandbox,
     OpenSavedPlate(PathBuf),
     DeleteSavedPlate(PathBuf),
     LoadGenomeIntoNewPlate(Genome),
@@ -39,7 +40,7 @@ impl Default for AdvancedPlateDraft {
             open: false,
             substrate: Substrate {
                 name: "Custom Plate".into(),
-                ..Default::default()
+                ..Substrate::blank_plate()
             },
         }
     }
@@ -98,7 +99,7 @@ pub fn draw_menu(
                         .on_hover_text("Open a fresh sandbox plate immediately")
                         .clicked()
                     {
-                        action = MenuAction::NewPlate(Substrate::default());
+                        action = MenuAction::QuickSandbox;
                     }
                     ui.add_space(6.0);
                     badge(
@@ -129,7 +130,7 @@ pub fn draw_menu(
     egui::CentralPanel::default()
         .frame(
             egui::Frame::new()
-                .fill(Color32::from_rgb(22, 26, 23))
+                .fill(BG_PANEL)
                 .inner_margin(egui::Margin::symmetric(24, 16)),
         )
         .show(ctx, |ui| match *tab {
@@ -172,6 +173,16 @@ pub fn draw_menu(
                 ui.label("Plate name:");
                 ui.add(egui::TextEdit::singleline(&mut s.name).char_limit(60));
             });
+            ui.horizontal(|ui| {
+                ui.label("Physics:");
+                egui::ComboBox::from_id_salt("advanced_physics")
+                    .selected_text(s.physics_model.label())
+                    .show_ui(ui, |ui| {
+                        for model in PhysicsModel::ALL {
+                            ui.selectable_value(&mut s.physics_model, model, model.label());
+                        }
+                    });
+            });
             green_divider(ui);
             ui.horizontal(|ui| {
                 ui.checkbox(&mut s.nitrates_enabled, "Nitrates cycle");
@@ -184,18 +195,23 @@ pub fn draw_menu(
                 ui.checkbox(&mut s.point_mutations_only, "Point mutations");
             });
             green_divider(ui);
-            ui.add(egui::Slider::new(&mut s.light_amount, 0.0..=2.0).text("Light amount"));
-            ui.add(egui::Slider::new(&mut s.light_range, 0.1..=1.0).text("Light range"));
-            ui.add(egui::Slider::new(&mut s.nutrient_rate, 0.0..=3.0).text("Nutrient rate"));
-            ui.add(egui::Slider::new(&mut s.nutrient_coating, 0.0..=1.0).text("Nutrient coating"));
-            ui.add(egui::Slider::new(&mut s.gravity, 0.0..=1.0).text("Gravity"));
-            ui.add(egui::Slider::new(&mut s.density, 0.0..=1.0).text("Medium density"));
-            ui.add(egui::Slider::new(&mut s.density_gradient, 0.0..=1.0).text("Density gradient"));
-            ui.add(egui::Slider::new(&mut s.salinity, 0.0..=1.0).text("Salinity"));
-            ui.add(egui::Slider::new(&mut s.radiation, 0.0..=1.0).text("Radiation"));
+            ui.add(parameter_slider(&mut s.light_amount, 0.0..=2.0).text("Light amount"));
+            ui.add(parameter_slider(&mut s.light_range, 0.0..=1.0).text("Light range"));
+            ui.add_enabled(
+                !s.physics_model.is_legacy(),
+                parameter_slider(&mut s.light_rotation, 0.0..=1.0)
+                    .text("Light rotation (rad/s; Calibrated)"),
+            );
+            ui.add(parameter_slider(&mut s.nutrient_rate, 0.0..=3.0).text("Nutrient rate"));
+            ui.add(parameter_slider(&mut s.nutrient_coating, 0.0..=1.0).text("Nutrient coating"));
+            ui.add(parameter_slider(&mut s.gravity, 0.0..=1.0).text("Gravity"));
+            ui.add(parameter_slider(&mut s.density, 0.0..=1.0).text("Medium density"));
+            ui.add(parameter_slider(&mut s.density_gradient, 0.0..=1.0).text("Density gradient"));
+            ui.add(parameter_slider(&mut s.salinity, 0.0..=1.0).text("Salinity"));
+            ui.add(parameter_slider(&mut s.radiation, 0.0..=1.0).text("Radiation"));
             if s.nitrates_enabled {
                 ui.add(
-                    egui::Slider::new(&mut s.initial_nitrates, 20.0..=400.0)
+                    parameter_slider(&mut s.initial_nitrates, 0.0..=1000.0)
                         .text("Initial nitrates"),
                 );
             }
@@ -337,7 +353,7 @@ fn draw_experiments_tab(
             )
             .clicked()
         {
-            action = MenuAction::NewPlate(Substrate::default());
+            action = MenuAction::NewPlate(Substrate::blank_plate());
         }
         if ui
             .add(

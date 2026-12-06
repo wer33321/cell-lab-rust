@@ -5,9 +5,9 @@ mod render;
 mod theme;
 
 use cell_lab_rust::sim::{
-    CELL_LIMIT, CellKind, Challenge, DT, Experiment, Genome, PlateSummary, Profile, Substrate,
-    World, data_dir, list_saved_plates, load_plate_from, load_profile, plates_dir, profile_path,
-    sanitize_filename, save_plate_to, save_profile,
+    CELL_LIMIT, CellKind, Challenge, DT, Experiment, Genome, PhysicsModel, PlateSummary, Profile,
+    Substrate, World, data_dir, list_saved_plates, load_plate_from, load_profile, plates_dir,
+    profile_path, sanitize_filename, save_plate_to, save_profile,
 };
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use genome_editor::{GenomeAction, GenomeEditorState};
@@ -46,6 +46,7 @@ pub struct LabApp {
     genome_editor: GenomeEditorState,
     tool: Tool,
     temperature: Temperature,
+    resume_temperature: Temperature,
     zoom: f32,
     pan: Vec2,
     show_guides: bool,
@@ -66,6 +67,7 @@ pub struct LabApp {
     ui_smoke: bool,
     frames: usize,
     screenshot_requested: bool,
+    smoke_captures: u8,
     rendered: Arc<AtomicBool>,
     started: Instant,
 }
@@ -119,6 +121,7 @@ impl LabApp {
             genome_editor: GenomeEditorState::default(),
             tool: Tool::Synthesizer,
             temperature: Temperature::Observe,
+            resume_temperature: Temperature::Observe,
             zoom: 1.0,
             pan: Vec2::ZERO,
             show_guides: false,
@@ -139,6 +142,7 @@ impl LabApp {
             ui_smoke,
             frames: 0,
             screenshot_requested: false,
+            smoke_captures: 0,
             rendered,
             started: Instant::now(),
         }
@@ -161,6 +165,7 @@ impl LabApp {
 
     fn start_challenge(&mut self, ch: Challenge) {
         self.challenge = Some(ch);
+        self.accumulator = 0.0;
         self.world = ch.world();
         self.challenge_hold = 0.0;
         self.challenge_won = false;
@@ -183,14 +188,17 @@ impl LabApp {
     }
 
     fn start_new_plate(&mut self, substrate: Substrate, initial_genome: Option<Genome>) {
+        let blank = initial_genome.is_none();
         self.challenge = None;
         self.challenge_hold = 0.0;
         self.challenge_won = false;
         self.world = World::from_substrate(substrate);
         let init_food = ((self.world.substrate.nutrient_rate * 150.0) as usize).min(360);
-        self.world.feed(init_food);
-        if let Some(g) = initial_genome {
-            self.genome = g;
+        if !blank {
+            self.world.feed(init_food);
+        }
+        {
+            self.genome = initial_genome.unwrap_or_else(Genome::blank);
             self.genome_editor.mode = self.genome.initial_mode;
             self.genome_editor.invalidate_preview();
         }
@@ -198,17 +206,23 @@ impl LabApp {
         self.tweezers_cell = None;
         self.zoom = 1.0;
         self.pan = Vec2::ZERO;
-        self.temperature = Temperature::Observe;
+        self.temperature = Temperature::Freeze;
+        self.accumulator = 0.0;
         self.tool = Tool::Synthesizer;
         self.screen = Screen::Plate;
-        self.plate_tab = PlateTab::Microscope;
+        self.plate_tab = if blank {
+            PlateTab::Substrate
+        } else {
+            PlateTab::Microscope
+        };
         self.message(
-            "New plate prepared. Click in the Microscope dish to place cells, or customize in Genome & Substrate.",
+            "Plate prepared and frozen. Set light or nutrients in Substrate, design a Genome, then seed cells in Microscope.",
             false,
         );
     }
 
     fn reset_plate(&mut self) {
+        self.accumulator = 0.0;
         self.selected_cell = None;
         self.tweezers_cell = None;
         self.challenge_hold = 0.0;
@@ -262,6 +276,7 @@ impl LabApp {
     }
 
     fn open_experiment(&mut self, exp: Experiment) {
+        self.accumulator = 0.0;
         self.genome = exp.genome;
         self.genome_editor.mode = self.genome.initial_mode;
         self.genome_editor.invalidate_preview();
@@ -296,8 +311,9 @@ impl LabApp {
                     }
                     if input.key_pressed(egui::Key::Space) {
                         self.temperature = if self.temperature == Temperature::Freeze {
-                            Temperature::Observe
+                            self.resume_temperature
                         } else {
+                            self.resume_temperature = self.temperature;
                             Temperature::Freeze
                         };
                     }
@@ -338,50 +354,111 @@ impl LabApp {
         if self.ui_smoke {
             self.frames += 1;
             let dump_dir = std::env::var_os("CELL_LAB_UI_DUMP").map(PathBuf::from);
+            let capture = |tag: &str| {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::new(
+                    tag.to_owned(),
+                )));
+            };
             if dump_dir.is_some() {
                 match self.frames {
                     15 => self.plate_tab = PlateTab::Microscope,
-                    22 => {
-                        ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()))
+                    22 => capture("microscope"),
+                    30 => {
+                        self.plate_tab = PlateTab::Genome;
+                        self.genome_editor.timeline = 0.55;
                     }
-                    30 => self.plate_tab = PlateTab::Genome,
-                    38 => {
-                        ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()))
-                    }
+                    38 => capture("genome"),
                     46 => self.plate_tab = PlateTab::Substrate,
-                    54 => {
-                        ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()))
+                    54 => capture("substrate"),
+                    62 => {
+                        self.plate_tab = PlateTab::Genome;
+                        self.genome_editor.mode = self.genome.modes.len() - 1;
+                        self.genome_editor.invalidate_preview();
+                        ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(Vec2::new(
+                            960.0, 640.0,
+                        )));
                     }
+                    70 => capture("genome-small"),
+                    80 => {
+                        self.plate_tab = PlateTab::Microscope;
+                        self.world = World::empty();
+                        self.world.sprinkle(&Genome::preset(0), 0, CELL_LIMIT);
+                        self.world.feed(2400);
+                        ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(Vec2::new(
+                            1280.0, 820.0,
+                        )));
+                    }
+                    88 => capture("dense"),
+                    96 => {
+                        self.world = World::from_substrate(Substrate {
+                            light_amount: 1.5,
+                            light_range: 0.35,
+                            light_rotation: 0.6,
+                            nutrient_rate: 0.0,
+                            ..Substrate::default()
+                        });
+                        for _ in 0..90 {
+                            self.world.step();
+                        }
+                    }
+                    104 => capture("illumination"),
+                    112 => {
+                        self.world.set_physics_model(PhysicsModel::LegacyV03);
+                        self.plate_tab = PlateTab::Substrate;
+                    }
+                    120 => capture("legacy"),
+                    128 => {
+                        self.screen = Screen::MainMenu;
+                        self.menu_tab = MenuTab::Experiments;
+                    }
+                    136 => capture("menu"),
                     _ => {}
                 }
             } else if self.frames > 45 && !self.screenshot_requested {
                 self.screenshot_requested = true;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
+                capture("microscope");
             }
-            let captured: Vec<Arc<egui::ColorImage>> = ctx.input(|input| {
+            let captured: Vec<(String, Arc<egui::ColorImage>)> = ctx.input(|input| {
                 input
                     .events
                     .iter()
                     .filter_map(|event| match event {
-                        egui::Event::Screenshot { image, .. }
-                            if image.size[0] >= 960 && image.size[1] >= 640 =>
-                        {
-                            Some(Arc::clone(image))
+                        egui::Event::Screenshot {
+                            image, user_data, ..
+                        } if image.size[0] >= 960 && image.size[1] >= 640 => {
+                            let tag = user_data.data.as_ref()?.downcast_ref::<String>()?;
+                            Some((tag.clone(), Arc::clone(image)))
                         }
                         _ => None,
                     })
                     .collect()
             });
-            for image in captured {
-                if let Some(dir) = &dump_dir {
-                    let tag = match self.plate_tab {
-                        PlateTab::Microscope => "microscope",
-                        PlateTab::Genome => "genome",
-                        PlateTab::Substrate => "substrate",
-                    };
-                    let _ = dump_ppm(&dir.join(format!("{tag}.ppm")), &image);
+            for (tag, image) in captured {
+                if let Some(dir) = &dump_dir
+                    && let Err(error) = dump_ppm(&dir.join(format!("{tag}.ppm")), &image)
+                {
+                    eprintln!("UI capture failed for {tag}: {error}");
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                    return;
                 }
-                if dump_dir.is_none() || self.plate_tab == PlateTab::Substrate {
+                self.smoke_captures |= match tag.as_str() {
+                    "microscope" => 1,
+                    "genome" => 2,
+                    "substrate" => 4,
+                    "genome-small" => 8,
+                    "dense" => 16,
+                    "menu" => 32,
+                    "illumination" => 64,
+                    "legacy" => 128,
+                    _ => 0,
+                };
+                println!(
+                    "UI capture: {tag}, {}x{}, {} cells",
+                    image.size[0],
+                    image.size[1],
+                    self.world.cells.len()
+                );
+                if self.smoke_captures == if dump_dir.is_some() { 255 } else { 1 } {
                     self.rendered
                         .store(true, std::sync::atomic::Ordering::Relaxed);
                     println!(
@@ -398,7 +475,11 @@ impl LabApp {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
         }
-        ctx.request_repaint_after(std::time::Duration::from_millis(16));
+        if self.ui_smoke
+            || (self.screen == Screen::Plate && self.temperature != Temperature::Freeze)
+        {
+            ctx.request_repaint_after(std::time::Duration::from_millis(16));
+        }
     }
 
     fn advance(&mut self) {
@@ -498,7 +579,7 @@ impl LabApp {
                     egui::ScrollArea::vertical().show(ui, |ui| {
                         ui.label(RichText::new("Workflow").color(ACCENT_GREEN).strong().size(14.0));
                         ui.label("1. Pick a Challenge (with progressive cell-type unlocks) or open a New Plate under Experiments.");
-                        ui.label("2. Open the GENOME tab to program up to 20 modes (M1-M20). Scrub the live development timeline on the left to preview how your organism folds and branches.");
+                        ui.label("2. Open the GENOME tab to program up to 40 modes (M1-M40). Scrub the live development timeline on the left to preview how your organism folds and branches. Older genomes keep 20 modes until explicitly expanded.");
                         ui.label("3. Switch to MICROSCOPE, pick Cell Synthesizer [1], and click inside the dish to place seeds. Use Temp -> Incubate to speed up growth.");
                         ui.label("4. Click any green parameter label in Genome or Substrate for an instant explanation of its exact physics.");
                         green_divider(ui);
@@ -555,6 +636,11 @@ impl eframe::App for LabApp {
                     MenuAction::None => {}
                     MenuAction::StartChallenge(ch) => self.start_challenge(ch),
                     MenuAction::NewPlate(sub) => self.start_new_plate(sub, None),
+                    MenuAction::QuickSandbox => {
+                        self.start_new_plate(Substrate::default(), Some(Genome::preset(0)));
+                        self.temperature = Temperature::Observe;
+                        self.message("Sandbox ready: sunlight and nutrients are available. Click to place cells.", false);
+                    }
                     MenuAction::OpenSavedPlate(path) => match load_plate_from(&path) {
                         Ok(exp) => {
                             let name = exp.world.substrate.name.clone();
@@ -720,6 +806,7 @@ impl eframe::App for LabApp {
                             }
                         }
                         PlateTab::Genome => {
+                            self.genome_editor.physics_model = self.world.substrate.physics_model;
                             match self.genome_editor.ui(
                                 ctx,
                                 ui,
@@ -836,5 +923,55 @@ mod tests {
         assert!(app.profile.is_completed(Challenge::SunlitBloom));
         assert!(app.profile.is_kind_unlocked(CellKind::Lipocyte, true));
         let _ = std::fs::remove_file(&app.profile_file);
+    }
+
+    #[test]
+    fn a_new_blank_plate_starts_frozen_empty_and_resets_pending_simulation_time() {
+        let mut app = test_app();
+        app.accumulator = 0.8;
+        app.start_new_plate(Substrate::blank_plate(), None);
+        assert_eq!(app.temperature, Temperature::Freeze);
+        assert!(app.world.cells.is_empty() && app.world.food.is_empty());
+        assert_eq!(app.world.elapsed, 0.0);
+        assert_eq!(app.accumulator, 0.0);
+        assert!(app.plate_tab == PlateTab::Substrate);
+        assert_eq!(app.genome.modes[0].kind, CellKind::Phagocyte);
+        app.advance();
+        assert!(app.world.elapsed > 0.0);
+    }
+
+    #[test]
+    fn space_restores_the_previous_temperature() {
+        let mut app = test_app();
+        app.screen = Screen::Plate;
+        app.temperature = Temperature::Incubate;
+        let ctx = egui::Context::default();
+        for expected in [Temperature::Freeze, Temperature::Incubate] {
+            let input = egui::RawInput {
+                events: vec![egui::Event::Key {
+                    key: egui::Key::Space,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                }],
+                ..Default::default()
+            };
+            let _ = ctx.run(input, |ctx| app.tick(ctx));
+            assert_eq!(app.temperature, expected);
+            let _ = ctx.run(
+                egui::RawInput {
+                    events: vec![egui::Event::Key {
+                        key: egui::Key::Space,
+                        physical_key: None,
+                        pressed: false,
+                        repeat: false,
+                        modifiers: egui::Modifiers::NONE,
+                    }],
+                    ..Default::default()
+                },
+                |_| {},
+            );
+        }
     }
 }

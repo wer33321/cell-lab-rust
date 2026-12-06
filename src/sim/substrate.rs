@@ -1,5 +1,29 @@
 use serde::{Deserialize, Serialize};
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PhysicsModel {
+    // Missing metadata in older saves must not opt into new dynamics.
+    #[default]
+    LegacyV03,
+    Calibrated,
+}
+
+impl PhysicsModel {
+    pub const ALL: [Self; 2] = [Self::LegacyV03, Self::Calibrated];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::LegacyV03 => "Legacy v0.3",
+            Self::Calibrated => "Calibrated",
+        }
+    }
+
+    pub fn is_legacy(self) -> bool {
+        self == Self::LegacyV03
+    }
+}
+
 fn default_true() -> bool {
     true
 }
@@ -48,6 +72,8 @@ fn default_name() -> String {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Substrate {
+    #[serde(default)]
+    pub physics_model: PhysicsModel,
     #[serde(default = "default_name")]
     pub name: String,
     #[serde(default)]
@@ -87,6 +113,8 @@ pub struct Substrate {
     #[serde(default = "default_light_range")]
     pub light_range: f32,
     #[serde(default)]
+    pub light_rotation: f32,
+    #[serde(default)]
     pub gravity: f32,
     #[serde(default = "default_density")]
     pub density: f32,
@@ -101,6 +129,7 @@ pub struct Substrate {
 impl Default for Substrate {
     fn default() -> Self {
         Self {
+            physics_model: PhysicsModel::Calibrated,
             name: default_name(),
             contamination: false,
             kill_at_edge: false,
@@ -120,6 +149,7 @@ impl Default for Substrate {
             salinity: default_salinity(),
             light_amount: default_light_amount(),
             light_range: default_light_range(),
+            light_rotation: 0.0,
             gravity: 0.0,
             density: default_density(),
             density_gradient: 0.0,
@@ -130,6 +160,17 @@ impl Default for Substrate {
 }
 
 impl Substrate {
+    pub fn blank_plate() -> Self {
+        Self {
+            light_amount: 0.0,
+            dynamic_friction: 0.0,
+            static_friction: 0.0,
+            nutrient_lumpiness: 0.0,
+            point_mutations_only: false,
+            ..Self::default()
+        }
+    }
+
     pub fn is_valid(&self) -> bool {
         let ok = |v: f32, lo: f32, hi: f32| v.is_finite() && (lo..=hi).contains(&v);
         self.name.len() <= 80
@@ -144,7 +185,8 @@ impl Substrate {
             && ok(self.nutrient_coating, 0.0, 1.0)
             && ok(self.salinity, 0.0, 1.0)
             && ok(self.light_amount, 0.0, 2.0)
-            && ok(self.light_range, 0.1, 1.0)
+            && ok(self.light_range, 0.0, 1.0)
+            && ok(self.light_rotation, 0.0, 1.0)
             && ok(self.gravity, 0.0, 1.0)
             && ok(self.density, 0.0, 1.0)
             && ok(self.density_gradient, 0.0, 1.0)
@@ -152,19 +194,37 @@ impl Substrate {
             && ok(self.initial_nitrates, 0.0, 1000.0)
     }
 
-    /// Illumination at a world coordinate inside the dish.
-    /// Full light_range (1.0) illuminates evenly; shorter ranges attenuate from top (-R) downward (+R).
+    /// Illumination with the light source at the top of the dish.
     pub fn light_at(&self, pos: [f32; 2], dish_radius: f32) -> f32 {
-        if self.light_amount <= 0.0001 {
+        self.light_at_direction(pos, dish_radius, [0.0, -1.0])
+    }
+
+    /// The direction is a unit vector from the dish center toward the light source.
+    pub fn light_at_direction(&self, pos: [f32; 2], dish_radius: f32, direction: [f32; 2]) -> f32 {
+        if self.physics_model.is_legacy() {
+            if self.light_amount <= 0.0001 {
+                return 0.0;
+            }
+            if self.light_range >= 0.99 {
+                return self.light_amount;
+            }
+            let depth = ((pos[1] + dish_radius) / (2.0 * dish_radius)).clamp(0.0, 1.0);
+            let reach = self.light_range.max(0.1);
+            return self.light_amount * (1.0 - depth / reach).clamp(0.0, 1.0).powf(0.85);
+        }
+        if self.light_amount == 0.0 || self.light_range == 0.0 {
             return 0.0;
         }
-        if self.light_range >= 0.99 {
+        if self.light_range == 1.0 {
             return self.light_amount;
         }
-        let depth = ((pos[1] + dish_radius) / (2.0 * dish_radius)).clamp(0.0, 1.0);
-        let reach = self.light_range.max(0.1);
-        let atten = (1.0 - depth / reach).clamp(0.0, 1.0).powf(0.85);
-        self.light_amount * atten
+        let radial = (pos[0].hypot(pos[1]) / dish_radius).min(1.0);
+        let projection =
+            ((pos[0] * direction[0] + pos[1] * direction[1]) / dish_radius).clamp(-1.0, 1.0);
+        let contrast = 1.0 - self.light_range;
+        let falloff = self.light_range / (self.light_range + contrast * (1.0 - radial));
+        let exposure = (self.light_range + contrast * projection).max(0.0);
+        self.light_amount * exposure * falloff * falloff
     }
 
     /// Medium density at a world coordinate (denser toward bottom when density_gradient > 0).

@@ -1,9 +1,10 @@
 use crate::app::render::{RenderOptions, draw_world};
 use crate::app::theme::{
     ACCENT_GOLD, ACCENT_GREEN, BG_BAR, BG_CARD, BORDER_GREEN, ERROR_RED, HelpPopup, TEXT_MUTED,
-    TEXT_PRIMARY, badge, card_frame, green_divider, help_label, tab_button,
+    TEXT_PRIMARY, badge, card_frame, green_divider, help_label, parameter_controls,
+    parameter_slider, tab_button, zoom_at,
 };
-use cell_lab_rust::sim::{CELL_LIMIT, Challenge, Genome, World, distance};
+use cell_lab_rust::sim::{CELL_LIMIT, Challenge, Genome, PhysicsModel, World, distance};
 use eframe::egui::{self, Color32, Pos2, RichText, Sense, Stroke, Vec2};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -254,7 +255,7 @@ pub fn draw_substrate_tab(
     let locked = challenge.is_some();
 
     egui::Frame::new()
-        .fill(Color32::from_rgb(24, 28, 25))
+        .fill(BG_CARD)
         .inner_margin(egui::Margin::symmetric(20, 14))
         .show(ui, |ui| {
             ui.set_min_size(ui.available_size());
@@ -364,6 +365,7 @@ pub fn draw_substrate_tab(
                 }
 
                 // Editable plate name when in sandbox
+                let mut physics_model = world.substrate.physics_model;
                 ui.add_enabled_ui(!locked, |ui| {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new("Plate name:").color(TEXT_MUTED));
@@ -372,8 +374,22 @@ pub fn draw_substrate_tab(
                                 .char_limit(60)
                                 .desired_width(260.0),
                         );
+                        ui.add_space(20.0);
+                        ui.label(RichText::new("Physics:").color(TEXT_MUTED));
+                        egui::ComboBox::from_id_salt("plate_physics")
+                            .selected_text(physics_model.label())
+                            .show_ui(ui, |ui| {
+                                for model in PhysicsModel::ALL {
+                                    ui.selectable_value(&mut physics_model, model, model.label());
+                                }
+                            })
+                            .response
+                            .on_hover_text(
+                                "Legacy preserves v0.3 simulation dynamics. Calibrated applies the new rules. Switching can change how existing organisms develop.",
+                            );
                     });
                 });
+                world.set_physics_model(physics_model);
 
                 green_divider(ui);
 
@@ -447,8 +463,6 @@ pub fn draw_substrate_tab(
                                 .color(ACCENT_GOLD),
                         );
                         cols[0].add_space(6.0);
-                        cols[0].spacing_mut().slider_width =
-                            (cols[0].available_width() - 180.0).max(110.0);
 
                         sub_slider(
                             &mut cols[0],
@@ -457,7 +471,7 @@ pub fn draw_substrate_tab(
                             "Pulls dense cells and food downward while pushing lighter Buoyocytes upward.",
                             help_popup,
                             |ui| {
-                                ui.add(egui::Slider::new(&mut sub.gravity, 0.0..=1.0).fixed_decimals(2));
+                                ui.add(parameter_slider(&mut sub.gravity, 0.0..=1.0).fixed_decimals(2));
                             },
                         );
                         sub_slider(
@@ -467,7 +481,7 @@ pub fn draw_substrate_tab(
                             "Baseline fluid density compared against each cell's density under gravity.",
                             help_popup,
                             |ui| {
-                                ui.add(egui::Slider::new(&mut sub.density, 0.0..=1.0).fixed_decimals(2));
+                                ui.add(parameter_slider(&mut sub.density, 0.0..=1.0).fixed_decimals(2));
                             },
                         );
                         sub_slider(
@@ -478,7 +492,7 @@ pub fn draw_substrate_tab(
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.density_gradient, 0.0..=1.0)
+                                    parameter_slider(&mut sub.density_gradient, 0.0..=1.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -491,7 +505,7 @@ pub fn draw_substrate_tab(
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.max_age_hours, 2.0..=24.0)
+                                    parameter_slider(&mut sub.max_age_hours, 1.0..=48.0)
                                         .fixed_decimals(1),
                                 );
                             },
@@ -505,8 +519,6 @@ pub fn draw_substrate_tab(
                                 .color(ACCENT_GOLD),
                         );
                         cols[1].add_space(6.0);
-                        cols[1].spacing_mut().slider_width =
-                            (cols[1].available_width() - 180.0).max(110.0);
                         let sub = &mut world.substrate;
 
                         sub_slider(
@@ -516,7 +528,7 @@ pub fn draw_substrate_tab(
                             "Probability that daughter cells mutate during division.",
                             help_popup,
                             |ui| {
-                                ui.add(egui::Slider::new(&mut sub.radiation, 0.0..=1.0).fixed_decimals(2));
+                                ui.add(parameter_slider(&mut sub.radiation, 0.0..=1.0).fixed_decimals(2));
                             },
                         );
                         sub_slider(
@@ -526,7 +538,7 @@ pub fn draw_substrate_tab(
                             "Fluid drag proportional to velocity. Higher viscosity slows swimming and drifting.",
                             help_popup,
                             |ui| {
-                                ui.add(egui::Slider::new(&mut sub.viscosity, 0.2..=3.0).fixed_decimals(2));
+                                ui.add(parameter_slider(&mut sub.viscosity, 0.2..=3.0).fixed_decimals(2));
                             },
                         );
                         sub_slider(
@@ -537,7 +549,7 @@ pub fn draw_substrate_tab(
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.dynamic_friction, 0.0..=1.0)
+                                    parameter_slider(&mut sub.dynamic_friction, 0.0..=1.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -550,7 +562,7 @@ pub fn draw_substrate_tab(
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.static_friction, 0.0..=1.0)
+                                    parameter_slider(&mut sub.static_friction, 0.0..=1.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -563,7 +575,7 @@ pub fn draw_substrate_tab(
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.nutrient_rate, 0.0..=3.0)
+                                    parameter_slider(&mut sub.nutrient_rate, 0.0..=3.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -576,7 +588,7 @@ pub fn draw_substrate_tab(
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.nutrient_chunk_size, 0.2..=2.0)
+                                    parameter_slider(&mut sub.nutrient_chunk_size, 0.2..=2.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -589,7 +601,7 @@ pub fn draw_substrate_tab(
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.nutrient_lumpiness, 0.0..=1.0)
+                                    parameter_slider(&mut sub.nutrient_lumpiness, 0.0..=1.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -601,18 +613,18 @@ pub fn draw_substrate_tab(
                             "Number of particles placed together in each nutrient cluster.",
                             help_popup,
                             |ui| {
-                                ui.add(egui::Slider::new(&mut sub.nutrient_lump_size, 1..=15));
+                                ui.add(parameter_slider(&mut sub.nutrient_lump_size, 1..=15));
                             },
                         );
                         sub_slider(
                             &mut cols[1],
                             "Nutrient coating:",
                             "Nutrient coating",
-                            "Protective shell around food particles that severely limits Phagocyte digestion until stripped by a Coat-dissolver Secrocyte.",
+                            "Protective shell around food particles. Calibrated physics requires a Coat-dissolver Secrocyte to strip it before ingestion. Legacy physics retains inefficient digestion through coatings.",
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.nutrient_coating, 0.0..=1.0)
+                                    parameter_slider(&mut sub.nutrient_coating, 0.0..=1.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -624,7 +636,7 @@ pub fn draw_substrate_tab(
                             "Low salinity increases osmotic upkeep cost; high salinity reduces metabolic drain and extends survival.",
                             help_popup,
                             |ui| {
-                                ui.add(egui::Slider::new(&mut sub.salinity, 0.0..=1.0).fixed_decimals(2));
+                                ui.add(parameter_slider(&mut sub.salinity, 0.0..=1.0).fixed_decimals(2));
                             },
                         );
                         sub_slider(
@@ -635,7 +647,7 @@ pub fn draw_substrate_tab(
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.light_amount, 0.0..=2.0)
+                                    parameter_slider(&mut sub.light_amount, 0.0..=2.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -644,11 +656,25 @@ pub fn draw_substrate_tab(
                             &mut cols[1],
                             "Light range:",
                             "Light range",
-                            "How deep illumination penetrates from the top of the dish. At 1.0 the whole dish is evenly lit; lower values create a sunlit surface layer above a dark abyss.",
+                            "At 1.0 the dish is evenly lit. Calibrated physics uses a curved field concentrated near the source-facing rim; zero leaves it unlit. Legacy physics retains the v0.3 linear depth cutoff.",
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut sub.light_range, 0.1..=1.0)
+                                    parameter_slider(&mut sub.light_range, 0.0..=1.0)
+                                        .fixed_decimals(2),
+                                );
+                            },
+                        );
+                        sub_slider(
+                            &mut cols[1],
+                            "Light rotation:",
+                            "Light rotation",
+                            "Calibrated physics only. Counter-clockwise motion of the light source, in radians per simulated second. Zero stops it at its current angle. Freeze pauses its motion with the rest of the plate.",
+                            help_popup,
+                            |ui| {
+                                ui.add_enabled(
+                                    !sub.physics_model.is_legacy(),
+                                    parameter_slider(&mut sub.light_rotation, 0.0..=1.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -693,8 +719,17 @@ pub fn draw_microscope_tab(
 
     if response.hovered() {
         let scroll = ctx.input(|i| i.smooth_scroll_delta.y);
-        if scroll.abs() > 0.01 {
-            *zoom = (*zoom * (scroll * 0.0022).exp()).clamp(0.55, 6.5);
+        if scroll.abs() > 0.01
+            && let Some(pointer) = response.hover_pos()
+        {
+            zoom_at(
+                zoom,
+                pan,
+                rect.center(),
+                pointer,
+                (scroll * 0.0022).exp(),
+                0.55..=12.0,
+            );
         }
     }
     if response.dragged_by(egui::PointerButton::Secondary)
@@ -702,7 +737,7 @@ pub fn draw_microscope_tab(
     {
         *pan += ctx.input(|i| i.pointer.delta());
     }
-    if response.double_clicked() {
+    if response.double_clicked_by(egui::PointerButton::Secondary) {
         *zoom = 1.0;
         *pan = Vec2::ZERO;
     }
@@ -781,12 +816,13 @@ pub fn draw_microscope_tab(
         Tool::Boost => {
             if let Some(ptr) = pointer_pos {
                 boost_cursor = Some((ptr, boost_radius));
-                if (response.clicked_by(egui::PointerButton::Primary)
-                    || response.dragged_by(egui::PointerButton::Primary))
-                    && response.hovered()
-                {
-                    let boosted = world.boost_at(screen_to_world(ptr), boost_radius);
-                    if boosted > 0 && response.clicked_by(egui::PointerButton::Primary) {
+                if primary_down && response.is_pointer_button_down_on() && response.hovered() {
+                    let dt = ctx.input(|i| i.stable_dt).clamp(0.0, 0.1);
+                    let initial = ctx.input(|i| i.pointer.primary_pressed());
+                    let mass = if initial { 0.55 } else { dt * 3.3 };
+                    let boosted = world.boost_at(screen_to_world(ptr), boost_radius, mass);
+                    ctx.request_repaint();
+                    if boosted > 0 && initial {
                         event = MicroscopeEvent::Status(
                             format!("Boosted {boosted} cell(s) with nutrient energy."),
                             false,
@@ -835,6 +871,7 @@ pub fn draw_microscope_tab(
             tweezers_cell: *tweezers_cell,
             tweezers_target,
             boost_cursor,
+            highlight_mode: None,
         },
     );
 
@@ -1105,7 +1142,8 @@ fn sub_slider(
     help_body: &str,
     popup: &mut Option<HelpPopup>,
     widget: impl FnOnce(&mut egui::Ui),
-) {
+) -> egui::Response {
+    ui.spacing_mut().slider_width = (ui.available_width() - 224.0).max(60.0);
     ui.horizontal(|ui| {
         ui.allocate_ui_with_layout(
             Vec2::new(146.0, 20.0),
@@ -1115,8 +1153,9 @@ fn sub_slider(
                 help_label(ui, label, help_title, help_body, popup);
             },
         );
-        widget(ui);
-    });
+        parameter_controls(ui, widget);
+    })
+    .response
 }
 
 fn truncate_label(s: &str, max_chars: usize) -> String {
@@ -1203,4 +1242,78 @@ pub fn draw_plate_info_modal(ctx: &egui::Context, open: &mut bool, world: &World
 fn _keep_unused_color_import() -> Color32 {
     let _ = (BG_CARD, ERROR_RED, distance([0.0; 2], [0.0; 2]));
     BG_CARD
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn opening_substrate_settings_does_not_modify_parameters() {
+        let ctx = egui::Context::default();
+        let mut world = World::empty();
+        world.substrate.viscosity = 1.234567;
+        world.substrate.max_age_hours = 1.5;
+        let original = world.substrate.clone();
+        let _ = ctx.run(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    Pos2::ZERO,
+                    Vec2::new(960.0, 640.0),
+                )),
+                ..Default::default()
+            },
+            |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    draw_substrate_tab(ui, &mut world, None, 0.0, false, 8, &mut None);
+                });
+            },
+        );
+        assert_eq!(world.substrate, original);
+    }
+
+    #[test]
+    fn substrate_slider_stays_inside_its_column() {
+        for width in [960.0, 1280.0] {
+            let ctx = egui::Context::default();
+            crate::app::theme::apply_theme(&ctx);
+            let _ = ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        Pos2::ZERO,
+                        Vec2::new(width, 640.0),
+                    )),
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        ui.columns(2, |columns| {
+                            for column in columns {
+                                let right = column.max_rect().right();
+                                let mut value = 0.0;
+                                let row = sub_slider(
+                                    column,
+                                    "Density gradient:",
+                                    "Density",
+                                    "Density",
+                                    &mut None,
+                                    |ui| {
+                                        ui.add(
+                                            parameter_slider(&mut value, 0.0..=1.0)
+                                                .fixed_decimals(2),
+                                        );
+                                    },
+                                );
+                                assert!(
+                                    row.rect.right() <= right,
+                                    "slider overflows by {}",
+                                    row.rect.right() - right
+                                );
+                            }
+                        });
+                    });
+                },
+            );
+        }
+    }
 }

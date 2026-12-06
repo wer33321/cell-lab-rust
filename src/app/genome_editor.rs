@@ -1,11 +1,11 @@
 use crate::app::render::{RenderOptions, draw_world};
 use crate::app::theme::{
     ACCENT_GOLD, ACCENT_GREEN, BG_BAR, BG_CARD, BG_PREVIEW, BORDER_GREEN, HelpPopup, TEXT_MUTED,
-    green_divider, help_label,
+    green_divider, help_label, parameter_controls, parameter_slider, zoom_at,
 };
 use cell_lab_rust::sim::{
-    CellKind, Genome, MODE_COUNT, NeuroMode, Profile, SecretionKind, SenseTarget, SignalChannel,
-    World, simulate_preview, snap_angle, snap_unit,
+    CellKind, DevelopmentPreview, Genome, MODE_COUNT, NeuroMode, PhysicsModel, Profile,
+    SecretionKind, SenseTarget, SignalChannel, snap_angle, snap_unit,
 };
 use eframe::egui::{self, Color32, RichText, Sense, Stroke, Vec2};
 use std::collections::VecDeque;
@@ -20,25 +20,25 @@ pub struct GenomeEditorState {
     pub snap_values: bool,
     pub show_mode_labels: bool,
     pub load_popup_open: bool,
-    cached_genome: Option<Genome>,
-    cached_step: usize,
-    cached_world: Option<World>,
+    pub physics_model: PhysicsModel,
+    preview: DevelopmentPreview,
+    fit_requested: bool,
 }
 
 impl Default for GenomeEditorState {
     fn default() -> Self {
         Self {
             mode: 0,
-            timeline: 0.55,
+            timeline: 0.0,
             playing: false,
-            zoom: 3.1,
+            zoom: 6.0,
             pan: Vec2::ZERO,
             snap_values: true,
             show_mode_labels: false,
             load_popup_open: false,
-            cached_genome: None,
-            cached_step: usize::MAX,
-            cached_world: None,
+            physics_model: PhysicsModel::Calibrated,
+            preview: DevelopmentPreview::default(),
+            fit_requested: true,
         }
     }
 }
@@ -51,20 +51,8 @@ pub enum GenomeAction {
 
 impl GenomeEditorState {
     pub fn invalidate_preview(&mut self) {
-        self.cached_genome = None;
-    }
-
-    fn preview_world(&mut self, genome: &Genome) -> &World {
-        let q = (self.timeline.clamp(0.0, 1.0) * 140.0).round() as usize;
-        let stale = self.cached_step != q
-            || self.cached_genome.as_ref() != Some(genome)
-            || self.cached_world.is_none();
-        if stale {
-            self.cached_world = Some(simulate_preview(genome, q as f32 / 140.0));
-            self.cached_genome = Some(genome.clone());
-            self.cached_step = q;
-        }
-        self.cached_world.as_ref().unwrap()
+        self.preview = DevelopmentPreview::default();
+        self.fit_requested = true;
     }
 
     pub fn ui(
@@ -105,20 +93,19 @@ impl GenomeEditorState {
             Stroke::new(1.5_f32, BORDER_GREEN),
         );
 
-        // LEFT PANE: Live Genome Preview + Timeline Scrubber
-        let mut left_ui = ui.new_child(egui::UiBuilder::new().max_rect(left_rect));
-        self.draw_preview_pane(ctx, &mut left_ui, genome);
-
         // RIGHT PANE: Full Mode Parameter Editor
         let mut right_ui = ui.new_child(egui::UiBuilder::new().max_rect(right_rect));
         egui::Frame::new()
-            .fill(Color32::from_rgb(24, 28, 25))
+            .fill(BG_CARD)
             .inner_margin(egui::Margin::symmetric(12, 8))
             .show(&mut right_ui, |ui| {
                 ui.set_min_size(ui.available_size());
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     action = self.draw_controls_pane(ui, genome, profile, in_challenge, help_popup);
                 });
+
+                let mut left_ui = ui.new_child(egui::UiBuilder::new().max_rect(left_rect));
+                self.draw_preview_pane(ctx, &mut left_ui, genome);
             });
 
         // Gene Bank / Starter Load Modal
@@ -219,30 +206,54 @@ impl GenomeEditorState {
         let resp = ui.allocate_rect(canvas_rect, Sense::click_and_drag());
         if resp.hovered() {
             let scroll = ctx.input(|i| i.smooth_scroll_delta.y);
-            if scroll.abs() > 0.01 {
-                self.zoom = (self.zoom * (scroll * 0.0025).exp()).clamp(0.8, 9.0);
+            if scroll.abs() > 0.01
+                && let Some(pointer) = resp.hover_pos()
+            {
+                zoom_at(
+                    &mut self.zoom,
+                    &mut self.pan,
+                    canvas_rect.center(),
+                    pointer,
+                    (scroll * 0.0025).exp(),
+                    0.8..=14.0,
+                );
             }
         }
         if resp.dragged() {
             self.pan += ctx.input(|i| i.pointer.delta());
         }
         if resp.double_clicked() {
-            self.pan = Vec2::ZERO;
-            self.zoom = 3.1;
+            self.fit_requested = true;
         }
 
         let show_labels = self.show_mode_labels;
-        let zoom = self.zoom;
-        let pan = self.pan;
-        let preview = self.preview_world(genome);
+        let preview = self
+            .preview
+            .seek_with_physics(genome, self.timeline, self.physics_model);
         let cell_count = preview.cells.len();
         let bond_count = preview.bonds.len();
         let painter = ui.painter_at(canvas_rect);
         painter.rect_filled(canvas_rect, 0.0, BG_PREVIEW);
 
         let base_scale = canvas_rect.width().min(canvas_rect.height()) / 380.0;
-        let scale = base_scale * zoom;
-        let center = canvas_rect.center() + pan;
+        if self.fit_requested {
+            let mut bounds = egui::Rect::NOTHING;
+            for cell in &preview.cells {
+                bounds = bounds.union(egui::Rect::from_center_size(
+                    egui::pos2(cell.pos[0], cell.pos[1]),
+                    Vec2::splat(cell.split_radius().max(cell.radius()) * 2.0 + 12.0),
+                ));
+            }
+            if bounds.is_finite() {
+                let scale = ((canvas_rect.width() - 60.0) / bounds.width().max(64.0))
+                    .min((canvas_rect.height() - 80.0) / bounds.height().max(64.0));
+                self.zoom = (scale / base_scale).clamp(0.8, 14.0);
+                self.pan = -bounds.center().to_vec2() * (base_scale * self.zoom);
+            }
+            self.fit_requested = false;
+        }
+        let scale = base_scale * self.zoom;
+        let center = canvas_rect.center() + self.pan;
 
         draw_world(
             &painter,
@@ -255,9 +266,21 @@ impl GenomeEditorState {
                 show_split_ring: true,
                 show_mode_labels: show_labels,
                 dark_preview_bg: true,
+                highlight_mode: Some(self.mode),
                 ..Default::default()
             },
         );
+        if resp.clicked()
+            && !resp.double_clicked()
+            && let Some(pointer) = resp.interact_pointer_pos()
+        {
+            let position = (pointer - center) / scale;
+            if let Some(id) = preview.pick_cell([position.x, position.y], 2.0 / scale)
+                && let Some(cell) = preview.cells.iter().find(|c| c.id == id)
+            {
+                self.mode = cell.mode;
+            }
+        }
 
         // Subtle overlay caption on preview canvas
         painter.text(
@@ -273,7 +296,7 @@ impl GenomeEditorState {
         painter.text(
             canvas_rect.left_bottom() + Vec2::new(12.0, -8.0),
             egui::Align2::LEFT_BOTTOM,
-            "Scroll: zoom  |  Drag: pan  |  Double-click: recenter",
+            "Click: edit mode  |  Scroll: zoom  |  Drag: pan  |  Double-click: fit",
             egui::FontId::monospace(10.5),
             Color32::from_rgb(122, 136, 124),
         );
@@ -300,7 +323,7 @@ impl GenomeEditorState {
                     let slider_w = (ui.available_width() - 115.0).max(90.0);
                     ui.spacing_mut().slider_width = slider_w;
                     let sl = ui.add(
-                        egui::Slider::new(&mut self.timeline, 0.0..=1.0)
+                        parameter_slider(&mut self.timeline, 0.0..=1.0)
                             .show_value(false)
                             .trailing_fill(true),
                     );
@@ -314,8 +337,7 @@ impl GenomeEditorState {
                         .on_hover_text("Reset preview zoom")
                         .clicked()
                     {
-                        self.zoom = 3.1;
-                        self.pan = Vec2::ZERO;
+                        self.fit_requested = true;
                     }
                 });
             });
@@ -331,6 +353,7 @@ impl GenomeEditorState {
     ) -> GenomeAction {
         let mut action = GenomeAction::None;
         let reachable = reachable_modes(genome);
+        self.mode = self.mode.min(genome.modes.len() - 1);
 
         // Top row: Save / Load / Edit Mode
         ui.horizontal(|ui| {
@@ -352,8 +375,8 @@ impl GenomeEditorState {
             help_label(
                 ui,
                 "Edit mode:",
-                "Edit mode (M1-M20)",
-                "Each genome holds up to 20 cell modes (M1 to M20). Modes act as cell-differentiation states that specify a cell's type, division angles, color, and which two modes its daughters enter.",
+                "Edit mode (M1-M40)",
+                "New genomes hold 40 cell modes (M1 to M40). Each mode defines a cell's type, division angles, color, and daughter modes. Older 20-mode genomes keep their size until you explicitly expand them.",
                 help_popup,
             );
             egui::ComboBox::from_id_salt("edit_mode_combo")
@@ -364,7 +387,7 @@ impl GenomeEditorState {
                     genome.modes[self.mode].kind.name()
                 ))
                 .show_ui(ui, |ui| {
-                    for idx in 0..MODE_COUNT {
+                    for (idx, mode) in genome.modes.iter().enumerate() {
                         let mark = if idx == genome.initial_mode {
                             "★ "
                         } else if reachable[idx] {
@@ -372,7 +395,7 @@ impl GenomeEditorState {
                         } else {
                             "   "
                         };
-                        let label = format!("{mark}M{} - {}", idx + 1, genome.modes[idx].kind.name());
+                        let label = format!("{mark}M{} - {}", idx + 1, mode.kind.name());
                         ui.selectable_value(&mut self.mode, idx, label);
                     }
                 });
@@ -387,10 +410,24 @@ impl GenomeEditorState {
                     .desired_width(ui.available_width() - 8.0),
             );
         });
+        if genome.modes.len() < MODE_COUNT {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("Legacy 20-mode genome").color(TEXT_MUTED).size(12.0));
+                if ui
+                    .button("Expand to 40 modes")
+                    .on_hover_text("Adds unused modes to the editor genome. Existing cells are unchanged. New seeds have a larger set of possible mutation targets.")
+                    .clicked()
+                {
+                    genome.expand_modes();
+                    self.invalidate_preview();
+                }
+            });
+        }
 
         green_divider(ui);
 
-        let cur_idx = self.mode.min(MODE_COUNT - 1);
+        let mode_count = genome.modes.len();
+        let cur_idx = self.mode;
         let is_initial = genome.initial_mode == cur_idx;
         let m = &mut genome.modes[cur_idx];
 
@@ -401,7 +438,7 @@ impl GenomeEditorState {
                     ui,
                     "Make adhesin:",
                     "Make adhesin",
-                    "When checked, dividing cells glue their two daughters together with an elastic adhesin junction. Bonded cells share nutrients, signals, and mechanical forces.",
+                    "When checked, dividing cells glue their daughters together. Bonds share nutrients and mechanical forces. In Calibrated physics, chemical signals travel only through bonds without a Lipocyte.",
                     help_popup,
                 );
                 ui.checkbox(&mut m.make_adhesin, "");
@@ -485,7 +522,7 @@ impl GenomeEditorState {
                     ui,
                     "Mode:",
                     "Daughter mode",
-                    "The mode (M1-M20) that this daughter cell enters immediately after cell division.",
+                    "The mode that this daughter enters immediately after division. New genomes support M1-M40; older genomes retain M1-M20 until expanded.",
                     help_popup,
                 );
                 let target = &mut m.daughters[child_idx];
@@ -493,7 +530,7 @@ impl GenomeEditorState {
                     .width(68.0)
                     .selected_text(format!("M{}", *target + 1))
                     .show_ui(ui, |ui| {
-                        for idx in 0..MODE_COUNT {
+                        for idx in 0..mode_count {
                             ui.selectable_value(target, idx, format!("M{}", idx + 1));
                         }
                     });
@@ -528,7 +565,7 @@ impl GenomeEditorState {
                 ui,
                 "Snap values:",
                 "Snap values",
-                "Snaps angles to clean 15-degree increments and sliders to tidy intervals while dragging.",
+                "Snaps angles to 15-degree increments, split mass to 0.1, split ratio to 0.05, and nutrient priority to 0.1.",
                 help_popup,
             );
             ui.checkbox(&mut self.snap_values, "");
@@ -547,11 +584,11 @@ impl GenomeEditorState {
             help_popup,
             |ui| {
                 if ui
-                    .add(egui::Slider::new(&mut m.split_mass, 0.85..=4.2).fixed_decimals(2))
+                    .add(parameter_slider(&mut m.split_mass, 0.8..=4.5).fixed_decimals(2))
                     .changed()
                     && snap
                 {
-                    m.split_mass = snap_unit(m.split_mass, 0.1).clamp(0.85, 4.2);
+                    m.split_mass = snap_unit(m.split_mass, 0.1).clamp(0.8, 4.5);
                 }
             },
         );
@@ -564,11 +601,11 @@ impl GenomeEditorState {
             help_popup,
             |ui| {
                 if ui
-                    .add(egui::Slider::new(&mut m.split_ratio, 0.2..=0.8).fixed_decimals(2))
+                    .add(parameter_slider(&mut m.split_ratio, 0.15..=0.85).fixed_decimals(2))
                     .changed()
                     && snap
                 {
-                    m.split_ratio = snap_unit(m.split_ratio, 0.05).clamp(0.2, 0.8);
+                    m.split_ratio = snap_unit(m.split_ratio, 0.05).clamp(0.15, 0.85);
                 }
             },
         );
@@ -582,7 +619,7 @@ impl GenomeEditorState {
             |ui| {
                 if ui
                     .add(
-                        egui::Slider::new(&mut m.nutrient_priority, 0.1..=10.0)
+                        parameter_slider(&mut m.nutrient_priority, 0.1..=10.0)
                             .logarithmic(true)
                             .fixed_decimals(2),
                     )
@@ -598,7 +635,7 @@ impl GenomeEditorState {
             ui,
             "Split angle:",
             "Split angle",
-            "Orientation of the division axis relative to the parent's heading. Shown as the dashed split plane in the preview.",
+            "At zero, Child 1 is behind the parent and Child 2 is in front. Positive angles turn the dashed division plane counter-clockwise; mirrored parents reverse this.",
             help_popup,
             &mut m.split_angle,
             snap,
@@ -607,7 +644,7 @@ impl GenomeEditorState {
             ui,
             "Child 1 angle:",
             "Child 1 angle",
-            "Rotation applied to Child 1's heading relative to the split axis.",
+            "At zero, Child 1 faces Child 2. Positive angles rotate counter-clockwise, or clockwise when the parent is mirrored.",
             help_popup,
             &mut m.child_angles[0],
             snap,
@@ -616,7 +653,7 @@ impl GenomeEditorState {
             ui,
             "Child 2 angle:",
             "Child 2 angle",
-            "Rotation applied to Child 2's heading relative to the split axis.",
+            "At zero, Child 2 faces away from Child 1. Positive angles rotate counter-clockwise, or clockwise when the parent is mirrored.",
             help_popup,
             &mut m.child_angles[1],
             snap,
@@ -637,7 +674,7 @@ impl GenomeEditorState {
                 help_popup,
                 |ui| {
                     ui.horizontal(|ui| {
-                        ui.add(egui::Slider::new(&mut m.color[ch], 0.05..=1.0).fixed_decimals(2));
+                        ui.add(parameter_slider(&mut m.color[ch], 0.0..=1.0).fixed_decimals(2));
                         if ch == 0 {
                             let (r, _) =
                                 ui.allocate_exact_size(Vec2::new(16.0, 14.0), Sense::hover());
@@ -656,7 +693,7 @@ impl GenomeEditorState {
                 "Controls angular rigidity of newly created adhesin joints. High stiffness preserves organism geometry; low stiffness lets chains flex.",
                 help_popup,
                 |ui| {
-                    ui.add(egui::Slider::new(&mut m.adhesin_stiffness, 0.0..=1.0).fixed_decimals(2));
+                    ui.add(parameter_slider(&mut m.adhesin_stiffness, 0.0..=1.0).fixed_decimals(2));
                 },
             );
         });
@@ -668,7 +705,7 @@ impl GenomeEditorState {
             "Reinforces the cell wall to resist compression under crowding pressure. Higher values require slightly more mass during division and upkeep.",
             help_popup,
             |ui| {
-                ui.add(egui::Slider::new(&mut m.cytoskeleton, 0.1..=1.0).fixed_decimals(2));
+                ui.add(parameter_slider(&mut m.cytoskeleton, 0.1..=1.0).fixed_decimals(2));
             },
         );
 
@@ -680,7 +717,7 @@ impl GenomeEditorState {
                 "Adds extra spacing between newly divided daughter cells so neighboring cells and particles can pass more easily.",
                 help_popup,
                 |ui| {
-                    ui.add(egui::Slider::new(&mut m.adhesin_length, 0.0..=1.0).fixed_decimals(2));
+                    ui.add(parameter_slider(&mut m.adhesin_length, 0.0..=1.0).fixed_decimals(2));
                 },
             );
         });
@@ -692,7 +729,7 @@ impl GenomeEditorState {
             "Maximum number of simultaneous adhesin bonds a cell in this mode can hold (1 to 20).",
             help_popup,
             |ui| {
-                ui.add(egui::Slider::new(&mut m.max_connections, 1..=20));
+                ui.add(parameter_slider(&mut m.max_connections, 1..=20));
             },
         );
 
@@ -727,7 +764,7 @@ impl GenomeEditorState {
                         help_popup,
                         |ui| {
                             ui.add(
-                                egui::Slider::new(&mut m.swim_force, 0.0..=1.2).fixed_decimals(2),
+                                parameter_slider(&mut m.swim_force, 0.0..=1.5).fixed_decimals(2),
                             );
                         },
                     );
@@ -747,7 +784,7 @@ impl GenomeEditorState {
                             help_popup,
                             |ui| {
                                 ui.add(
-                                    egui::Slider::new(&mut m.signal_gain, -2.5..=2.5)
+                                    parameter_slider(&mut m.signal_gain, -3.0..=3.0)
                                         .fixed_decimals(2),
                                 );
                             },
@@ -763,7 +800,7 @@ impl GenomeEditorState {
                         help_popup,
                         |ui| {
                             ui.add(
-                                egui::Slider::new(&mut m.swim_force, 0.1..=1.2).fixed_decimals(2),
+                                parameter_slider(&mut m.swim_force, 0.0..=1.5).fixed_decimals(2),
                             );
                         },
                     );
@@ -777,7 +814,7 @@ impl GenomeEditorState {
                         help_popup,
                         |ui| {
                             ui.add(
-                                egui::Slider::new(&mut m.buoyancy_density, 0.0..=1.0)
+                                parameter_slider(&mut m.buoyancy_density, 0.0..=1.0)
                                     .fixed_decimals(2),
                             );
                         },
@@ -799,7 +836,7 @@ impl GenomeEditorState {
                         help_popup,
                         |ui| {
                             ui.add(
-                                egui::Slider::new(&mut m.signal_gain, -2.5..=2.5).fixed_decimals(2),
+                                parameter_slider(&mut m.signal_gain, -3.0..=3.0).fixed_decimals(2),
                             );
                         },
                     );
@@ -845,7 +882,7 @@ impl GenomeEditorState {
                         help_popup,
                         |ui| {
                             ui.add(
-                                egui::Slider::new(&mut m.signal_gain, -2.5..=2.5).fixed_decimals(2),
+                                parameter_slider(&mut m.signal_gain, -3.0..=3.0).fixed_decimals(2),
                             );
                         },
                     );
@@ -882,7 +919,7 @@ impl GenomeEditorState {
                         help_popup,
                         |ui| {
                             ui.add(
-                                egui::Slider::new(&mut m.signal_gain, -2.5..=2.5).fixed_decimals(2),
+                                parameter_slider(&mut m.signal_gain, -3.0..=3.0).fixed_decimals(2),
                             );
                         },
                     );
@@ -921,7 +958,7 @@ impl GenomeEditorState {
                         help_popup,
                         |ui| {
                             ui.add(
-                                egui::Slider::new(&mut m.stem_threshold, 0.05..=1.0)
+                                parameter_slider(&mut m.stem_threshold, 0.0..=1.0)
                                     .fixed_decimals(2),
                             );
                         },
@@ -953,7 +990,7 @@ fn slider_row(
                 help_label(ui, label, help_title, help_body, popup);
             },
         );
-        widget(ui);
+        parameter_controls(ui, widget);
     });
 }
 
@@ -966,17 +1003,18 @@ fn angle_row(
     radians: &mut f32,
     snap: bool,
 ) {
-    let mut deg = radians.to_degrees();
+    // Stored angles use screen coordinates (+y down); the editor uses counter-clockwise degrees.
+    let mut deg = (-radians.to_degrees()).rem_euclid(360.0).abs();
     slider_row(ui, label, help_title, help_body, popup, |ui| {
         if ui
             .add(
-                egui::Slider::new(&mut deg, -180.0..=180.0)
+                parameter_slider(&mut deg, 0.0..=360.0)
                     .suffix("°")
                     .fixed_decimals(0),
             )
             .changed()
         {
-            let rad = (deg * PI / 180.0).clamp(-PI, PI);
+            let rad = -deg * PI / 180.0;
             *radians = if snap { snap_angle(rad) } else { rad };
         }
     });
@@ -999,7 +1037,7 @@ fn channel_row(
                     ui,
                     label,
                     "Signal substance channel",
-                    "Cells bonded with adhesin rapidly exchange four internal chemical signal channels (S1-S4) to coordinate muscles, flagella, neurocytes, and stemocytes.",
+                    "Four signed chemical channels (S1-S4) coordinate muscles, flagella, neurocytes, and stemocytes. Calibrated signals decay and diffuse over simulation time; Lipocytes block their passage. Legacy physics retains the earlier response.",
                     popup,
                 );
             },
@@ -1018,12 +1056,12 @@ fn channel_row(
 pub fn reachable_modes(genome: &Genome) -> [bool; MODE_COUNT] {
     let mut seen = [false; MODE_COUNT];
     let mut queue = VecDeque::new();
-    let start = genome.initial_mode.min(MODE_COUNT - 1);
+    let start = genome.initial_mode.min(genome.modes.len() - 1);
     seen[start] = true;
     queue.push_back(start);
     while let Some(idx) = queue.pop_front() {
         for &d in &genome.modes[idx].daughters {
-            if d < MODE_COUNT && !seen[d] {
+            if d < genome.modes.len() && !seen[d] {
                 seen[d] = true;
                 queue.push_back(d);
             }
@@ -1040,4 +1078,78 @@ pub fn genome_uses_only_unlocked(genome: &Genome, profile: &Profile, in_challeng
         }
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn loading_a_twenty_mode_genome_after_editing_mode_forty_preserves_its_data() {
+        let ctx = egui::Context::default();
+        let mut editor = GenomeEditorState {
+            mode: 39,
+            ..GenomeEditorState::default()
+        };
+        let mut genome = Genome::default();
+        genome.modes.truncate(20);
+        genome.initial_mode = 19;
+        let original = genome.clone();
+        let _ = ctx.run(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    Vec2::new(960.0, 640.0),
+                )),
+                ..Default::default()
+            },
+            |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    editor.ui(ctx, ui, &mut genome, &Profile::default(), false, &mut None);
+                });
+            },
+        );
+        assert_eq!(editor.mode, 19);
+        assert_eq!(genome, original);
+        assert!(reachable_modes(&genome)[19]);
+    }
+
+    #[test]
+    fn opening_the_editor_does_not_round_or_snap_the_genome() {
+        for kind in CellKind::ALL {
+            let ctx = egui::Context::default();
+            crate::app::theme::apply_theme(&ctx);
+            let mut editor = GenomeEditorState::default();
+            let mut genome = Genome::default();
+            genome.modes[0] = cell_lab_rust::sim::Mode {
+                split_mass: 1.23456,
+                child_angles: [0.22, -0.22],
+                color: [0.0, 0.123456, 0.987654],
+                swim_force: 1.4,
+                signal_gain: 2.93,
+                stem_threshold: 0.02,
+                ..cell_lab_rust::sim::Mode::with_kind(kind)
+            };
+            let original = genome.clone();
+            let _ = ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        Vec2::new(960.0, 640.0),
+                    )),
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        editor.ui(ctx, ui, &mut genome, &Profile::default(), false, &mut None);
+                    });
+                },
+            );
+            assert!(
+                genome == original,
+                "opening the editor changed {} parameters",
+                kind.name()
+            );
+        }
+    }
 }

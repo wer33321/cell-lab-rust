@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::f32::consts::{PI, TAU};
 
-pub const MODE_COUNT: usize = 20;
+pub const MODE_COUNT: usize = 40;
+pub(crate) const LEGACY_MODE_COUNT: usize = 20;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CellKind {
@@ -79,7 +80,7 @@ impl CellKind {
                 "Harvests illumination into metabolic mass; crowded neighbors cast shade."
             }
             Self::Phagocyte => {
-                "Ingests nutrient particles on contact. Coated particles digest poorly until stripped."
+                "Ingests nutrient particles on contact. In Calibrated physics, coatings must first dissolve."
             }
             Self::Flagellocyte => {
                 "Drives forward thrust with a whipping flagellum, optionally modulated by signals."
@@ -91,7 +92,7 @@ impl CellKind {
                 "Armors itself and directly adhesin-bonded neighbors against predation and viral injection."
             }
             Self::Lipocyte => {
-                "Low-upkeep energy reservoir that stores extra mass and supplies bonded partners."
+                "Low-upkeep energy reservoir that supplies bonded partners. In Calibrated physics, its bonds do not conduct chemical signals."
             }
             Self::Buoyocyte => {
                 "Holds an internal fluid vacuole of tunable density to float or sink under gravity."
@@ -443,28 +444,47 @@ pub struct Genome {
 
 impl Default for Genome {
     fn default() -> Self {
-        let mut modes = Vec::with_capacity(MODE_COUNT);
-        for i in 0..MODE_COUNT {
-            modes.push(Mode {
-                daughters: [i, i],
-                ..Default::default()
-            });
-        }
-        Self {
+        let mut genome = Self {
             name: "Sun Colony".into(),
             initial_mode: 0,
-            modes,
-        }
+            modes: Vec::with_capacity(MODE_COUNT),
+        };
+        genome.expand_modes();
+        genome
     }
 }
 
 impl Genome {
+    pub fn blank() -> Self {
+        Self {
+            name: "Untitled organism".into(),
+            initial_mode: 0,
+            modes: (0..MODE_COUNT)
+                .map(|i| Mode {
+                    daughters: [i, i],
+                    ..Mode::with_kind(CellKind::Phagocyte)
+                })
+                .collect(),
+        }
+    }
+
     pub fn is_valid(&self) -> bool {
         !self.name.is_empty()
             && self.name.len() <= 120
-            && self.initial_mode < MODE_COUNT
-            && self.modes.len() == MODE_COUNT
-            && self.modes.iter().all(Mode::is_valid)
+            && self.initial_mode < self.modes.len()
+            && matches!(self.modes.len(), LEGACY_MODE_COUNT | MODE_COUNT)
+            && self
+                .modes
+                .iter()
+                .all(|mode| mode.is_valid() && mode.daughters.iter().all(|d| *d < self.modes.len()))
+    }
+
+    pub fn expand_modes(&mut self) {
+        self.modes
+            .extend((self.modes.len()..MODE_COUNT).map(|i| Mode {
+                daughters: [i, i],
+                ..Mode::default()
+            }));
     }
 
     pub fn preset_count() -> usize {

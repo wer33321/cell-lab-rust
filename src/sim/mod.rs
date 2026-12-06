@@ -10,13 +10,16 @@ pub use genome::{
     CellKind, Genome, MODE_COUNT, Mode, NeuroMode, SecretionKind, SenseTarget, SignalChannel,
     snap_angle, snap_unit,
 };
-pub use preview::{PREVIEW_MAX_CELLS, PREVIEW_TOTAL_STEPS, simulate_preview};
+pub use preview::{
+    DevelopmentPreview, PREVIEW_MAX_CELLS, PREVIEW_TOTAL_STEPS, simulate_preview,
+    simulate_preview_with_physics,
+};
 pub use storage::{
     EXPERIMENT_VERSION, Experiment, PlateSummary, Profile, data_dir, list_saved_plates,
     load_plate_from, load_profile, plates_dir, profile_path, sanitize_filename, save_plate_to,
     save_profile,
 };
-pub use substrate::Substrate;
+pub use substrate::{PhysicsModel, Substrate};
 pub use world::{
     Bond, CELL_LIMIT, Cell, DISH_RADIUS, DT, FOOD_LIMIT, FoodParticle, Plume, SECONDS_PER_HOUR,
     World, distance, length, subtract, wrap_angle,
@@ -25,6 +28,160 @@ pub use world::{
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn signaling_world(kinds: &[CellKind]) -> World {
+        let mut world = World::from_substrate(Substrate {
+            light_amount: 0.0,
+            nutrient_rate: 0.0,
+            cell_aging: false,
+            ..Substrate::default()
+        });
+        for (i, &kind) in kinds.iter().enumerate() {
+            let mut genome = Genome::default();
+            genome.modes[0] = Mode::with_kind(kind);
+            genome.modes[0].split_mass = 4.5;
+            genome.modes[0].signal_out = SignalChannel::S1;
+            genome.modes[0].neuro_mode = NeuroMode::Steady;
+            world.seed_with_angle(&genome, 0, [i as f32 * 16.0, 0.0], Some(0.0));
+            world.cells[i].mass = 0.5;
+            if i > 0 {
+                world.bonds.push(Bond {
+                    a: world.cells[0].id,
+                    b: world.cells[i].id,
+                    anchor_a: 0.0,
+                    anchor_b: std::f32::consts::PI,
+                    rest_gap: 2.0,
+                    stiffness: 0.0,
+                });
+            }
+        }
+        world
+    }
+
+    #[test]
+    fn calibrated_signal_decay_and_diffusion_match_reference_kinetics() {
+        let dt = DT as f64 / 4.0;
+        let common = (1.0 - 5.0 * dt).powi(4);
+        let difference = (1.0 - 15.0 * dt).powi(4);
+        for kind in [CellKind::Photocyte, CellKind::Lipocyte] {
+            let mut world = signaling_world(&[CellKind::Photocyte, kind]);
+            world.cells[0].signals[0] = 1.0;
+            world.step();
+            let expected = if kind == CellKind::Lipocyte {
+                [common, 0.0]
+            } else {
+                [(common + difference) / 2.0, (common - difference) / 2.0]
+            };
+            for (cell, expected) in world.cells.iter().zip(expected) {
+                assert!((cell.signals[0] as f64 - expected).abs() < 0.000001);
+            }
+        }
+    }
+
+    #[test]
+    fn calibrated_signal_transport_is_symmetric_and_independent_of_bond_order() {
+        let mut world = signaling_world(&[CellKind::Photocyte; 3]);
+        world.cells[0].signals[0] = 1.0;
+        let mut reversed = world.clone();
+        reversed.cells.reverse();
+        reversed.bonds.reverse();
+        world.step();
+        reversed.step();
+        assert!(world.cells[1].signals[0] > 0.0);
+        assert!((world.cells[1].signals[0] - world.cells[2].signals[0]).abs() < 0.000001);
+        for cell in &world.cells {
+            let other = reversed.cells.iter().find(|c| c.id == cell.id).unwrap();
+            assert!((cell.signals[0] - other.signals[0]).abs() < 0.000001);
+        }
+    }
+
+    #[test]
+    fn calibrated_signal_generation_has_a_finite_response_and_survives_save_load() {
+        let mut world = signaling_world(&[CellKind::Neurocyte]);
+        world.step();
+        let expected = 0.65 * (1.0 - (1.0 - 5.0 * DT as f64 / 4.0).powi(4));
+        assert!((world.cells[0].signals[0] as f64 - expected).abs() < 0.000001);
+        let saved = Experiment::new(Genome::default(), world.clone())
+            .to_json()
+            .unwrap();
+        let mut restored = Experiment::from_json(&saved).unwrap().world;
+        for _ in 0..120 {
+            world.step();
+            restored.step();
+        }
+        assert!((world.cells[0].signals[0] - 0.65).abs() < 0.0001);
+        assert_eq!(
+            serde_json::to_value(&world).unwrap(),
+            serde_json::to_value(&restored).unwrap()
+        );
+    }
+
+    #[test]
+    fn light_range_matches_reference_field_samples() {
+        let samples = [
+            (0.0, [0.0, 0.0], 0.0),
+            (0.25, [0.0, 0.0], 0.015625),
+            (0.25, [0.0, -0.5], 0.1),
+            (0.25, [0.3, -0.4], 0.088),
+            (0.25, [0.0, 0.5], 0.0),
+            (0.5, [0.0, 0.0], 0.125),
+            (0.5, [0.0, -0.5], 1.0 / 3.0),
+            (0.5, [1.0, 0.0], 0.5),
+            (0.5, [0.0, -1.0], 1.0),
+            (0.5, [0.0, 1.0], 0.0),
+            (0.75, [0.0, 1.0], 0.5),
+            (0.99, [0.0, 0.0], 0.970299),
+            (1.0, [0.3, -0.4], 1.0),
+        ];
+        for light_amount in [0.3, 1.0, 2.0] {
+            for (light_range, position, expected) in samples {
+                let substrate = Substrate {
+                    light_amount,
+                    light_range,
+                    ..Substrate::default()
+                };
+                let actual = substrate.light_at(
+                    [position[0] * DISH_RADIUS, position[1] * DISH_RADIUS],
+                    DISH_RADIUS,
+                );
+                assert!(
+                    (actual - expected * light_amount).abs() < 0.00001,
+                    "range={light_range}, position={position:?}: {actual} != {}",
+                    expected * light_amount
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn rotating_light_moves_the_field_without_jumping_when_stopped() {
+        let mut world = World::from_substrate(Substrate {
+            light_range: 0.5,
+            light_rotation: std::f32::consts::FRAC_PI_4,
+            nutrient_rate: 0.0,
+            ..Substrate::default()
+        });
+        let sample = |world: &World, pos| {
+            world
+                .substrate
+                .light_at_direction(pos, DISH_RADIUS, world.light_direction())
+        };
+        assert!((sample(&world, [0.0, -DISH_RADIUS]) - 1.0).abs() < 0.00001);
+        for _ in 0..120 {
+            world.step();
+        }
+        assert!((sample(&world, [-DISH_RADIUS, 0.0]) - 1.0).abs() < 0.00001);
+        assert!(sample(&world, [DISH_RADIUS, 0.0]) < 0.00001);
+        assert!((sample(&world, [0.0, -DISH_RADIUS]) - 0.5).abs() < 0.00001);
+        let direction = world.light_direction();
+        world.substrate.light_rotation = 0.0;
+        for _ in 0..120 {
+            world.step();
+        }
+        assert_eq!(world.light_direction(), direction);
+        world.sterilize();
+        assert!((sample(&world, [0.0, -DISH_RADIUS]) - 1.0).abs() < 0.00001);
+    }
 
     #[test]
     fn sunlight_drives_division_and_daughter_modes() {
@@ -45,6 +202,114 @@ mod tests {
     }
 
     #[test]
+    fn forty_modes_work_in_division_preview_and_saved_experiments() {
+        let mut genome = Genome::default();
+        assert_eq!(genome.modes.len(), 40);
+        genome.initial_mode = 39;
+        genome.modes[39].daughters = [38, 39];
+        genome.modes[39].split_mass = 1.4;
+        let mut world = World::empty();
+        world.seed(&genome, genome.initial_mode, [0.0; 2]);
+        world.cells[0].mass = 1.8;
+        world.cells[0].age = 1.0;
+        world.step();
+        assert_eq!(
+            world.cells.iter().map(|cell| cell.mode).collect::<Vec<_>>(),
+            [38, 39]
+        );
+        let experiment = Experiment::new(genome.clone(), world);
+        let loaded = Experiment::from_json(&experiment.to_json().unwrap()).unwrap();
+        assert_eq!(loaded.genome, genome);
+        assert_eq!(loaded.world.cells[1].mode, 39);
+        let preview = simulate_preview(&genome, 0.6);
+        assert!(preview.cells.len() > 1);
+        assert!(preview.cells.iter().all(|cell| cell.mode >= 38));
+    }
+
+    #[test]
+    fn calibrated_division_waits_for_maturity_and_resets_daughter_ages() {
+        let mut genome = Genome::default();
+        genome.modes[0].split_mass = 0.8;
+        let mut world = World::from_substrate(Substrate {
+            light_amount: 0.0,
+            nutrient_rate: 0.0,
+            cell_aging: false,
+            ..Substrate::default()
+        });
+        world.seed(&genome, 0, [0.0; 2]);
+        world.cells[0].mass = 2.0;
+        let mut legacy = world.clone();
+        legacy.set_physics_model(PhysicsModel::LegacyV03);
+        legacy.step();
+        assert_eq!(legacy.cells.len(), 2);
+
+        for _ in 0..29 {
+            world.step();
+            assert_eq!(world.cells.len(), 1);
+        }
+        let mut at_threshold = world.clone();
+        at_threshold.cells[0].age = 0.5 - DT;
+        at_threshold.step();
+        assert_eq!(at_threshold.cells.len(), 1);
+        at_threshold.step();
+        assert_eq!(at_threshold.cells.len(), 2);
+        for _ in 0..3 {
+            if world.cells.len() == 2 {
+                break;
+            }
+            world.step();
+        }
+        assert_eq!(world.cells.len(), 2);
+        assert!((0.5..=0.5 + 2.0 * DT).contains(&world.elapsed));
+        assert!(world.cells.iter().all(|cell| cell.age == 0.0));
+        for _ in 0..12 {
+            world.step();
+        }
+        assert_eq!(world.cells.len(), 2);
+    }
+
+    #[test]
+    fn twenty_mode_saves_keep_their_mutation_bounds_and_reject_missing_modes() {
+        let mut genome = Genome::default();
+        genome.modes.truncate(20);
+        genome.initial_mode = 19;
+        let mut world = World::from_substrate(Substrate {
+            physics_model: PhysicsModel::LegacyV03,
+            light_amount: 2.0,
+            radiation: 1.0,
+            point_mutations_only: false,
+            cell_aging: false,
+            ..Substrate::default()
+        });
+        world.seed(&genome, 19, [0.0; 2]);
+        let experiment = Experiment::new(genome, world);
+        let mut loaded = Experiment::from_json(&experiment.to_json().unwrap()).unwrap();
+        for _ in 0..600 {
+            loaded.world.step();
+        }
+        assert!(!loaded.world.cells.is_empty());
+        assert!(loaded.world.cells.iter().all(|cell| {
+            cell.genome.modes.len() == 20 && cell.genome.is_valid() && cell.mode < 20
+        }));
+        loaded.genome.modes[0].daughters[0] = 25;
+        assert!(loaded.to_json().is_err());
+        loaded.genome.modes[0].daughters[0] = 0;
+        loaded.world.cells[0].mode = 25;
+        assert!(loaded.to_json().is_err());
+        let original = loaded.genome.clone();
+        loaded.genome.expand_modes();
+        assert_eq!(&loaded.genome.modes[..20], original.modes);
+        assert!(loaded.genome.is_valid());
+        assert!(
+            loaded
+                .world
+                .cells
+                .iter()
+                .all(|cell| cell.genome.modes.len() == 20)
+        );
+    }
+
+    #[test]
     fn priority_weighted_nutrient_transfer_reaches_weighted_equilibrium() {
         let mut world = World::empty();
         world.substrate.light_amount = 0.0;
@@ -59,6 +324,7 @@ mod tests {
         genome.modes[2].split_mass = 4.0;
         world.seed(&genome, 0, [0.0; 2]);
         world.cells[0].mass = 1.5;
+        world.cells[0].age = 1.0;
         world.step(); // divides into mode 1 (prio 3) and mode 2 (prio 1)
         assert_eq!(world.cells.len(), 2);
         assert_eq!(world.bonds.len(), 1);
@@ -86,6 +352,7 @@ mod tests {
         genome.modes[0].split_mass = 1.2;
         world.seed_with_angle(&genome, 0, [0.0; 2], Some(0.0));
         world.cells[0].mass = 1.3;
+        world.cells[0].age = 1.0;
         world.step();
         assert_eq!(world.cells.len(), 2);
         assert!(!world.cells[0].mirrored);
@@ -208,10 +475,190 @@ mod tests {
     }
 
     #[test]
+    fn sensors_cover_their_full_radius_across_grid_boundaries() {
+        for x in [-1.0, 1.0] {
+            let mut world = World::empty();
+            world.substrate.nutrient_rate = 0.0;
+            let mut g = Genome::default();
+            g.modes[0] = Mode::with_kind(CellKind::Senseocyte);
+            g.modes[0].signal_out = SignalChannel::S1;
+            world.seed_with_angle(&g, 0, [x, -1.0], Some(0.0));
+            world.food.push(FoodParticle {
+                pos: [x + 71.0, -1.0],
+                vel: [0.0; 2],
+                mass: 1.0,
+                coating: 0.0,
+            });
+            world.step();
+            assert!(world.cells[0].signals[0] > 0.0, "missed food at x={x}");
+        }
+    }
+
+    #[test]
+    fn cilia_push_the_same_particle_when_another_particle_is_eaten() {
+        let mut world = World::empty();
+        world.substrate.nutrient_rate = 0.0;
+        let mut g = Genome::default();
+        g.modes[0] = Mode::with_kind(CellKind::Phagocyte);
+        world.seed_with_angle(&g, 0, [-100.0, 0.0], Some(0.0));
+        g.modes[0] = Mode::with_kind(CellKind::Ciliocyte);
+        world.seed_with_angle(&g, 0, [0.0, 0.0], Some(0.0));
+        for pos in [[-100.0, 0.0], [12.0, 0.0]] {
+            world.food.push(FoodParticle {
+                pos,
+                vel: [0.0; 2],
+                mass: 0.2,
+                coating: 0.0,
+            });
+        }
+        world.step();
+        assert_eq!(world.food.len(), 1);
+        assert!(
+            world.food[0].pos[1] > 0.0,
+            "surviving particle lost its cilia impulse"
+        );
+    }
+
+    #[test]
+    fn coated_food_cannot_be_eaten_without_dissolving_the_shell() {
+        let mut world = World::empty();
+        world.substrate.nutrient_rate = 0.0;
+        let mut g = Genome::default();
+        g.modes[0] = Mode::with_kind(CellKind::Phagocyte);
+        world.seed_with_angle(&g, 0, [0.0, 0.0], Some(0.0));
+        world.food.push(FoodParticle {
+            pos: [0.0; 2],
+            vel: [0.0; 2],
+            mass: 0.5,
+            coating: 0.5,
+        });
+        for _ in 0..60 {
+            world.step();
+        }
+        assert_eq!(world.food.len(), 1);
+        world.plumes.push(Plume {
+            pos: [0.0; 2],
+            kind: SecretionKind::CoatingDissolver,
+            radius: 36.0,
+            ttl: 2.0,
+            source_strain: 0,
+        });
+        for _ in 0..60 {
+            world.step();
+        }
+        assert!(world.food.is_empty());
+    }
+
+    #[test]
+    fn unequal_division_preserves_the_parents_center_of_mass() {
+        let mut world = World::empty();
+        world.substrate.nutrient_rate = 0.0;
+        world.substrate.light_amount = 0.0;
+        world.substrate.static_friction = 1.0;
+        let mut g = Genome::default();
+        g.modes[0].split_ratio = 0.2;
+        world.seed_with_angle(&g, 0, [0.0; 2], Some(0.0));
+        world.cells[0].mass = 2.0;
+        world.cells[0].age = 1.0;
+        world.step();
+        assert_eq!(world.cells.len(), 2);
+        let total: f32 = world.cells.iter().map(|c| c.mass).sum();
+        for axis in 0..2 {
+            let center: f32 = world
+                .cells
+                .iter()
+                .map(|c| c.mass * c.pos[axis])
+                .sum::<f32>()
+                / total;
+            assert!(center.abs() < 0.001, "division shifted center by {center}");
+        }
+    }
+
+    #[test]
+    fn synthesis_faces_right_but_sprinkling_varies_headings() {
+        let mut world = World::empty();
+        let genome = Genome::default();
+        world.seed(&genome, 0, [0.0; 2]);
+        assert_eq!(world.cells[0].angle, 0.0);
+        world.sprinkle(&genome, 0, 8);
+        assert!(world.cells[1..].iter().any(|c| c.angle != 0.0));
+    }
+
+    #[test]
     fn genome_preview_grows_multicellular_structure() {
         let preview = simulate_preview(&Genome::preset(3), 1.0);
         assert!(preview.cells.len() >= 10);
         assert!(preview.bonds.len() >= 9);
+    }
+
+    #[test]
+    fn cached_preview_matches_direct_simulation_after_seeks_and_edits() {
+        let mut cache = DevelopmentPreview::default();
+        let mut genome = Genome::preset(3);
+        for physics in [
+            PhysicsModel::Calibrated,
+            PhysicsModel::LegacyV03,
+            PhysicsModel::Calibrated,
+        ] {
+            for time in [0.0, 0.25, 0.8, 0.3, 1.0, 0.0, 0.7] {
+                let cached = cache.seek_with_physics(&genome, time, physics);
+                let direct = simulate_preview_with_physics(&genome, time, physics);
+                assert_eq!(cached.cells, direct.cells);
+                assert_eq!(cached.bonds, direct.bonds);
+                if !physics.is_legacy() {
+                    assert!(cached.cells.len() <= PREVIEW_MAX_CELLS);
+                }
+            }
+        }
+        genome.modes[0].split_ratio = 0.25;
+        assert_eq!(
+            cache.seek(&genome, 0.6).cells,
+            simulate_preview(&genome, 0.6).cells
+        );
+        genome.modes[0].split_mass = 0.8;
+        assert!(cache.seek(&genome, 1.0).cells.len() <= PREVIEW_MAX_CELLS);
+    }
+
+    #[test]
+    fn gradual_nutrient_emission_retains_cluster_size_and_save_state() {
+        let mut world = World::empty();
+        world.substrate.nutrient_lumpiness = 1.0;
+        world.substrate.nutrient_lump_size = 5;
+        world.feed(1);
+        let json = Experiment::new(Genome::default(), world.clone())
+            .to_json()
+            .unwrap();
+        let mut restored = Experiment::from_json(&json).unwrap().world;
+        for _ in 0..4 {
+            world.feed(1);
+            restored.feed(1);
+        }
+        assert_eq!(world.food, restored.food);
+        for a in &world.food {
+            for b in &world.food {
+                assert!(
+                    distance(a.pos, b.pos) <= 28.01,
+                    "a five-particle cluster was scattered"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn nutrient_mass_rate_is_independent_of_chunk_size() {
+        for chunk in [0.2, 0.65, 2.0] {
+            let mut world = World::empty();
+            world.substrate.nutrient_chunk_size = chunk;
+            for _ in 0..1200 {
+                world.step();
+            }
+            let expected = 20.0 * 9.5 * 0.62;
+            assert!(
+                (world.total_food_mass() / expected - 1.0).abs() < 0.03,
+                "chunk size {chunk}: expected {expected}, got {}",
+                world.total_food_mass()
+            );
+        }
     }
 
     #[test]
@@ -235,7 +682,12 @@ mod tests {
 
     #[test]
     fn save_round_trip_preserves_deterministic_continuation() {
-        let world = World::default();
+        let mut world = World::default();
+        world.substrate.light_range = 0.6;
+        world.substrate.light_rotation = 0.5;
+        for _ in 0..45 {
+            world.step();
+        }
         let json = Experiment::new(Genome::default(), world.clone())
             .to_json()
             .unwrap();
@@ -271,14 +723,226 @@ mod tests {
         });
         assert!(exp.to_json().is_err());
         exp.world.bonds.clear();
+        exp.world.light_phase = f32::NAN;
+        assert!(exp.to_json().is_err());
+        exp.world.light_phase = 0.0;
+        exp.world.substrate.light_rotation = 2.0;
+        assert!(exp.to_json().is_err());
+        exp.world.substrate.light_rotation = 0.0;
         exp.version = 99;
         assert!(exp.to_json().is_err());
     }
 
     #[test]
-    fn legacy_cell_type_names_still_load() {
+    fn legacy_cell_type_names_and_missing_light_state_still_load() {
         let kind: CellKind = serde_json::from_str("\"Swimmer\"").unwrap();
         assert_eq!(kind, CellKind::Flagellocyte);
+        let exp = Experiment::new(Genome::default(), World::default());
+        let mut json = serde_json::to_value(exp).unwrap();
+        json["version"] = 2.into();
+        let world = json["world"].as_object_mut().unwrap();
+        world.remove("light_phase");
+        world["substrate"]
+            .as_object_mut()
+            .unwrap()
+            .remove("light_rotation");
+        world["substrate"]
+            .as_object_mut()
+            .unwrap()
+            .remove("physics_model");
+        let loaded = Experiment::from_json(&json.to_string()).unwrap();
+        assert_eq!(
+            loaded.world.substrate.physics_model,
+            PhysicsModel::LegacyV03
+        );
+        assert_eq!(loaded.world.substrate.light_rotation, 0.0);
+        assert_eq!(loaded.world.light_phase, 0.0);
+        let saved = loaded.to_json().unwrap();
+        assert_eq!(
+            Experiment::from_json(&saved)
+                .unwrap()
+                .world
+                .substrate
+                .physics_model,
+            PhysicsModel::LegacyV03
+        );
+        assert_eq!(
+            World::empty().substrate.physics_model,
+            PhysicsModel::Calibrated
+        );
+    }
+
+    #[test]
+    fn changing_physics_preserves_the_plate_but_resets_model_specific_state() {
+        let mut world = World::from_substrate(Substrate {
+            light_rotation: 0.75,
+            nutrient_lumpiness: 1.0,
+            ..Substrate::default()
+        });
+        world.seed(&Genome::preset(3), 0, [0.0; 2]);
+        world.feed(1);
+        world.step();
+        assert!(world.food_cluster.is_some());
+        assert!(world.light_phase > 0.0);
+
+        let mut expected = serde_json::to_value(&world).unwrap();
+        world.set_physics_model(PhysicsModel::Calibrated);
+        assert_eq!(serde_json::to_value(&world).unwrap(), expected);
+
+        world.set_physics_model(PhysicsModel::LegacyV03);
+        expected["substrate"]["physics_model"] = "legacy_v03".into();
+        expected["light_phase"] = 0.0.into();
+        expected["food_cluster"] = serde_json::Value::Null;
+        assert_eq!(serde_json::to_value(&world).unwrap(), expected);
+        for _ in 0..120 {
+            world.step();
+        }
+        assert_eq!(world.light_phase, 0.0);
+        world.set_physics_model(PhysicsModel::Calibrated);
+        world.step();
+        assert!(world.light_phase > 0.0);
+    }
+
+    #[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
+    #[test]
+    fn legacy_trajectories_match_the_published_windows_build() {
+        fn original_genome(mut genome: Genome) -> Genome {
+            genome.modes.truncate(20);
+            genome
+        }
+
+        fn fingerprint(world: &World) -> u64 {
+            let mut value = serde_json::to_value(world).unwrap();
+            let object = value.as_object_mut().unwrap();
+            object.remove("light_phase");
+            object.remove("food_cluster");
+            let substrate = object["substrate"].as_object_mut().unwrap();
+            substrate.remove("physics_model");
+            substrate.remove("light_rotation");
+            value
+                .to_string()
+                .bytes()
+                .fold(0xcbf29ce484222325_u64, |h, b| {
+                    (h ^ b as u64).wrapping_mul(0x100000001b3)
+                })
+        }
+
+        // Recorded from an isolated build of v0.3 commit 07618f1 on Windows x64.
+        // Exact floating-point fingerprints are platform-specific.
+        let expected = [
+            [
+                0x72686ed35fcdefa7,
+                0x6c1320de4135833e,
+                0xd50e99801c173319,
+                0x7b15d906e37fce2a,
+            ],
+            [
+                0x389d39cacfb9a415,
+                0x1dc387920d529a69,
+                0x324cbdbff0502ef0,
+                0x92446cfac919ae91,
+            ],
+            [
+                0x81bbcb25a6d9b593,
+                0x83668b17ca124ac0,
+                0x00be26ad43d4a722,
+                0xef26f37c9bf96464,
+            ],
+        ];
+        for (case, hashes) in expected.into_iter().enumerate() {
+            let mut world = World::from_substrate(Substrate {
+                physics_model: PhysicsModel::LegacyV03,
+                cell_aging: false,
+                ..Substrate::default()
+            });
+            match case {
+                0 => {
+                    world.substrate.light_amount = 0.0;
+                    world.substrate.nutrient_rate = 3.0;
+                    world.substrate.nutrient_chunk_size = 0.2;
+                    world.substrate.nutrient_lumpiness = 1.0;
+                    world.substrate.nutrient_lump_size = 5;
+                    world.substrate.nutrient_coating = 0.8;
+                    world.substrate.mobile_food = true;
+                    for (kind, pos) in [
+                        (CellKind::Phagocyte, [0.0, 0.0]),
+                        (CellKind::Ciliocyte, [40.0, 0.0]),
+                    ] {
+                        let mut genome = original_genome(Genome::default());
+                        genome.modes[0] = Mode::with_kind(kind);
+                        genome.modes[0].daughters = [0, 0];
+                        world.seed(&genome, 0, pos);
+                    }
+                    for (pos, coating) in [([0.0, 0.0], 0.0), ([44.0, 0.0], 0.8)] {
+                        world.food.push(FoodParticle {
+                            pos,
+                            vel: [0.0; 2],
+                            mass: 0.5,
+                            coating,
+                        });
+                    }
+                    world.feed(80);
+                }
+                1 => {
+                    world.substrate.light_amount = 1.25;
+                    world.substrate.light_range = 0.48;
+                    world.substrate.radiation = 0.25;
+                    world.substrate.nitrates_enabled = true;
+                    world.substrate.nutrient_rate = 0.6;
+                    for (index, kind) in CellKind::ALL.into_iter().enumerate() {
+                        let mut genome = original_genome(Genome {
+                            name: kind.name().into(),
+                            ..Genome::default()
+                        });
+                        genome.modes[0] = Mode::with_kind(kind);
+                        genome.modes[0].daughters = [0, 0];
+                        genome.modes[0].make_adhesin = true;
+                        genome.modes[0].split_mass = 1.3;
+                        genome.modes[0].split_ratio = 0.28;
+                        genome.modes[0].signal_in = SignalChannel::S1;
+                        genome.modes[0].signal_out = SignalChannel::S1;
+                        let pos = [
+                            (index % 5) as f32 * 18.0 - 36.0,
+                            (index / 5) as f32 * 18.0 - 27.0,
+                        ];
+                        world.seed(&genome, 0, pos);
+                        world.cells.last_mut().unwrap().mass = 1.4;
+                    }
+                    world.feed(120);
+                }
+                2 => {
+                    world.substrate.light_range = 0.8;
+                    world.substrate.gravity = 0.4;
+                    world.substrate.density_gradient = 0.4;
+                    world.substrate.nutrient_rate = 0.0;
+                    let mut genome = original_genome(Genome::preset(3));
+                    genome.modes[0].split_ratio = 0.27;
+                    world.sprinkle(&genome, 0, 6);
+                    world.feed(20);
+                }
+                _ => unreachable!(),
+            }
+            let mut previous = 0;
+            for (step, hash) in [0, 60, 300, 900].into_iter().zip(hashes) {
+                for _ in previous..step {
+                    world.step();
+                }
+                assert_eq!(fingerprint(&world), hash, "case {case}, step {step}");
+                previous = step;
+            }
+        }
+        for (timeline, hash) in [
+            (0.25, 0xc91190413de5295e),
+            (0.65, 0xc37d80fbd31ef9ae),
+            (1.0, 0xad7398b271cc6277),
+        ] {
+            let world = simulate_preview_with_physics(
+                &original_genome(Genome::preset(3)),
+                timeline,
+                PhysicsModel::LegacyV03,
+            );
+            assert_eq!(fingerprint(&world), hash, "preview at {timeline}");
+        }
     }
 
     #[test]
