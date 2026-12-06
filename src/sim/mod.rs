@@ -1425,4 +1425,34 @@ mod tests {
             failures.join("\n")
         );
     }
+
+    #[test]
+    fn fill_food_respects_finite_limits_and_rejects_unlimited() {
+        let mut world = World::from_substrate(Substrate {
+            food_limit: 50,
+            nutrient_lumpiness: 0.7,
+            nutrient_lump_size: 6,
+            ..Substrate::default()
+        });
+        world.feed(12);
+        assert_eq!(world.food.len(), 12);
+        assert_eq!(world.fill_food(), Some(38));
+        assert_eq!(world.food.len(), 50);
+        assert_eq!(world.fill_food(), Some(0));
+
+        // Lowering limit below existing food does not delete existing food or add more.
+        let mut tighter = world.substrate.clone();
+        tighter.food_limit = 20;
+        world.apply_substrate(tighter).unwrap();
+        assert_eq!(world.food.len(), 50);
+        assert_eq!(world.fill_food(), Some(0));
+        assert_eq!(world.food.len(), 50);
+
+        // Unlimited food (0) has no finite maximum to fill to.
+        let mut unlimited = world.substrate.clone();
+        unlimited.food_limit = 0;
+        world.apply_substrate(unlimited).unwrap();
+        assert_eq!(world.fill_food(), None);
+        assert_eq!(world.food.len(), 50);
+    }
 }

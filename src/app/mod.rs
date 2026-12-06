@@ -1156,6 +1156,19 @@ impl LabApp {
                                         added == 0,
                                     );
                                 }
+                                MicroscopeEvent::FillFood => match self.world.fill_food() {
+                                    Some(added) => self.message(
+                                        format!(
+                                            "Added {added} nutrient chunks (limit {}).",
+                                            self.world.substrate.food_limit
+                                        ),
+                                        added == 0,
+                                    ),
+                                    None => self.message(
+                                        "Maximum food particles is unlimited (0); set a finite limit in Controls to fill to max.",
+                                        true,
+                                    ),
+                                },
                                 MicroscopeEvent::NextChallenge(next) => {
                                     self.start_challenge(next);
                                 }
@@ -1441,5 +1454,102 @@ mod tests {
                 |_| {},
             );
         }
+    }
+
+    #[test]
+    fn microscope_max_food_button_fills_to_limit_and_hides_in_challenges() {
+        fn find_label(output: &egui::FullOutput, label: &str) -> Option<egui::Pos2> {
+            fn walk(shape: &egui::Shape, label: &str) -> Option<egui::Pos2> {
+                match shape {
+                    egui::Shape::Text(text) if text.galley.text() == label => {
+                        Some(text.pos + text.galley.rect.center().to_vec2())
+                    }
+                    egui::Shape::Vec(items) => items.iter().find_map(|s| walk(s, label)),
+                    _ => None,
+                }
+            }
+            output.shapes.iter().find_map(|cs| walk(&cs.shape, label))
+        }
+
+        let mut app = test_app();
+        app.start_new_plate(
+            Substrate {
+                food_limit: 250,
+                ..Substrate::blank_plate()
+            },
+            None,
+        );
+        app.plate_tab = PlateTab::Microscope;
+
+        let ctx = egui::Context::default();
+        let draw = |app: &mut LabApp, events: Vec<egui::Event>| {
+            ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        Vec2::new(1280.0, 820.0),
+                    )),
+                    events,
+                    ..Default::default()
+                },
+                |ctx| app.run_frame(ctx),
+            )
+        };
+
+        let _ = draw(&mut app, Vec::new());
+        let output = draw(&mut app, Vec::new());
+
+        let seed_pos = find_label(&output, "Seed 8").expect("Seed 8 button");
+        let add_pos = find_label(&output, "+ Food").expect("+ Food button");
+        let max_pos = find_label(&output, "Max Food").expect("Max Food button");
+        assert!((seed_pos.y - max_pos.y).abs() < 4.0);
+        assert!(seed_pos.x < add_pos.x && add_pos.x < max_pos.x);
+
+        for pressed in [true, false] {
+            let _ = draw(
+                &mut app,
+                vec![
+                    egui::Event::PointerMoved(max_pos),
+                    egui::Event::PointerButton {
+                        pos: max_pos,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+        }
+        assert_eq!(app.world.food.len(), 250);
+        assert!(!app.error);
+
+        // Unlimited food limit refuses safely without hanging or deleting food.
+        let mut unlimited = app.world.substrate.clone();
+        unlimited.food_limit = 0;
+        app.world.apply_substrate(unlimited).unwrap();
+        for pressed in [true, false] {
+            let _ = draw(
+                &mut app,
+                vec![
+                    egui::Event::PointerMoved(max_pos),
+                    egui::Event::PointerButton {
+                        pos: max_pos,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+            );
+        }
+        assert_eq!(app.world.food.len(), 250);
+        assert!(app.error);
+
+        // Challenge mode hides both + Food and Max Food.
+        app.start_challenge(Challenge::SunlitBloom);
+        app.plate_tab = PlateTab::Microscope;
+        let _ = draw(&mut app, Vec::new());
+        let ch_output = draw(&mut app, Vec::new());
+        assert!(find_label(&ch_output, "Seed 8").is_some());
+        assert!(find_label(&ch_output, "+ Food").is_none());
+        assert!(find_label(&ch_output, "Max Food").is_none());
     }
 }

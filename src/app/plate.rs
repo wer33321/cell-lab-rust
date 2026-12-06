@@ -724,6 +724,7 @@ pub enum MicroscopeEvent {
     CopyGenomeToEditor(Genome, usize, bool),
     SeedEight,
     AddFood,
+    FillFood,
     NextChallenge(Challenge),
 }
 
@@ -973,8 +974,21 @@ pub fn draw_microscope_tab(
                         if ui.button("Seed 8").clicked() {
                             event = MicroscopeEvent::SeedEight;
                         }
-                        if challenge.is_none() && ui.button("+ Food").clicked() {
-                            event = MicroscopeEvent::AddFood;
+                        if challenge.is_none() {
+                            if ui.button("+ Food").clicked() {
+                                event = MicroscopeEvent::AddFood;
+                            }
+                            let fill_hover = if world.substrate.food_limit == 0 {
+                                "Maximum food particles is unlimited (0); set a finite limit in Controls to fill to max".to_string()
+                            } else {
+                                format!(
+                                    "Fill food up to the plate's maximum limit ({} particles)",
+                                    world.substrate.food_limit
+                                )
+                            };
+                            if ui.button("Max Food").on_hover_text(fill_hover).clicked() {
+                                event = MicroscopeEvent::FillFood;
+                            }
                         }
                     });
                 });

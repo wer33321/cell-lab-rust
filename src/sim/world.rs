@@ -377,6 +377,20 @@ impl World {
         }
     }
 
+    /// Fills food up to `substrate.food_limit`, returning the number of added particles.
+    /// Returns `None` when `food_limit == 0` (unlimited) so no unbounded allocation occurs.
+    pub fn fill_food(&mut self) -> Option<usize> {
+        if self.substrate.food_limit == 0 {
+            return None;
+        }
+        let before = self.food.len();
+        let remaining = self.substrate.food_limit.saturating_sub(before);
+        if remaining > 0 {
+            self.feed(remaining);
+        }
+        Some(self.food.len() - before)
+    }
+
     fn feed_particle(&mut self, center: [f32; 2], clustered: bool) {
         let jitter_a = self.random() * TAU;
         let jitter_r = if clustered {

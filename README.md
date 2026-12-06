@@ -40,7 +40,9 @@ Linux and macOS are not yet verified.
   - **Gene Bank**: Browse 12 built-in starter organisms and save/load your own genomes.
 - **Plate Workspace (`SUBSTRATE` / `MICROSCOPE` / `GENOME`)**:
   - **Bright-field Optical Microscope**: 1,200 cells and 2,400 food particles by
-    default, with configurable or unlimited counts, dynamic illumination field
+    default, with configurable or unlimited counts, quick `Seed 8`, `+ Food`, and
+    `Max Food` (fill to the plate's configured food limit on non-challenge plates)
+    controls, dynamic illumination field
     tinting and curved, rotating light fields, coated nutrient drops, secretion plumes,
     hatched adhesin junctions, and distinct procedural organelles for all **17 cell types**:
     Phagocyte, Flagellocyte, Photocyte, Devorocyte, Lipocyte, Keratinocyte, Buoyocyte,
@@ -296,7 +298,7 @@ Legacy physics controls, menu, live controls with Superspeed at 1 FPS, Settings,
 Save Genome, Load Genome, and Advanced Plate dialogs as thirteen PPM
 images. Every requested capture must succeed, and write errors fail the check.
 
-The 57 automated Windows tests cover mitosis and daughter modes, priority-weighted nutrient
+The 59 automated Windows tests cover mitosis and daughter modes, priority-weighted nutrient
 equilibrium, mirrored handedness, Keratinocyte neighbor shielding, coated-food
 lipase dissolution, Stereocyte directional gradients, Ciliocyte tangential sweeping,
 Genome Preview development, population and dish-boundary invariants, deterministic
@@ -316,7 +318,8 @@ exercise configurable/unlimited bounds and save/load after resizing, click delet
 and confirmation in both genome dialogs, verify persistence rollback on errors,
 and check background progression, long-run clock/age continuation after save/load,
 low-FPS pause/save/load, per-step challenge tracking, persistent display settings,
-and advanced physics selection without stale main-selector overrides.
+advanced physics selection without stale main-selector overrides, and Microscope
+`Max Food` filling up to finite limits while guarding unlimited plates and challenges.
 A Windows x64 MSVC regression test checks full-state fingerprints from an
 independent build of published v0.3 (`07618f1`): three scenarios at four checkpoints
 and three preview timelines. All 15 normalized JSON snapshots were also compared
