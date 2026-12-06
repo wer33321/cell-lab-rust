@@ -111,9 +111,6 @@ impl LabApp {
         } else {
             World::empty()
         };
-        if self.challenge == Some(Challenge::Hunters) {
-            self.world.sprinkle(&Genome::default(), 0, 20);
-        }
         if self.challenge.is_none() {
             self.world.feed(200);
         }
@@ -306,8 +303,13 @@ impl LabApp {
                     ui.heading("Genome designer");
                     ui.label("Edits affect NEW seeds, not existing cells.");
                     ui.add(egui::TextEdit::singleline(&mut self.genome.name).char_limit(120));
-                    ui.horizontal(|ui| {
-                        for (index, name) in ["Sun", "Food", "Swim", "Hunt"].iter().enumerate() {
+                    ui.horizontal_wrapped(|ui| {
+                        for (index, name) in [
+                            "Sun", "Food", "Swim", "Hunt", "Glue", "Virus", "Stem", "Night",
+                        ]
+                        .iter()
+                        .enumerate()
+                        {
                             if ui
                                 .button(*name)
                                 .on_hover_text("Load starter genome")
@@ -338,15 +340,7 @@ impl LabApp {
                                 ui.selectable_value(&mut mode.kind, kind, kind.name());
                             }
                         });
-                    ui.small(match mode.kind {
-                        CellKind::Photosynthetic => {
-                            "Collects light. Crowded cells shade each other."
-                        }
-                        CellKind::Feeder => "Seeks and consumes the golden nutrient particles.",
-                        CellKind::Swimmer => "Propels itself and pulls bonded neighbors.",
-                        CellKind::Predator => "Consumes nutrients and drains neighboring prey.",
-                        CellKind::Protective => "Low upkeep and strong resistance to predators.",
-                    });
+                    ui.small(mode.kind.description());
                     ui.add(
                         egui::Slider::new(&mut mode.split_energy, 1.4..=4.0)
                             .text("Division energy"),
@@ -537,7 +531,7 @@ impl LabApp {
                     painter.circle_filled(point, radius, color.gamma_multiply(0.28));
                     painter.circle_stroke(point, radius, Stroke::new(1.2 * scale, color));
                     painter.circle_filled(point, radius * 0.25, color);
-                    if matches!(cell.kind(), CellKind::Swimmer | CellKind::Predator) {
+                    if cell.kind().moves() {
                         let direction = Vec2::new(cell.angle.cos(), cell.angle.sin());
                         let tail = point - direction * radius * 2.7;
                         painter.line_segment(
@@ -684,17 +678,20 @@ impl LabApp {
             .default_pos(Pos2::new(370.0, 150.0))
             .show(ctx, |ui| {
                 ui.heading("Build life, one mode at a time.");
-                ui.label("1. Choose Sun, Food, Swim, or Hunt as a starter genome.");
+                ui.label("1. Choose a starter genome (Sun, Food, Swim, Hunt, Glue, Virus, Stem, Night).");
                 ui.label("2. Select one of 20 modes and edit its function and division rules.");
                 ui.label("3. Set each daughter's mode. A cell inherits the whole genome.");
                 ui.label("4. Seed cells in the dish and watch them grow, divide, or starve.");
                 ui.label("5. Turn on adhesion to link daughter cells. Bonded cells share energy.");
                 ui.separator();
-                ui.label("Sun cells make energy from light. Feeders seek food particles. Swimmers need an energy source: bond them to sun cells. Predators drain prey. Protective cells resist predators.");
+                ui.label("Cell types:");
+                for kind in CellKind::ALL {
+                    ui.label(format!("  {}: {}", kind.name(), kind.description()));
+                }
                 ui.label("Energy pays for survival. At the division threshold, cells split, lose some energy, and switch to their programmed daughter modes. Cells die when energy runs out or at age 180 seconds.");
-                ui.label("For a simple swimming colony, use the Swim preset. Mode 1 makes one sun cell and one swimmer, keeping them bonded.");
+                ui.label("For a simple swimming colony, use the Swim preset. Mode 1 makes one photocyte and one flagellocyte, keeping them bonded.");
                 ui.separator();
-                ui.label("Challenges use fixed environments and eight starting seeds. Keep the target population alive for ten simulated seconds. Use Reset to retry. The food-chain challenge includes a starting prey population.");
+                ui.label("Challenges use fixed environments and eight starting seeds. Keep the target population alive for ten simulated seconds. Use Reset to retry. Some challenges start with a resident population.");
                 ui.label("Sandbox lets you change light, nutrient supply, viscosity, and mutation probability. Mutations alter daughter genomes, not the editor.");
                 ui.label("Save/Load stores JSON experiments, including all living cells and their genomes. Loading enters the sandbox paused. Android saves are not compatible.");
                 ui.separator();

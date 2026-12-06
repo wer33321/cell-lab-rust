@@ -26,19 +26,25 @@ Linux and macOS are not yet verified.
 
 - Animated circular petri dish with up to 1,000 cells, collision resolution,
   food particles, cell division, energy consumption, starvation, and aging.
-- Genome editor with **20 modes** and **five functional cell types**:
-  photosynthetic, feeder, swimmer, predator, and protective.
+- Genome editor with **20 modes** and all **16 cell types** named on the
+  original game's public page: Photocyte, Phagocyte, Flagellocyte, Devorocyte,
+  Keratinocyte, Lipocyte, Buoyocyte, Glueocyte, Virocyte, Nitrocyte,
+  Stereocyte, Senseocyte, Myocyte, Neurocyte, Secrocyte, and Stemocyte. Each
+  type's behavior is this project's own simplified interpretation; the in-game
+  guide explains each one.
 - Program two daughter modes, split angles, movement, division energy, and
   adhesion. Bonded cells share energy and influence one another's movement.
-- Four starter genomes and four original challenges. Challenges fix the
-  environment, allow eight starting seeds, and require targets to be sustained
-  for ten simulated seconds. The food-chain challenge starts with 20 prey cells.
+- Eight starter genomes and eight original challenges (sunlight, darkness,
+  swimming partnership, food chain, glue, contagion, specialists, night farm).
+  Challenges fix the environment, allow eight starting seeds, and require
+  targets to be sustained for ten simulated seconds. The food-chain and
+  contagion challenges start with resident populations.
 - Sandbox environment editor: light, nutrients, viscosity, and mutation.
 - Pause, single-step, 1x–16x speed, zoom, pan, cell inspection, genome copying,
   removal, and JSON save/load.
 
 Choose the **Sun** preset, seed a few cells, and watch them multiply.
-Choose **Swim** to build a bonded colony with photosynthetic and swimming cells.
+Choose **Swim** to build a bonded colony of photocytes and flagellocytes.
 Open **How to play** for the complete guide.
 
 | Control | Action |
@@ -72,8 +78,10 @@ decompilation is claimed.**
 Gameplay inspiration comes from the author's public description at
 https://www.cell-lab.net/. That description lists 16 cell types, 45 challenges,
 and considerably more parameters than this independent adaptation implements.
-The physics, parameters, five types, four challenges, UI, and JSON format here
-are original design choices, not recovered algorithms. Android `.genome` /
+The physics, parameters, cell-type behaviors, challenges, UI, and JSON format
+here are original design choices, not recovered algorithms. Only the publicly
+listed cell-type names are shared with the original; its 45 challenges and
+exact mechanics are not reproduced. Android `.genome` /
 `.substrate` files are **not compatible**.
 
 The original game and its name belong to their respective owner. This project
@@ -95,9 +103,11 @@ save/load. The native UI smoke test opens a real window, requests an egui
 framebuffer capture, checks its dimensions, reports the rendered frame, and
 exits. It requires a desktop session; it is not a full manual gameplay test.
 
-The nine automated tests cover cell division and daughter modes, starvation,
-feeding, predator resistance, population/boundary limits, deterministic
-save/load, invalid saves, completion of all four challenges with the actual
-eight-seed limit, disk save replacement, and sustained challenge timing.
+The eleven automated tests cover cell division and daughter modes, starvation,
+feeding, devorocyte resistance, glueocyte/virocyte/stemocyte/buoyocyte/
+stereocyte/nitrocyte/secrocyte behavior, population/boundary limits,
+deterministic save/load (including legacy type names), invalid saves,
+completion of all eight challenges with the actual eight-seed limit, disk save
+replacement, and sustained challenge timing.
 The Windows build statically links the C runtime.
 

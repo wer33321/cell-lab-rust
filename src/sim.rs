@@ -8,40 +8,114 @@ const DISH_RADIUS: f32 = 240.0;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CellKind {
     #[default]
-    Photosynthetic,
-    Feeder,
-    Swimmer,
-    Predator,
-    Protective,
+    #[serde(alias = "Photosynthetic")]
+    Photocyte,
+    #[serde(alias = "Feeder")]
+    Phagocyte,
+    #[serde(alias = "Swimmer")]
+    Flagellocyte,
+    #[serde(alias = "Predator")]
+    Devorocyte,
+    #[serde(alias = "Protective")]
+    Keratinocyte,
+    Lipocyte,
+    Buoyocyte,
+    Glueocyte,
+    Virocyte,
+    Nitrocyte,
+    Stereocyte,
+    Senseocyte,
+    Myocyte,
+    Neurocyte,
+    Secrocyte,
+    Stemocyte,
 }
 
 impl CellKind {
-    pub const ALL: [Self; 5] = [
-        Self::Photosynthetic,
-        Self::Feeder,
-        Self::Swimmer,
-        Self::Predator,
-        Self::Protective,
+    pub const ALL: [Self; 16] = [
+        Self::Photocyte,
+        Self::Phagocyte,
+        Self::Flagellocyte,
+        Self::Devorocyte,
+        Self::Keratinocyte,
+        Self::Lipocyte,
+        Self::Buoyocyte,
+        Self::Glueocyte,
+        Self::Virocyte,
+        Self::Nitrocyte,
+        Self::Stereocyte,
+        Self::Senseocyte,
+        Self::Myocyte,
+        Self::Neurocyte,
+        Self::Secrocyte,
+        Self::Stemocyte,
     ];
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Photosynthetic => "Photosynthetic",
-            Self::Feeder => "Feeder",
-            Self::Swimmer => "Swimmer",
-            Self::Predator => "Predator",
-            Self::Protective => "Protective",
+            Self::Photocyte => "Photocyte",
+            Self::Phagocyte => "Phagocyte",
+            Self::Flagellocyte => "Flagellocyte",
+            Self::Devorocyte => "Devorocyte",
+            Self::Keratinocyte => "Keratinocyte",
+            Self::Lipocyte => "Lipocyte",
+            Self::Buoyocyte => "Buoyocyte",
+            Self::Glueocyte => "Glueocyte",
+            Self::Virocyte => "Virocyte",
+            Self::Nitrocyte => "Nitrocyte",
+            Self::Stereocyte => "Stereocyte",
+            Self::Senseocyte => "Senseocyte",
+            Self::Myocyte => "Myocyte",
+            Self::Neurocyte => "Neurocyte",
+            Self::Secrocyte => "Secrocyte",
+            Self::Stemocyte => "Stemocyte",
+        }
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            Self::Photocyte => "Collects light. Crowded cells shade each other.",
+            Self::Phagocyte => "Seeks and consumes the golden nutrient particles.",
+            Self::Flagellocyte => "Propels itself and pulls bonded neighbors.",
+            Self::Devorocyte => "Drains energy from touching cells of other types.",
+            Self::Keratinocyte => "Low upkeep and strong resistance to devorocytes and viruses.",
+            Self::Lipocyte => "Very low upkeep energy store that feeds bonded neighbors.",
+            Self::Buoyocyte => "Floats toward the top of the dish, lifting its colony.",
+            Self::Glueocyte => "Bonds to any cell it touches (up to four bonds).",
+            Self::Virocyte => "Rewrites the genome of touching cells with its own.",
+            Self::Nitrocyte => "Fixes energy slowly without light or food.",
+            Self::Stereocyte => "Rigid anchor: does not move or get pushed.",
+            Self::Senseocyte => "Points toward the nearest food and steers bonded cells.",
+            Self::Myocyte => "Rhythmically contracts its bonds, letting colonies crawl.",
+            Self::Neurocyte => "Relays steering direction across bonds.",
+            Self::Secrocyte => "Converts surplus energy into nutrient particles.",
+            Self::Stemocyte => "Differentiates into daughter 2's mode after 5 seconds.",
         }
     }
 
     pub fn color(self) -> [u8; 3] {
         match self {
-            Self::Photosynthetic => [91, 216, 144],
-            Self::Feeder => [239, 188, 95],
-            Self::Swimmer => [98, 186, 246],
-            Self::Predator => [242, 111, 131],
-            Self::Protective => [186, 157, 244],
+            Self::Photocyte => [91, 216, 144],
+            Self::Phagocyte => [239, 188, 95],
+            Self::Flagellocyte => [98, 186, 246],
+            Self::Devorocyte => [242, 111, 131],
+            Self::Keratinocyte => [186, 157, 244],
+            Self::Lipocyte => [250, 236, 140],
+            Self::Buoyocyte => [200, 235, 255],
+            Self::Glueocyte => [150, 220, 60],
+            Self::Virocyte => [255, 80, 200],
+            Self::Nitrocyte => [80, 140, 255],
+            Self::Stereocyte => [160, 160, 160],
+            Self::Senseocyte => [255, 150, 60],
+            Self::Myocyte => [210, 70, 70],
+            Self::Neurocyte => [240, 240, 240],
+            Self::Secrocyte => [120, 200, 200],
+            Self::Stemocyte => [255, 200, 220],
         }
+    }
+
+    pub fn moves(self) -> bool {
+        matches!(self, Self::Flagellocyte | Self::Devorocyte)
     }
 }
 
@@ -58,7 +132,7 @@ pub struct Mode {
 impl Default for Mode {
     fn default() -> Self {
         Self {
-            kind: CellKind::Photosynthetic,
+            kind: CellKind::Photocyte,
             split_energy: 2.0,
             daughters: [0, 0],
             split_angle: 0.6,
@@ -89,20 +163,53 @@ impl Genome {
         match index {
             1 => {
                 genome.name = "Foragers".into();
-                genome.modes[0].kind = CellKind::Feeder;
+                genome.modes[0].kind = CellKind::Phagocyte;
             }
             2 => {
                 genome.name = "Swimming colony".into();
                 genome.modes[0].daughters = [1, 2];
                 genome.modes[0].adhesion = true;
                 genome.modes[1].adhesion = true;
-                genome.modes[2].kind = CellKind::Swimmer;
+                genome.modes[2].kind = CellKind::Flagellocyte;
                 genome.modes[2].adhesion = true;
             }
             3 => {
                 genome.name = "Hunters".into();
-                genome.modes[0].kind = CellKind::Predator;
+                genome.modes[0].kind = CellKind::Devorocyte;
                 genome.modes[0].speed = 35.0;
+            }
+            4 => {
+                genome.name = "Glue mat".into();
+                genome.modes[0].daughters = [0, 1];
+                genome.modes[1].kind = CellKind::Glueocyte;
+                genome.modes[1].split_energy = 4.0;
+            }
+            5 => {
+                genome.name = "Virus".into();
+                genome.modes[0].kind = CellKind::Virocyte;
+                genome.modes[0].split_energy = 4.0;
+            }
+            6 => {
+                genome.name = "Stem line".into();
+                genome.modes[0].daughters = [0, 3];
+                genome.modes[3].daughters = [0, 1];
+                genome.modes[1].kind = CellKind::Stemocyte;
+                genome.modes[1].daughters = [1, 2];
+                genome.modes[2].kind = CellKind::Nitrocyte;
+                genome.modes[2].daughters = [2, 2];
+                genome.modes[2].split_energy = 4.0;
+            }
+            7 => {
+                genome.name = "Night farm".into();
+                genome.modes[0].kind = CellKind::Phagocyte;
+                genome.modes[0].daughters = [0, 3];
+                genome.modes[3].kind = CellKind::Phagocyte;
+                genome.modes[3].daughters = [0, 1];
+                genome.modes[1].kind = CellKind::Nitrocyte;
+                genome.modes[1].daughters = [1, 2];
+                genome.modes[1].adhesion = true;
+                genome.modes[2].kind = CellKind::Secrocyte;
+                genome.modes[2].split_energy = 4.0;
             }
             _ => {}
         }
@@ -265,7 +372,7 @@ impl World {
         for i in 0..self.cells.len() {
             let mode = self.cells[i].genome.modes[self.cells[i].mode].clone();
             let mut shade = 0.0;
-            if mode.kind == CellKind::Photosynthetic {
+            if mode.kind == CellKind::Photocyte {
                 for j in grid.neighbors(self.cells[i].position) {
                     if i != j && distance(self.cells[i].position, self.cells[j].position) < 14.0 {
                         shade += 0.08;
@@ -273,43 +380,74 @@ impl World {
                 }
             }
             let turn = (self.random() - 0.5) * 0.07;
+            let secrete = mode.kind == CellKind::Secrocyte && self.cells[i].energy > 1.6;
             let cell = &mut self.cells[i];
             cell.age += DT;
             cell.angle += turn;
             let upkeep = match mode.kind {
-                CellKind::Protective => 0.025,
-                CellKind::Swimmer => 0.095,
-                CellKind::Predator => 0.08,
+                CellKind::Keratinocyte | CellKind::Stereocyte => 0.025,
+                CellKind::Lipocyte => 0.012,
+                CellKind::Flagellocyte | CellKind::Myocyte => 0.095,
+                CellKind::Devorocyte | CellKind::Virocyte => 0.08,
                 _ => 0.055,
             };
             cell.energy -= upkeep * DT;
-            if mode.kind == CellKind::Photosynthetic {
-                cell.energy += self.environment.light * 0.30 / (1.0 + shade) * DT;
+            match mode.kind {
+                CellKind::Photocyte => {
+                    cell.energy += self.environment.light * 0.30 / (1.0 + shade) * DT;
+                }
+                CellKind::Nitrocyte => cell.energy += 0.2 * DT,
+                CellKind::Virocyte => {
+                    cell.energy += self.environment.light * 0.15 * DT;
+                }
+                CellKind::Stemocyte => {
+                    cell.energy += self.environment.light * 0.2 * DT;
+                    if cell.age > 5.0 {
+                        cell.mode = mode.daughters[1];
+                        cell.age = 0.0;
+                    }
+                }
+                _ => {}
             }
-            if matches!(mode.kind, CellKind::Feeder | CellKind::Predator) {
-                if let Some(index) = self
+            if secrete {
+                cell.energy -= 0.4;
+                let position = cell.position;
+                if self.food.len() < 2000 {
+                    self.food.push([position[0] + 6.0, position[1]]);
+                }
+            }
+            if matches!(mode.kind, CellKind::Phagocyte | CellKind::Devorocyte)
+                && let Some(index) = self
                     .food
                     .iter()
                     .position(|p| distance(*p, cell.position) < cell.radius() + 3.0)
-                {
-                    self.food.swap_remove(index);
-                    cell.energy += 0.45;
-                }
-                if let Some(target) = self.food.iter().min_by(|a, b| {
-                    distance(**a, cell.position).total_cmp(&distance(**b, cell.position))
-                }) {
-                    let delta = subtract(*target, cell.position);
-                    cell.angle = delta[1].atan2(delta[0]);
-                }
+            {
+                self.food.swap_remove(index);
+                cell.energy += 0.45;
+            }
+            if matches!(
+                mode.kind,
+                CellKind::Phagocyte | CellKind::Devorocyte | CellKind::Senseocyte
+            ) && let Some(target) = self.food.iter().min_by(|a, b| {
+                distance(**a, cell.position).total_cmp(&distance(**b, cell.position))
+            }) {
+                let delta = subtract(*target, cell.position);
+                cell.angle = delta[1].atan2(delta[0]);
             }
             let speed = match mode.kind {
-                CellKind::Swimmer | CellKind::Predator => mode.speed,
-                CellKind::Feeder => mode.speed * 0.35,
+                CellKind::Flagellocyte | CellKind::Devorocyte => mode.speed,
+                CellKind::Phagocyte => mode.speed * 0.35,
+                CellKind::Stereocyte => 0.0,
                 _ => 1.5,
             } / self.environment.viscosity;
             let direction = [cell.angle.cos(), cell.angle.sin()];
             for (axis, component) in direction.iter().enumerate() {
                 cell.velocity[axis] = cell.velocity[axis] * 0.85 + component * speed * 0.15;
+            }
+            if mode.kind == CellKind::Buoyocyte {
+                cell.velocity[1] -= 180.0 * DT;
+            }
+            for axis in 0..2 {
                 cell.position[axis] += cell.velocity[axis] * DT;
             }
             confine(cell);
@@ -367,11 +505,21 @@ impl World {
 
     fn resolve_contacts(&mut self) {
         let grid = SpatialGrid::new(&self.cells);
+        let mut bond_counts: std::collections::HashMap<u64, usize> =
+            std::collections::HashMap::new();
+        let mut existing = std::collections::HashSet::new();
+        for bond in &self.bonds {
+            *bond_counts.entry(bond.a).or_default() += 1;
+            *bond_counts.entry(bond.b).or_default() += 1;
+            existing.insert((bond.a.min(bond.b), bond.a.max(bond.b)));
+        }
+        let mut glue = Vec::new();
         for i in 0..self.cells.len() {
             for j in grid.neighbors(self.cells[i].position) {
                 if j <= i {
                     continue;
                 }
+                let infect = self.random() < 0.05;
                 let (left, right) = self.cells.split_at_mut(j);
                 let a = &mut left[i];
                 let b = &mut right[0];
@@ -384,21 +532,47 @@ impl World {
                     } else {
                         [1.0, 0.0]
                     };
-                    let push = (contact - dist) * 0.5;
+                    let (ka, kb) = (a.kind(), b.kind());
+                    let (wa, wb) = match (ka == CellKind::Stereocyte, kb == CellKind::Stereocyte) {
+                        (true, false) => (0.0, 1.0),
+                        (false, true) => (1.0, 0.0),
+                        _ => (0.5, 0.5),
+                    };
+                    let overlap = contact - dist;
                     for (axis, component) in normal.iter().enumerate() {
-                        a.position[axis] -= component * push;
-                        b.position[axis] += component * push;
+                        a.position[axis] -= component * overlap * wa;
+                        b.position[axis] += component * overlap * wb;
                     }
-                    if a.kind() == CellKind::Predator && b.kind() != CellKind::Predator {
+                    if ka == CellKind::Devorocyte && kb != CellKind::Devorocyte {
                         transfer_energy(a, b);
-                    } else if b.kind() == CellKind::Predator && a.kind() != CellKind::Predator {
+                    } else if kb == CellKind::Devorocyte && ka != CellKind::Devorocyte {
                         transfer_energy(b, a);
+                    }
+                    if infect {
+                        if ka == CellKind::Virocyte && infectable(b, &a.genome) {
+                            b.genome = a.genome.clone();
+                            a.energy -= 0.1;
+                        } else if kb == CellKind::Virocyte && infectable(a, &b.genome) {
+                            a.genome = b.genome.clone();
+                            b.energy -= 0.1;
+                        }
+                    }
+                    if ka == CellKind::Glueocyte || kb == CellKind::Glueocyte {
+                        let key = (a.id.min(b.id), a.id.max(b.id));
+                        let count_a = bond_counts.get(&a.id).copied().unwrap_or(0);
+                        let count_b = bond_counts.get(&b.id).copied().unwrap_or(0);
+                        if count_a < 4 && count_b < 4 && existing.insert(key) {
+                            *bond_counts.entry(a.id).or_default() += 1;
+                            *bond_counts.entry(b.id).or_default() += 1;
+                            glue.push(Bond { a: a.id, b: b.id });
+                        }
                     }
                     confine(a);
                     confine(b);
                 }
             }
         }
+        self.bonds.extend(glue);
     }
 
     fn resolve_bonds(&mut self) {
@@ -408,6 +582,7 @@ impl World {
             .enumerate()
             .map(|(i, c)| (c.id, i))
             .collect();
+        let pulse = (self.elapsed * 4.0).sin() * 4.0;
         self.bonds.retain(|bond| {
             let (Some(&i), Some(&j)) = (indices.get(&bond.a), indices.get(&bond.b)) else {
                 return false;
@@ -419,20 +594,41 @@ impl World {
             let (left, right) = self.cells.split_at_mut(j);
             let a = &mut left[i];
             let b = &mut right[0];
+            let (ka, kb) = (a.kind(), b.kind());
             let delta = subtract(b.position, a.position);
             let dist = length(delta).max(0.001);
             if dist > 40.0 {
                 return false;
             }
-            let correction = (dist - a.radius() - b.radius() - 1.0) * 0.10;
+            let rest = if ka == CellKind::Myocyte || kb == CellKind::Myocyte {
+                1.0 + pulse
+            } else {
+                1.0
+            };
+            let correction = (dist - a.radius() - b.radius() - rest) * 0.10;
             for (axis, component) in delta.iter().enumerate() {
                 let shift = component / dist * correction;
-                a.position[axis] += shift;
-                b.position[axis] -= shift;
+                if ka != CellKind::Stereocyte {
+                    a.position[axis] += shift;
+                }
+                if kb != CellKind::Stereocyte {
+                    b.position[axis] -= shift;
+                }
             }
-            let transfer = (a.energy - b.energy) * 0.01;
+            let rate = if ka == CellKind::Lipocyte || kb == CellKind::Lipocyte {
+                0.04
+            } else {
+                0.01
+            };
+            let transfer = (a.energy - b.energy) * rate;
             a.energy -= transfer;
             b.energy += transfer;
+            let steers = |k: CellKind| matches!(k, CellKind::Senseocyte | CellKind::Neurocyte);
+            if ka == CellKind::Senseocyte || (ka == CellKind::Neurocyte && !steers(kb)) {
+                b.angle = a.angle;
+            } else if kb == CellKind::Senseocyte || (kb == CellKind::Neurocyte && !steers(ka)) {
+                a.angle = b.angle;
+            }
             confine(a);
             confine(b);
             true
@@ -444,8 +640,13 @@ impl World {
     }
 }
 
+fn infectable(cell: &Cell, genome: &Genome) -> bool {
+    !matches!(cell.kind(), CellKind::Keratinocyte | CellKind::Virocyte)
+        && cell.genome.name != genome.name
+}
+
 fn transfer_energy(predator: &mut Cell, prey: &mut Cell) {
-    let resistance = if prey.kind() == CellKind::Protective {
+    let resistance = if prey.kind() == CellKind::Keratinocyte {
         0.1
     } else {
         1.0
@@ -614,14 +815,22 @@ pub enum Challenge {
     Darkness,
     Partnership,
     Hunters,
+    Sticky,
+    Infection,
+    Differentiation,
+    NightFarm,
 }
 
 impl Challenge {
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 8] = [
         Self::Sunshine,
         Self::Darkness,
         Self::Partnership,
         Self::Hunters,
+        Self::Sticky,
+        Self::Infection,
+        Self::Differentiation,
+        Self::NightFarm,
     ];
 
     pub fn name(self) -> &'static str {
@@ -630,6 +839,10 @@ impl Challenge {
             Self::Darkness => "2. Life in the dark",
             Self::Partnership => "3. Better together",
             Self::Hunters => "4. Food chain",
+            Self::Sticky => "5. Sticky situation",
+            Self::Infection => "6. Contagion",
+            Self::Differentiation => "7. Specialists",
+            Self::NightFarm => "8. Night farm",
         }
     }
 
@@ -637,22 +850,47 @@ impl Challenge {
         match self {
             Self::Sunshine => "Grow at least 60 cells and sustain them for 10 seconds in sunlight.",
             Self::Darkness => {
-                "Sustain 20 cells for 10 seconds without sunlight. Feeders can eat nutrients."
+                "Sustain 20 cells for 10 seconds without sunlight. Phagocytes can eat nutrients."
             }
             Self::Partnership => {
-                "Sustain 10 swimmers and 10 photosynthetic cells with 10 bonds for 10 seconds."
+                "Sustain 10 flagellocytes and 10 photocytes with 10 bonds for 10 seconds."
             }
-            Self::Hunters => "Sustain 8 predators and 20 other cells together for 10 seconds.",
+            Self::Hunters => "Sustain 8 devorocytes and 20 other cells together for 10 seconds.",
+            Self::Sticky => "Use glueocytes to hold 40 bonds for 10 seconds.",
+            Self::Infection => "The dish holds 30 photocytes. Sustain 30 virocytes for 10 seconds.",
+            Self::Differentiation => {
+                "Dim light. Sustain 10 photocytes and 10 nitrocytes for 10 seconds."
+            }
+            Self::NightFarm => {
+                "No light or nutrient supply. Sustain 10 phagocytes and 5 secrocytes for 10 seconds."
+            }
         }
     }
 
     pub fn world(self) -> World {
         let mut world = World::empty();
-        if self == Self::Darkness {
-            world.environment.light = 0.0;
-            world.environment.nutrients = 3.0;
+        match self {
+            Self::Darkness => {
+                world.environment.light = 0.0;
+                world.environment.nutrients = 3.0;
+            }
+            Self::Differentiation => world.environment.light = 0.5,
+            Self::NightFarm => {
+                world.environment.light = 0.0;
+                world.environment.nutrients = 0.0;
+            }
+            _ => {}
         }
         world.feed(300);
+        match self {
+            Self::Hunters => {
+                world.sprinkle(&Genome::default(), 0, 20);
+            }
+            Self::Infection => {
+                world.sprinkle(&Genome::default(), 0, 30);
+            }
+            _ => {}
+        }
         world
     }
 
@@ -662,14 +900,20 @@ impl Challenge {
             Self::Sunshine => world.cells.len() >= 60,
             Self::Darkness => world.cells.len() >= 20,
             Self::Partnership => {
-                count(CellKind::Swimmer) >= 10
-                    && count(CellKind::Photosynthetic) >= 10
+                count(CellKind::Flagellocyte) >= 10
+                    && count(CellKind::Photocyte) >= 10
                     && world.bonds.len() >= 10
             }
             Self::Hunters => {
-                let predators = count(CellKind::Predator);
+                let predators = count(CellKind::Devorocyte);
                 predators >= 8 && world.cells.len() - predators >= 20
             }
+            Self::Sticky => count(CellKind::Glueocyte) >= 1 && world.bonds.len() >= 40,
+            Self::Infection => count(CellKind::Virocyte) >= 30,
+            Self::Differentiation => {
+                count(CellKind::Photocyte) >= 10 && count(CellKind::Nitrocyte) >= 10
+            }
+            Self::NightFarm => count(CellKind::Phagocyte) >= 10 && count(CellKind::Secrocyte) >= 5,
         }
     }
 }
@@ -724,7 +968,7 @@ mod tests {
         predator_world.seed(&Genome::preset(3), 0, [0.0; 2]);
         predator_world.seed(&Genome::default(), 0, [0.0; 2]);
         let mut protected_world = predator_world.clone();
-        protected_world.cells[1].genome.modes[0].kind = CellKind::Protective;
+        protected_world.cells[1].genome.modes[0].kind = CellKind::Keratinocyte;
         predator_world.resolve_contacts();
         protected_world.resolve_contacts();
         let normal_loss = 1.1 - predator_world.cells[1].energy;
@@ -787,12 +1031,80 @@ mod tests {
     }
 
     #[test]
+    fn new_cell_types_behave_distinctly() {
+        // Glueocyte bonds to touching cells.
+        let mut world = World::empty();
+        world.seed(&Genome::preset(4), 1, [0.0; 2]);
+        world.seed(&Genome::default(), 0, [1.0, 0.0]);
+        world.resolve_contacts();
+        assert_eq!(world.bonds.len(), 1);
+
+        // Virocyte rewrites touching genomes, keratinocytes are immune.
+        let mut world = World::empty();
+        world.seed(&Genome::preset(5), 0, [0.0; 2]);
+        world.seed(&Genome::default(), 0, [1.0, 0.0]);
+        for _ in 0..200 {
+            world.cells[1].position =
+                [world.cells[0].position[0] + 1.0, world.cells[0].position[1]];
+            world.resolve_contacts();
+        }
+        assert_eq!(world.cells[1].kind(), CellKind::Virocyte);
+        let mut armored = Genome::default();
+        armored.modes[0].kind = CellKind::Keratinocyte;
+        let mut world = World::empty();
+        world.seed(&Genome::preset(5), 0, [0.0; 2]);
+        world.seed(&armored, 0, [1.0, 0.0]);
+        for _ in 0..200 {
+            world.cells[1].position =
+                [world.cells[0].position[0] + 1.0, world.cells[0].position[1]];
+            world.resolve_contacts();
+        }
+        assert_eq!(world.cells[1].kind(), CellKind::Keratinocyte);
+
+        // Stemocyte differentiates; buoyocyte rises; stereocyte is not pushed.
+        let mut genome = Genome::default();
+        genome.modes[0].kind = CellKind::Stemocyte;
+        genome.modes[0].daughters = [0, 3];
+        genome.modes[3].kind = CellKind::Buoyocyte;
+        let mut world = World::empty();
+        world.environment.light = 0.0;
+        world.seed(&genome, 0, [0.0; 2]);
+        for _ in 0..600 {
+            world.step();
+        }
+        assert_eq!(world.cells[0].kind(), CellKind::Buoyocyte);
+        assert!(world.cells[0].position[1] < -50.0);
+
+        let mut anchor = Genome::default();
+        anchor.modes[0].kind = CellKind::Stereocyte;
+        let mut world = World::empty();
+        world.seed(&anchor, 0, [0.0; 2]);
+        world.seed(&Genome::default(), 0, [1.0, 0.0]);
+        world.resolve_contacts();
+        assert_eq!(world.cells[0].position, [0.0; 2]);
+
+        // Nitrocytes gain energy in darkness; secrocytes produce food.
+        let mut world = World::empty();
+        world.environment.light = 0.0;
+        world.environment.nutrients = 0.0;
+        world.seed(&Genome::preset(7), 1, [0.0; 2]);
+        world.seed(&Genome::preset(7), 2, [100.0, 0.0]);
+        world.cells[1].energy = 1.7;
+        world.step();
+        assert!(world.cells[0].energy > 1.1);
+        assert_eq!(world.food.len(), 1);
+    }
+
+    #[test]
+    fn legacy_cell_type_names_still_load() {
+        let kind: CellKind = serde_json::from_str("\"Swimmer\"").unwrap();
+        assert_eq!(kind, CellKind::Flagellocyte);
+    }
+
+    #[test]
     fn all_challenges_are_solvable_with_the_eight_seed_budget() {
         for (index, challenge) in Challenge::ALL.into_iter().enumerate() {
             let mut world = challenge.world();
-            if challenge == Challenge::Hunters {
-                world.sprinkle(&Genome::default(), 0, 20);
-            }
             world.sprinkle(&Genome::preset(index), 0, 8);
             let mut sustained_steps = 0;
             for _ in 0..10_800 {
@@ -808,20 +1120,18 @@ mod tests {
             }
             assert!(
                 sustained_steps >= 601,
-                "{} not sustained: {} cells, {} bonds, {} swimmers, {} sun cells",
+                "{} not sustained: {} cells, {} bonds, kinds {:?}",
                 challenge.name(),
                 world.cells.len(),
                 world.bonds.len(),
-                world
-                    .cells
+                CellKind::ALL
                     .iter()
-                    .filter(|c| c.kind() == CellKind::Swimmer)
-                    .count(),
-                world
-                    .cells
-                    .iter()
-                    .filter(|c| c.kind() == CellKind::Photosynthetic)
-                    .count()
+                    .map(|k| (
+                        k.name(),
+                        world.cells.iter().filter(|c| c.kind() == *k).count()
+                    ))
+                    .filter(|(_, n)| *n > 0)
+                    .collect::<Vec<_>>()
             );
         }
     }
