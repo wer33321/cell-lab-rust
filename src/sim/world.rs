@@ -9,6 +9,8 @@ pub const FOOD_LIMIT: usize = 2400;
 pub const DT: f32 = 1.0 / 60.0;
 pub const SECONDS_PER_HOUR: f32 = 30.0;
 pub const DISH_RADIUS: f32 = 260.0;
+/// Display-unit scale: the original dish radius is 1.0 world unit.
+pub const UNIT_SCALE: f32 = DISH_RADIUS;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct FoodParticle {
@@ -59,6 +61,16 @@ pub struct Cell {
     pub glow: f32,
     #[serde(default)]
     pub wall_glued: bool,
+    /// Per-tick force accumulator (original `cell.g/h`: summed forces, divided by
+    /// mass in step 13). Default 0 keeps old saves compatible.
+    #[serde(default, skip)]
+    pub(crate) force_acc: [f32; 2],
+    /// Per-tick torque accumulator (original `cell.j`).
+    #[serde(default, skip)]
+    pub(crate) torque_acc: f32,
+    /// Damping state (original `cell.q`, step 13 `cell.q += cell.i*dt*10`).
+    #[serde(default, skip)]
+    pub(crate) damp: f32,
 }
 
 impl Cell {
@@ -294,6 +306,9 @@ impl World {
             phase,
             glow: 0.65,
             wall_glued: false,
+            force_acc: [0.0; 2],
+            torque_acc: 0.0,
+            damp: 0.0,
         });
         self.next_id += 1;
         true
@@ -743,6 +758,9 @@ impl World {
             let mut mutate_last_child = false;
 
             let cell = &mut self.cells[i];
+            // Fold rotational Brownian noise into the torque accumulator so it is
+            // integrated (and damped) in step 13 like every other torque.
+            cell.torque_acc += turn_noise * (0.7 * cell.mass * rad * rad).max(1.0e-6);
             advance_clock(&mut cell.age, &mut cell.age_correction);
             cell.glow = (cell.glow - DT * 1.4).max(0.0);
 
@@ -930,68 +948,20 @@ impl World {
                 cell.vel[1] *= 0.7;
             }
 
-            // Static friction check
-            let speed_now = length(cell.vel);
-            let accel_mag = length(accel);
-            let static_thresh = self.substrate.static_friction * 28.0;
-            if speed_now < 0.8 && accel_mag < static_thresh {
-                cell.vel = [0.0; 2];
-            } else {
-                cell.vel[0] += accel[0] * DT;
-                cell.vel[1] += accel[1] * DT;
-            }
-
-            // Dynamic friction (Coulomb) + Stokes viscosity drag
-            let new_speed = length(cell.vel);
-            if new_speed > 0.0001 {
-                let dyn_drag = self.substrate.dynamic_friction * 24.0 * DT;
-                let reduced = (new_speed - dyn_drag).max(0.0) / new_speed;
-                cell.vel[0] *= reduced;
-                cell.vel[1] *= reduced;
-            }
-            let visc_damp = (-self.substrate.viscosity * 2.8 * DT).exp();
-            cell.vel[0] *= visc_damp;
-            cell.vel[1] *= visc_damp;
-
-            cell.angular_vel += turn_noise;
-            cell.angular_vel *= (-4.5 * DT).exp();
-            cell.angle = wrap_angle(cell.angle + cell.angular_vel * DT);
-
-            cell.pos[0] += cell.vel[0] * DT;
-            cell.pos[1] += cell.vel[1] * DT;
+            // Propulsion forces accumulate (spec step 12: force = accel * mass);
+            // velocity integration, friction clamps and position advance happen
+            // in `integrate_cell_velocities` after the contacts/bonds force pass,
+            // matching the original update1 order (f -> c(z,d) -> c(d)).
+            cell.force_acc[0] += accel[0] * cell.mass;
+            cell.force_acc[1] += accel[1] * cell.mass;
 
             // Boundary confinement / edge kill / Glueocyte rim stick
             let max_r = (dish_radius - rad).max(0.0);
             let dist_c = length(cell.pos);
-            if dist_c > max_r {
-                if self.substrate.kill_at_edge {
-                    edge_killed.push(i);
-                } else {
-                    let nx = cell.pos[0] / dist_c.max(0.001);
-                    let ny = cell.pos[1] / dist_c.max(0.001);
-                    cell.pos[0] = nx * max_r;
-                    cell.pos[1] = ny * max_r;
-                    let vn = cell.vel[0] * nx + cell.vel[1] * ny;
-                    if vn > 0.0 {
-                        cell.vel[0] -= 1.45 * vn * nx;
-                        cell.vel[1] -= 1.45 * vn * ny;
-                    }
-                    if mode.kind == CellKind::Glueocyte {
-                        cell.wall_glued = true;
-                    } else {
-                        // Turn smoothly along the wall tangent so motile colonies glide instead of pinning
-                        let dot_fwd = cell.angle.cos() * nx + cell.angle.sin() * ny;
-                        if dot_fwd > 0.0 {
-                            let cross_fwd = nx * cell.angle.sin() - ny * cell.angle.cos();
-                            let turn_sign = if cross_fwd >= 0.0 { 1.0 } else { -1.0 };
-                            cell.angular_vel += turn_sign * 4.5 * dot_fwd;
-                            cell.angle = wrap_angle(cell.angle + turn_sign * 0.25 * dot_fwd);
-                        }
-                    }
-                }
-            } else {
-                cell.wall_glued = false;
+            if dist_c > max_r && self.substrate.kill_at_edge {
+                edge_killed.push(i);
             }
+            cell.wall_glued = dist_c > max_r && mode.kind == CellKind::Glueocyte;
 
             // Cap maximum mass (Lipocyte stores more)
             let mass_cap = if mode.kind == CellKind::Lipocyte {
@@ -1243,9 +1213,12 @@ impl World {
         self.plumes
             .extend(new_plumes.into_iter().take(plume_capacity));
 
-        // 6. Contacts + Bonds
+        // 6. Contacts + Bonds (force accumulators, spec step 12)
         self.resolve_contacts();
         self.resolve_bonds();
+        // 6b. Spec step 13: clamp/damp velocities and integrate (replaces the
+        // legacy in-loop friction pass so order matches PHYSICS_SPEC 1.3).
+        self.integrate_cell_velocities();
         self.step_signals(&signal_sources);
 
         // 7. Death check (starvation or aging)
@@ -1595,7 +1568,6 @@ impl World {
             .enumerate()
             .map(|(i, c)| (c.id, i))
             .collect();
-
         self.bonds.retain(|bond| {
             let (Some(&i0), Some(&j0)) = (indices.get(&bond.a), indices.get(&bond.b)) else {
                 return false;
@@ -1653,7 +1625,7 @@ impl World {
                 return false;
             }
 
-            // 1. Distance spring
+            // 1. Distance spring (positional constraint, tuned for stability).
             let dir = [delta[0] / dist, delta[1] / dist];
             let k_dist = ((0.14 + bond.stiffness * 0.22)
                 * self.substrate.cell_tuning.bond_stiffness)
@@ -1724,6 +1696,98 @@ impl World {
             clamp_to_dish(b, dish_radius);
             true
         });
+    }
+
+    /// Original step 13 (`c(d)` per PHYSICS_SPEC section 1.3): integrate force
+    /// accumulators into velocity with the damping state (`cell.q`), the
+    /// Coulomb-style stop caps (d18/d19) and viscosity drag, then advance
+    /// position and angle. Radii/velocities stay in display units; the original's
+    /// unit-scale constants are folded via UNIT_SCALE where noted.
+    pub(crate) fn integrate_cell_velocities(&mut self) {
+        let dt = DT;
+        let dish_radius = self.radius();
+        // env.m: fluid drag coefficient gating the spin-coupled drag terms.
+        let visc = self.substrate.viscosity;
+        for cell in self.cells.iter_mut() {
+            let mass = cell.mass.max(1.0e-6);
+            let rad = cell.radius();
+            let d5 = 0.7 * mass * rad * rad; // moment of inertia (display units)
+            let d6 = cell.force_acc[0] / mass * dt;
+            let d7 = cell.force_acc[1] / mass * dt;
+            let d8 = (cell.torque_acc * dt) / d5.max(1.0e-12);
+
+            // Damping-state accumulator (original cell.q += cell.i * dt * 10).
+            cell.damp += cell.angular_vel * dt * 10.0;
+            let d9 = (cell.damp * 3.0).clamp(0.0, 4.0);
+            let d10 = mass * (1.0 - d9);
+
+            let d12 = cell.vel[0] + d6;
+            let d13 = cell.vel[1] + d7;
+            let d14 = cell.angular_vel + d8;
+            let speed_sq = d12 * d12 + d13 * d13;
+            let speed = speed_sq.sqrt();
+
+            // Spin-coupled drag caps (original d2/d3/d16..d19). env.m = 0 (the
+            // original default) leaves cells undamped while not spinning.
+            let (d18, d19) = if d14 != 0.0 && rad > 0.0 {
+                let d_abs = speed / (rad * d14.abs());
+                let d15 = d_abs * d_abs;
+                let mut d2 = (0.1 * d_abs + d15) / ((0.1 * d_abs + d15) + 0.15);
+                let mut d3 = (1.0 - (d15 + d_abs) / ((d_abs + d15) + 5.0)) * 0.65;
+                if d2.is_nan() || d3.is_nan() {
+                    d2 = 1.0;
+                    d3 = 0.0;
+                }
+                let d16 = d2 * visc * d10;
+                let d17 = d3 * visc * mass;
+                ((d16 / mass) * dt, (d17 / d5.max(1.0e-12)) * dt)
+            } else {
+                (0.0, 0.0)
+            };
+
+            if speed_sq <= d18 * d18 {
+                cell.vel = [0.0; 2];
+            } else if speed > 0.0 {
+                let f = d18 / speed;
+                cell.vel = [d12 - d12 * f, d13 - d13 * f];
+            }
+            cell.angular_vel = if d14.abs() <= d19 {
+                0.0
+            } else {
+                d14 - cell.angular_vel.signum() * d19
+            };
+
+            // Linear viscous drag on the cell body (spec section 4 with env.g = 1):
+            // v' = v - 0.2 * v * dt, applied before integration like the food path.
+            cell.vel[0] -= 0.2 * cell.vel[0] * dt;
+            cell.vel[1] -= 0.2 * cell.vel[1] * dt;
+
+            cell.pos[0] += cell.vel[0] * dt;
+            cell.pos[1] += cell.vel[1] * dt;
+            cell.angle = wrap_angle(cell.angle + cell.angular_vel * dt);
+
+            // Dish-rim soft spring (original d(int) tail, stiffness 500 in unit
+            // scale); kill-at-edge keeps a hard clamp instead.
+            let max_r = (dish_radius - rad).max(0.0);
+            let dist_c = length(cell.pos);
+            if dist_c > max_r {
+                if self.substrate.kill_at_edge {
+                    let s = max_r / dist_c.max(0.001);
+                    cell.pos[0] *= s;
+                    cell.pos[1] *= s;
+                } else if dist_c > 0.001 {
+                    let overshoot = dist_c - max_r;
+                    let nx = cell.pos[0] / dist_c;
+                    let ny = cell.pos[1] / dist_c;
+                    let spring = 500.0 * overshoot / UNIT_SCALE;
+                    cell.vel[0] -= nx * spring * dt;
+                    cell.vel[1] -= ny * spring * dt;
+                }
+            }
+
+            cell.force_acc = [0.0; 2];
+            cell.torque_acc = 0.0;
+        }
     }
 }
 

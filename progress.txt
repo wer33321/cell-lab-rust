@@ -5,3 +5,4 @@ US-002 | done | 2026-12-13 22:45:08 | Completed successfully
 US-003 | done | 2026-12-13 22:57:53 | Completed successfully
 US-004 | done | 2026-12-13 22:59:51 | Completed successfully
 US-005 | done | 2026-12-13 23:30:00 | Deterministic --physics-test harness: 4 scenarios, rust_telemetry.json per-tick logs, 24 PNG frames, all gates green
+US-006 | done | 2026-12-14 00:30:00 | 1:1 parity: spec step-13 integrator (force accumulators, damping state, Coulomb stop, spin drag), spec linear viscous drag on cells, dish-rim soft spring (500 stiffness); spec_ref.py f32-exact checker: free_drag and flagellocyte deltas 0.0 (< 1e-4)
