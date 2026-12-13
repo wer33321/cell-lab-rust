@@ -597,7 +597,118 @@ sources: U[d] (signals), w/0.36 (relative mass), o*1/240 (relative age),
          p (nutrient), C/20 (bond fraction)
 ```
 
-## 14. Provenance / evidence
+## 14. Specialized cell-type mechanics (US-004)
+
+Extracted from the `g(d)` per-type energy switch, `e(d)` bond/signal diffusion,
+`d(int)` contact effects, and the `h(d)` signal-puff aging loop.
+
+### 14.1 Flagellocyte thrust
+Swim thrust is emitted as acceleration along the heading in `e(d)` (post-bond
+pass), gated off in the preview (`bg`) world:
+```
+fA   = cell.a(0,0)                       // thrust gene param (v-range, see §13)
+cell.r += fA * d                          // r accumulates a phase/wiggle counter
+// wrap r into (-pi,pi] in steps of pi/5.625 (=0.55850536)
+if (!bg):
+    cell.g += cos(cell.k) * fA            // forward thrust along heading
+    cell.h += sin(cell.k) * fA
+// energy cost (g() switch): super-linear in thrust
+Q   -= (fA * (0.008 + fA*0.0409756)) * d
+```
+Thrust is proportional to `fA` with **no** explicit quadratic term on the force;
+only the energy cost is super-linear (`0.008 + 0.0409756*fA`).
+
+### 14.2 Stereocyte / Senseocyte chemical & food sensing
+Sensing happens in `d(int)` reading the smell-grid (`ba/bb/bc` bins). Signal is
+accumulated into `W[bond-channel]`, then mirrored by handedness for Stereocyte:
+```
+// u[3] selects sensing target: 0=RGB neighbours, 1=uncoated food, 2=coated food,
+//   3=light, 4=speed/motion, 5=wall-proximity
+// neighbour/food contributions use kernel com.saterskog.b.b.a(dist/0.09) (Senseocyte)
+//   or .b(dist/0.09) (Stereocyte, directional)
+Senseocyte (omnidirectional):  fSqrt += value * a(dist/0.09) * 10
+Stereocyte  (directional):     fSqrt += value * b(dist/0.09) * (projOntoHeading) * 10
+// light target (u[3]==3): c(b,c)*0.2 ; wall (u[3]==5): radial max(0,1-(k-dist)/0.27)
+if (Stereocyte): fSqrt *= (cell.y ? -1 : 1)     // mirror handedness
+W[b(2)] += clamp(v[0] * fSqrt, -20, 20)          // v[0] = sensor gain, ±20 clamp
+```
+
+### 14.3 Neurocyte signal propagation & bond diffusion
+Signals live in `U[8]` (4 channels × 2 states) and diffuse along bonds in `b(d)`
+(the signal update), with bond diffusion driven by adhesion strength:
+```
+f = d / 4                                    // diffusion fraction per sub-step
+// Neurocyte reads 4 target channels into W via a(i+7, j), clamp ±20, gain v[0]:
+for i in 0..4:
+    fA = clamp(cell.a(i+7, i7), -20, 20)
+    W[ gene.u[i+5] ] += fA
+// neighbour exchange along bonds (i7 = previous bond count index, i11 = own):
+for i in 0..4:
+    U[i11+i] = U[i7+i] + (W[i] - 5.0*U[i7+i]) * f
+// on last bond slot (i10==3): V[i] = W[i]; W[i] = 0   (membrane vs internal split)
+// clamp every channel to [-1, 1]
+```
+Free (non-Neurocyte) cells run the same neighbour exchange without the W-gain step.
+Signal substance is also emitted as environmental puffs (class `e`): `e.a/b`=pos,
+`e.c`=radius, `e.d`=age, `e.e[4]`=RGB; created for cells in-dish while puff cap
+`this.ac` allows.
+
+### 14.4 Signal-puff aging / removal (`h(d)`)
+```
+puff.d += 0.5 * d                    // age
+d2 = puff.c / 0.03                    // radius-scaled lifetime threshold
+if (puff.d > d2 * 1.0 * d2):          // expires
+    remove puff (swap-with-last, this.C--)
+```
+Puff radius `c` sets both its field size and its lifetime (quadratic in radius).
+
+### 14.5 Myocyte contraction
+Muscle contraction is a mass-error-driven angle target updated in `g()`:
+```
+fA2 = cell.a(3,0); fA3 = (cell.y?-1:1)*cell.a(2,0); fA4 = cell.a(4,0)   // targets
+// energy cost = squared tracking error, scaled by 1/dt (rate-independent):
+Q -= (7.9999998e-5 / d) * ((fA2-aa)^2 + (fA3-ab)^2 + (fA4-ac)^2)
+aa = fA2; ab = fA3; ac = fA4              // remember targets for next frame
+```
+The stored `aa/ab/ac` feed back into bond rest lengths (the Myocyte branch of
+`d(int)` adjusts `d16`, `d17`, `d19` by `cos²·r·aa` etc.), so contraction
+physically shortens adhesion bonds. Preview/geometry mirror uses `-aa`/`ab`.
+
+### 14.6 Phagocyte / Devorocyte predation & Secrocyte secretion
+Phagocyte eating: see §12.2 (uncoated food, momentum-conserving, cap 0.36).
+**Secrocyte** secretion is charge-gated and shed through the smell grid:
+```
+// g() switch: drain secretion charge R, accumulate timer r while R >= 0.2
+if (R > 0.25): R -= 0.45*d;  R = max(R, 0.25)
+if (R >= 0.2):  r += d                       // r = secretion timer/accumulator
+// d(int)/d(double): when b(4) selects lipase mode 2, sheds food coating:
+//   food.coating -= 0.5*d  (mode 1 = nutrient scent, mode 2 = lipase)
+```
+**Virocyte** infection copies genome into touched cells (in `d(int)`, gated by
+random `< T*5`, not-preview, target not Keratinocyte/immune):
+```
+if (Virocyte && rng.a() < T*5.0 && !protected):
+    // set infection state flags on target (E: 0->3, 1->4, 2->5)
+    copy gene.a (RGB), gene.i/gene.j child indices into target genome
+```
+**Keratinocyte** provides immunity: contact blocks Virocyte/Secrocyte effect when
+the target or neighbour is a Keratinocyte (`z5`/`z9` guards).
+
+### 14.7 Other per-type terms (completeness)
+- **Stemocyte** (`g()`): after maturity `o>0.5`, differentiates — `a(5,0)>0.5`
+  → child-1 mode (`b(0)`), `a(6,0)>0.5` → child-2 mode (`b(1)`), reset `o=0`.
+- **Buoyocyte / Gamete**: `n += (l - n)*|l - n| * d` (quadratic self-propulsion).
+- **Glueocyte**: damps glue oscillator `t` and 2-D force `(u,v)`:
+  `t += ((-l*d) - (t*100*|t|))*d`; `u += ((-e) - (u*100*|uv|))*d`;
+  `v += ((-f) - (uv*100*|uv|))*d`.
+- **Ciliocyte**: integrates rim-sweep `r,s` from `a(2,0),a(4,0)` with cost
+  `Q -= (|a2|+|a4|)*0.001*d`, wrapping into `(-π,π]` in `π/5.625` steps.
+- **Nitrocyte**: `R = 1.0` (nutrient top-up only, no energy).
+- **Photocyte**: `Q += 400*light*r²*dt` plus buoyancy-style `n` update.
+- **Lipocyte**: stores surplus mass in `S` above 0.36 (§12.3); division uses
+  effective mass including `S`.
+
+## 15. Provenance / evidence
 
 - Tick & sub-step order: `CellWorld.b(boolean,double)` + `CellWorld.a(double)`.
 - Position/angle integration: `CellWorld.f(double)`.
@@ -613,6 +724,12 @@ sources: U[d] (signals), w/0.36 (relative mass), o*1/240 (relative age),
   spawn law, `CellWorld.f(double)` growth relax, `Cell.a` static (§12).
 - Division thresholds: `CellWorld.e(double)` gate conjunction, `Gene` param
   ranges `Gene.w/x/y/z/A/B` static tables, sensor mapping `Cell.a(int,int)` (§13).
+- Specialized mechanics: `CellWorld.g(double)` per-type switch (Flagellocyte
+  thrust/cost, Myocyte contraction, Stemocyte differentiation, Glueocyte/Ciliocyte
+  oscillators, Photocyte/Buoyocyte/Gamete buoyancy, Secrocyte charge), `e(double)`
+  Neurocyte bond-diffusion + W-gain and puff creation, `h(double)` puff aging,
+  `d(int)` Stereocyte/Senseocyte smell-grid sensing and Virocyte/Keratinocyte
+  contact rules (§14). Puff substance class `e`.
 - Live pacing & speed dial: renderer `q.onDrawFrame` (`nanoS pacing`, `z` modes,
   `d7` per mode, 50 ms superspeed budget loop).
 - Constants: `Cell.a`, `Environment` defaults, `q` initial-radius law.
