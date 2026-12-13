@@ -444,7 +444,160 @@ rot speed · `f`=light range · `g`=food drag · `l`=ang cap · `m`=speed cap ·
 
 ---
 
-## 11. Provenance / evidence
+## 11. Adhesion bond constraints (US-003)
+
+A bond is a `Link`: `a` = partner cell index (`-1` = free/self anchor), `b` =
+active flag, `c`/`d` = **angular rest offsets** (bond angle in each cell's local
+frame), `e`/`f` = free-anchor point, `g`/`h` & `i`/`j` = membrane anchor offsets,
+`k` = angular coupling coefficient, `l` = adhesion length (rest extension).
+
+### 11.1 Bond creation (division, `e(d)`)
+After mitosis the daughters inherit membrane bonds. Which links survive is
+governed by the **adhesin dot-product gate** between the parent bond direction
+and the new split axis (`dCos3`):
+
+```
+gate = cos(localBondAngle + parentAngle) * cos(splitCos)
+     + sin(localBondAngle + parentAngle) * sin(splitSin)
+     - 2*(0.5 - gene.c)          // gene.c = split ratio slider shifts the gate
+keep if (gate > 0.2) or (|gate| <= 0.2 and this bond is the chosen child side)
+```
+
+- Child 1 keeps bonds when the parent mode flags `n` are set (see §11.3);
+  child 2 when `m` are set. Cap: **20 links per cell** (`cell.C < 20` on both).
+- Fresh division bond (`gene.l` flag): `link.l = cell.a(5)` (adhesion length =
+  float gene param `v[5]`), angular coupling `link.k = gene.h` — the **torsional
+  spring constant** (initialized to `U(0,1) * 35` per random gene).
+- Self-anchor rest offsets: `link.g = (r - Cell.a)*cos(θ)*0.8`,
+  `link.h = (r - Cell.a)*sin(θ)*0.8` (θ = bond local angle + cell heading);
+  for a partner bond likewise on both cells (`i`,`j` from partner radius).
+
+### 11.2 Bond force laws (`d(int)`)
+Damping uses the **velocity at the bond anchor point** (angular velocity enters
+as a cross-product offset):
+
+```
+anchorVel_i = (vx + ω*(-ay),  vy + ω*(ax))      // ax,ay = anchor offsets g,h
+anchorVel_j = (vx_j + ω_j*(-by), vy_j + ω_j*(bx))
+```
+
+Self-anchor bond (no partner):
+```
+springK  = 90 (= 30*3)                          // positional spring stiffness
+dampK    = 50 * r * (1 - (0.5 * dt * 50*r)/(2*w))   // mass-scaled damping
+F = -anchorVel*dampK + (anchorTarget - pos) * springK
+cell.g += Fx; cell.h += Fy
+torque += ax*Fy - ay*Fx                          // cross-product torque into j
+```
+Break when `(target - pos)^2 > 4*r^2` (> 2× radius stretch).
+
+Cell-to-cell bond:
+```
+reducedMass = 25 * w1 * w2 / (w1 + w2)
+perBond     = reducedMass / max(C1, C2)          // split across bond count
+stretchGain = 1 + 2*(dx^2 + dy^2) / 0.0036       // stiffens with stretch^2
+adhesinFac  = (30 * Cell.a) / (Cell.a + 2*link.l) // shorter adhesin = stiffer
+F = relVel*perBond + delta*stretchGain*adhesinFac
+// applied equal-and-opposite; torque about each center via cross product;
+// optional angular coupling torque:
+//   dT = signum(link.k) * sqrt(|cross|) * min(r1,r2) * link.k   (link.k in {-0.5..0.5} for division bonds)
+Myocyte: contractile target added to rest geometry via aa/ab/ac muscle state.
+```
+Break when partner-anchor separation `^2 > (max(r1,r2)*2)^2 * 4`.
+
+### 11.3 Parameter mapping (from the genome-editor slider, class `o`)
+- **Adhesin length** slider → `gene.g`: `d2*100` mapped to `[0.1, 10]`
+  (matches mutation range); read at bond creation as `cell.a(5) = v[5]`.
+- **Angular coupling `gene.h`**: random init `U(0,1)*35`; mutation via
+  `Gene.a(0, 35, h, rng)` = 50% uniform resample in `[0,35]`, else
+  `clamp(h + N(0,span*0.03))`.
+- Split-ratio `gene.c` slider: mutations clamp `[0.1, 0.9]`; random init uses
+  `v[6] ∈ [0.5, 2.0]` distribution for mass-related params.
+
+## 12. Nutrient uptake & mass-to-radius scaling (US-003)
+
+### 12.1 Mass-to-radius conversion
+```
+spawn radius:  r = min( sqrt(w / 400), 0.0297 )   // 0.0297 = sqrt(0.36/400) rim cap
+growth relax (age o > 5*dt):
+    r += ((w/400)/r - r) * 0.5 * 10 * dt          // relax toward sqrt target
+    r = min(r, 0.03)                              // absolute radius cap
+viability: kill when r > 0.03, r < Cell.a (= sqrt(1.8e-4) ≈ 0.01342),
+           or w < 0.072
+mass cap:  w <= 0.36 for all types; Lipocyte stores surplus in S:
+    if (w > 0.36) { S = w - 0.36; w = 0.36 }
+```
+The `400` in `sqrt(mass/400)` is the areal-density constant; the growth relax
+rate `0.5*10` (i.e. 5 s time constant) makes radius lag mass changes smoothly.
+
+### 12.2 Nutrient absorption (Phagocyte eating, `d(d)`)
+```
+transfer = min( 1.0 * dt, min(foodMass, 0.36 - cellMass) )   // 1.0 mass/sec cap
+// momentum-conserving rescale (velocity diluted by new mass):
+v *= oldMass;  v /= (oldMass + transfer);  w += transfer;  v /= v   [as in code]
+foodMass -= transfer;   food removed when foodMass <= 0
+// food mass itself decays passively: foodMass -= 0.006 * dt
+```
+Only **uncoated** food (`coating <= 0`) is edible; Secrocyte lipase sheds
+coating with `food.f -= dt` when its secretion mode 2 is active.
+
+### 12.3 Passive uptake per type (in `g()`)
+- **Photocyte**: `Q += 400 * light(b,c) * r^2 * dt` (area-scaled photosynthesis).
+- **Preview chemosynthesis** (`bg` only): `Q += 280 * r^2 * dt`.
+- **Lipocyte**: effective radius mass `d5 = 0.072 + ((w + S - 0.072)/2.088)*0.288`
+  for division gating (stored lipid counts toward split mass).
+- Division mass sources subtract child costs: `cell2.w = gene.c*d5 - child2Cost`,
+  `cell.w = (1-gene.c)*d5 - child1Cost`, each further minus
+  `max(0, v[6]-1)*0.054` (division energy penalty knob).
+
+## 13. Division thresholds (US-003)
+
+A cell divides in `e(d)` only when **all** hold:
+```
+effectiveMass  >  gene.b            // gene.b = split-mass threshold
+o (age)        > 0.5                // maturity delay, seconds
+P (prevC)      <= gene.u[9]         // bond-count gate, u[9] range 0..20
+p (nutrient)   > 0.2                // nutrient charge present
+!x             (not flagged dead)
+type != GAMETE
+```
+Split mass division: `mass split by gene.c` (split ratio), separation force
+`d8 = r * 0.05 * 2 = r*0.1` along the split axis, deterministic per-index jitter
+(`sin(z*10.34+43)*1e-7` etc.), energy reserves split, nutrient `p` halved,
+daughter angles offset by `gene.d`/`gene.e` with mirror flags `gene.q`/`gene.r`.
+
+**Split-mass slider mapping** (environment-class `o` analog for genes): the
+editor maps slider position `d2 ∈ [0,1]` through `d2 * 1.1304 + 0.0216` for the
+size-family parameters; split mass mutation range `[0.0648, 0.3672]`
+(= `0.18^2`, `0.36*1.02` bounds) with log-normal mutation `* exp(N(0, σ/2))`.
+
+**Gene parameter ranges** (static tables `Gene.x/y`, `Gene.z/A`, `Gene.w/B`):
+
+| param index | int range `w[i]` | float lo `x[i]` | float hi `y[i]` |
+|---|---|---|---|
+| 0 (signal channel) | 40 | 0.0 | 1.0 |
+| 1 (swim force) | 40 | -3.0 | 3.0 |
+| 2 (sweep A) | 4 | -1.0 | 1.0 |
+| 3 (sweep B) | 6 | -0.5 | 0.5 |
+| 4 (sweep C) | 15 | -1.0 | 1.0 |
+| 5..8 (targets) | 4 each | -1.0 | 1.0 |
+| 9 (bond-count gate) | 20 | -1.0 | 1.0 |
+| 10 (child select) | 6 (`B = {-1,5,10,20,40,80}`) | — | — |
+
+Float param `v[]` ranges `z[i]..A[i]`: `[0]=(-60,60)`, `[1..4]=(0,1)`
+(`[4]=(0,√3)`), `[5]=(0,0.01)` cubic-skewed init `u^3 * 0.01`, `[6]=(0.5,2)`.
+
+**Sensor readout `cell.a(i, j)`** (threshold/linear mapping used by all senses):
+```
+mode 0: f = gene param t[i].b (constant)
+mode 1: f = source*d2 ... linear in t[i].a/b with clamp [-1,1]
+mode 2..: f = source < t[i].c ? t[i].a : t[i].b     (binary threshold)
+linear:  f = source * t[i].a + t[i].b
+sources: U[d] (signals), w/0.36 (relative mass), o*1/240 (relative age),
+         p (nutrient), C/20 (bond fraction)
+```
+
+## 14. Provenance / evidence
 
 - Tick & sub-step order: `CellWorld.b(boolean,double)` + `CellWorld.a(double)`.
 - Position/angle integration: `CellWorld.f(double)`.
@@ -454,6 +607,12 @@ rot speed · `f`=light range · `g`=food drag · `l`=ang cap · `m`=speed cap ·
 - Speed clamp / final integrate: `CellWorld.c(double)`.
 - Division force: `CellWorld.e(double)`.
 - Light sampling: `CellWorld.c/d/e(double,double)`.
+- Bond/Link constraints: `Link` class + `CellWorld.d(int)` bond pass +
+  `CellWorld.e(double)` bond inheritance (§11, US-003).
+- Nutrient uptake & mass-to-radius: `CellWorld.d(double)` eating, `q.a(d,d2)`
+  spawn law, `CellWorld.f(double)` growth relax, `Cell.a` static (§12).
+- Division thresholds: `CellWorld.e(double)` gate conjunction, `Gene` param
+  ranges `Gene.w/x/y/z/A/B` static tables, sensor mapping `Cell.a(int,int)` (§13).
 - Live pacing & speed dial: renderer `q.onDrawFrame` (`nanoS pacing`, `z` modes,
   `d7` per mode, 50 ms superspeed budget loop).
 - Constants: `Cell.a`, `Environment` defaults, `q` initial-radius law.
