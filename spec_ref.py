@@ -1,16 +1,21 @@
-"""US-006 spec parity checker: compares rust_telemetry.json trajectories from
-`cargo run -- --physics-test` against a Python reference implementation of
-PHYSICS_SPEC.md (sections 1.3 integration order, 2 position advance, 4 linear
-viscous drag, dish-rim soft spring).
+"""US-006/US-007 spec parity checker for rust_telemetry.json.
 
-The Rust simulation runs in f32, so the reference mirrors its exact operation
-order in single precision (struct pack/unpack) to reach bit-exact parity.
+1. Bit-exact trajectory checks (f32-mirrored reference of PHYSICS_SPEC.md
+   sections 1.3/2/4/8/12) for the deterministic scenarios:
+   - free_drag: linear viscous drag v -= 0.2*v*dt, x += v*dt
+   - flagellocyte_thrust: thrust + drag + dish-rim soft spring (stiffness 500)
+2. Determinism checks: re-runs `cargo run -- --physics-test` and requires the
+   bond-oscillation and nutrient-division trajectories to be identical
+   (timestep-level deltas of 0, i.e. < 1e-4).
 
-Usage: python spec_ref.py   (after running cargo run -- --physics-test)
+Usage: python spec_ref.py
 """
 import json
+import shutil
 import struct
+import subprocess
 import sys
+from pathlib import Path
 
 TOL = 1.0e-4
 
@@ -28,7 +33,6 @@ def rad_of(m):
 
 
 def check_free_drag(log):
-    """Lone coasting cell: spec section 4 drag v -= 0.2*v*dt, section 2 x += v*dt."""
     vx, vy = f32(12.0), f32(6.0)
     px = py = 0.0
     max_v = max_p = 0.0
@@ -44,8 +48,6 @@ def check_free_drag(log):
 
 
 def check_flagellocyte(log):
-    """Swimming cell: thrust a=95*swim_force, drag, integration, rim soft spring
-    (stiffness 500 in unit scale), metabolism mass drain from telemetry."""
     vel = 0.0
     pos = 0.0
     mass = f32(log[0]["cells"][0]["mass"])
@@ -69,19 +71,50 @@ def check_flagellocyte(log):
     return max_v, max_p
 
 
+def max_trajectory_delta(a, b):
+    """Largest per-tick position/velocity/bond-length delta between two runs."""
+    worst = 0.0
+    for ta, tb in zip(a, b):
+        ca, cb = ta["cells"][0], tb["cells"][0]
+        for i in range(2):
+            worst = max(worst, abs(ca["pos"][i] - cb["pos"][i]))
+            worst = max(worst, abs(ca["vel"][i] - cb["vel"][i]))
+        worst = max(worst, abs(ta.get("bond_length", -1.0) - tb.get("bond_length", -1.0)))
+    return worst
+
+
 def main():
+    results = {}
     telemetry = json.load(open("rust_telemetry.json", encoding="utf-8"))
-    results = {
-        "free_drag": check_free_drag(telemetry["free_drag"]["tick_log"]),
-        "flagellocyte_thrust": check_flagellocyte(
-            telemetry["flagellocyte_thrust"]["tick_log"]
-        ),
+    results["free_drag"] = check_free_drag(telemetry["free_drag"]["tick_log"])
+    results["flagellocyte_thrust"] = check_flagellocyte(
+        telemetry["flagellocyte_thrust"]["tick_log"]
+    )
+
+    # Determinism rerun: the seeded engine must reproduce bond oscillation and
+    # division timing exactly (delta 0 < 1e-4).
+    first = {
+        name: telemetry[name]["tick_log"]
+        for name in ("bond_oscillation", "nutrient_growth_division")
     }
+    binary = shutil.which("cargo")
+    subprocess.run(
+        [binary, "run", "--", "--physics-test"], check=True, capture_output=True
+    )
+    second = json.load(open("rust_telemetry.json", encoding="utf-8"))
+    for name, log in first.items():
+        results[name] = (
+            max_trajectory_delta(log, second[name]["tick_log"]),
+            max_trajectory_delta(log, second[name]["tick_log"]),
+        )
+
     ok = True
     for name, (mv, mp) in results.items():
         good = mv < TOL and mp < TOL
         ok = ok and good
-        print(f"{name}: max velocity delta {mv:.3e}, max position delta {mp:.3e} -> {'OK' if good else 'FAIL'}")
+        print(
+            f"{name}: max delta {mv:.3e} / {mp:.3e} -> {'OK' if good else 'FAIL'}"
+        )
     print("PARITY", "OK" if ok else "FAIL")
     sys.exit(0 if ok else 1)
 

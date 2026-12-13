@@ -209,24 +209,71 @@ fn nutrient_growth_division() -> (World, &'static str) {
 
 fn write_png_frame(path: &std::path::Path, world: &World) -> Result<(), DynError> {
     let mut rgba = vec![0xA0u8; (WIDTH * HEIGHT * 4) as usize];
+    // Content-aware zoom: fit cells/food into ~70% of the frame so bonds and
+    // splits are clearly visible, but never zoom below the full-dish view.
+    let mut min_x = f32::MAX;
+    let mut min_y = f32::MAX;
+    let mut max_x = f32::MIN;
+    let mut max_y = f32::MIN;
+    for c in &world.cells {
+        let r = c.radius();
+        min_x = min_x.min(c.pos[0] - r);
+        min_y = min_y.min(c.pos[1] - r);
+        max_x = max_x.max(c.pos[0] + r);
+        max_y = max_y.max(c.pos[1] + r);
+    }
+    for f in &world.food {
+        min_x = min_x.min(f.pos[0] - 1.0);
+        min_y = min_y.min(f.pos[1] - 1.0);
+        max_x = max_x.max(f.pos[0] + 1.0);
+        max_y = max_y.max(f.pos[1] + 1.0);
+    }
+    let has_content = world.cells.len() + world.food.len() > 0;
+    let (center_x, center_y, scale) = if has_content {
+        let cxw = (min_x + max_x) * 0.5;
+        let cyw = (min_y + max_y) * 0.5;
+        let span_x = (max_x - min_x).max(8.0);
+        let span_y = (max_y - min_y).max(8.0);
+        let s = (WIDTH as f32 * 0.7 / span_x).min(HEIGHT as f32 * 0.7 / span_y);
+        let s = s.max((HEIGHT as f32 * 0.8) / (world.radius() * 2.0));
+        (cxw, cyw, s)
+    } else {
+        (0.0, 0.0, (HEIGHT as f32 * 0.8) / (world.radius() * 2.0))
+    };
+    // World origin maps to (cx, cy); `scale` is units -> pixels.
+    let cx = WIDTH as f32 / 2.0 - center_x * scale;
+    let cy = HEIGHT as f32 / 2.0 - center_y * scale;
     // Background: petri-dish field on dark surround, mirroring the microscope.
-    let cx = WIDTH as f32 / 2.0;
-    let cy = HEIGHT as f32 / 2.0;
-    let scale = (HEIGHT as f32 * 0.8) / (world.radius() * 2.0);
     let dish_r = world.radius() * scale;
+    let dish_cx = cx;
+    let dish_cy = cy;
     let field = dish_field_color(world);
     for y in 0..HEIGHT {
         for x in 0..WIDTH {
-            let dx = x as f32 - cx;
-            let dy = y as f32 - cy;
+            let dx = x as f32 - dish_cx;
+            let dy = y as f32 - dish_cy;
             if dx * dx + dy * dy <= dish_r * dish_r {
                 let (r, g) = field;
                 let off = ((y * WIDTH + x) * 4) as usize;
                 rgba[off] = r;
                 rgba[off + 1] = g;
-                rgba[off + 2] = 255;
+                rgba[off + 2] = 216;
             }
         }
+    }
+    // Bonds: thin membrane lines between glued cells.
+    let pos_of = |id: u64| {
+        world
+            .cells
+            .iter()
+            .find(|c| c.id == id)
+            .map(|c| c.pos)
+            .unwrap_or([0.0, 0.0])
+    };
+    for bond in &world.bonds {
+        let a = to_screen(pos_of(bond.a), cx, cy, scale);
+        let b = to_screen(pos_of(bond.b), cx, cy, scale);
+        stamp_line(&mut rgba, a, b, [70, 50, 30]);
     }
     // Food particles.
     for f in &world.food {
@@ -324,7 +371,8 @@ fn encode_png(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
     let mut payload = Vec::with_capacity((width as usize * 3 + 1) * height as usize);
     for y in 0..height {
         payload.push(0u8); // filter: none
-        let row = &rgba[(y * width) as usize..((y * width + width) as usize) * 4];
+        let start = (y as usize) * (width as usize) * 4;
+        let row = &rgba[start..start + (width as usize) * 4];
         for x in 0..width {
             let src = (x * 4) as usize;
             payload.extend_from_slice(&row[src..src + 3]);
@@ -409,6 +457,69 @@ mod tests {
         assert!(idat.is_some());
         // Trailing chunk: zero-length data + IEND type + CRC32.
         assert!(png.ends_with(&[0, 0, 0, 0, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82]));
+    }
+
+    #[test]
+    fn frame_writer_renders_cells_at_spread_positions() {
+        let (mut world, _) = bond_oscillation();
+        for _ in 0..40 {
+            world.step();
+        }
+        let dir = std::env::temp_dir().join("cell_lab_pt_frame_test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("frame.png");
+        write_png_frame(&path, &world).unwrap();
+        let pixels = decode_stored_rgb(&std::fs::read(&path).unwrap());
+        // The two bond-partner cells are photocytes (green). Their stamped
+        // pixels must survive encoding (guards against row-offset bugs).
+        let green = pixels
+            .as_chunks()
+            .0
+            .iter()
+            .filter(|p| **p == [147, 204, 76])
+            .count();
+        assert!(
+            green > 1_000,
+            "expected visible green cells, found {green} green pixels"
+        );
+    }
+
+    /// Decode a PNG produced by `encode_png` (stored-block zlib, RGB, no filter).
+    fn decode_stored_rgb(png: &[u8]) -> Vec<u8> {
+        assert_eq!(&png[0..8], &[137, 80, 78, 71, 13, 10, 26, 10]);
+        let width = u32::from_be_bytes(png[16..20].try_into().unwrap());
+        let height = u32::from_be_bytes(png[20..24].try_into().unwrap());
+        // Locate IDAT payload (single IDAT chunk written by the encoder).
+        let mut pos = 8usize;
+        let mut idat = Vec::new();
+        while pos + 8 <= png.len() {
+            let len = u32::from_be_bytes(png[pos..pos + 4].try_into().unwrap()) as usize;
+            let kind = &png[pos + 4..pos + 8];
+            if kind == b"IDAT" {
+                idat.extend_from_slice(&png[pos + 8..pos + 8 + len]);
+            }
+            pos += 12 + len;
+        }
+        // Walk stored deflate blocks (skip 2-byte zlib header, 4-byte adler).
+        let mut off = 2usize;
+        let mut payload = Vec::new();
+        loop {
+            let final_block = idat[off] == 1;
+            let len = u16::from_le_bytes(idat[off + 1..off + 3].try_into().unwrap()) as usize;
+            payload.extend_from_slice(&idat[off + 5..off + 5 + len]);
+            off += 5 + len;
+            if final_block {
+                break;
+            }
+        }
+        assert_eq!(payload.len(), (width as usize * 3 + 1) * height as usize);
+        // Strip filter bytes to get bare RGB.
+        let mut rgb = Vec::with_capacity(width as usize * height as usize * 3);
+        for y in 0..height as usize {
+            let row = &payload[y * (width as usize * 3 + 1)..][1..];
+            rgb.extend_from_slice(row);
+        }
+        rgb
     }
 
     #[test]

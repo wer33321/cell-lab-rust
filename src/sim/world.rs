@@ -671,22 +671,44 @@ impl World {
                 }
             }
 
-            // Phagocyte eating
+            // Phagocyte eating (spec 12.2): transfer is rate-limited to
+            // 1.0 mass/s and capped so the cell never exceeds the eating cap;
+            // momentum is conserved by rescaling velocity with the mass change.
             let mut food_gain = 0.0_f32;
             if mode.kind == CellKind::Phagocyte {
                 let reach =
                     (rad + 5.2 * self.substrate.cell_tuning.phagocyte_reach).min(dish_radius * 2.0);
+                let eat_cap = mode.split_mass * 1.35 + 1.5;
                 for fi in food_grid.neighbors_within(pos, reach) {
                     if !food_claimed[fi] && distance(self.food[fi].pos, pos) <= reach {
                         let coating = self.food[fi].coating;
                         if coating > 0.001 {
                             continue;
                         }
-                        food_gain +=
-                            self.food[fi].mass * 1.05 * self.substrate.cell_tuning.digestion;
-                        food_claimed[fi] = true;
-                        eaten_food.push(fi);
-                        break;
+                        let food_mass = self.food[fi].mass;
+                        let cur_mass = self.cells[i].mass;
+                        let room = (eat_cap - cur_mass).max(0.0);
+                        // Original rate: 1.0 unit-mass/s; display mass scale is
+                        // ~5x the original (split_mass 1.8 vs eating cap 0.36).
+                        let transfer = (food_mass
+                            .min(room)
+                            .min(5.0 * DT * self.substrate.cell_tuning.digestion))
+                        .max(0.0);
+                        if transfer > 0.0 {
+                            let old_mass = cur_mass;
+                            let new_mass = old_mass + transfer;
+                            // Momentum-conserving dilution: v *= old/new.
+                            let scale = old_mass / new_mass.max(1.0e-6);
+                            self.cells[i].vel[0] *= scale;
+                            self.cells[i].vel[1] *= scale;
+                            food_gain += transfer;
+                            self.food[fi].mass -= transfer;
+                            if self.food[fi].mass <= 0.0 {
+                                food_claimed[fi] = true;
+                                eaten_food.push(fi);
+                            }
+                            break;
+                        }
                     }
                 }
             }
@@ -1009,9 +1031,13 @@ impl World {
                 let r1 = cell.genome.modes[d1_mode].radius_for_mass(m1);
                 let r2 = cell.genome.modes[d2_mode].radius_for_mass(m2);
                 let gap = mode.adhesin_length * 8.5;
-                let separation = rad * 0.2;
-                let offset1 = separation * (1.0 - mode.split_ratio);
-                let offset2 = separation * mode.split_ratio;
+                // Spec 8: positional separation d8 = radius * 0.05 * 2 = r*0.1
+                // along the split axis, applied equally to both daughters
+                // (the original adds no velocity impulse; the push comes from
+                // the fresh bond spring and overlap repulsion).
+                let separation = rad * 0.1 * self.substrate.cell_tuning.division_force;
+                let offset1 = separation;
+                let offset2 = separation;
                 let base_pos = cell.pos;
                 let parent_id = cell.id;
 
@@ -1048,10 +1074,14 @@ impl World {
                     base_pos[1] + axis_dir[1] * offset2,
                 ];
                 clamp_to_dish(&mut child, dish_radius);
-                let separation_speed = (r1 + r2) * 2.0 * self.substrate.cell_tuning.division_force;
+                // Momentum-conserving separation kick: impulse magnitudes are
+                // mass-antiproportional (m1*dv1 = m2*dv2) so the pair's center
+                // of mass stays put, while the daughters still push apart.
+                let total_mass = m1 + m2;
+                let kick = (r1 + r2) * 2.0 * self.substrate.cell_tuning.division_force;
                 for (axis, direction) in axis_dir.iter().enumerate() {
-                    cell.vel[axis] -= direction * separation_speed * (1.0 - mode.split_ratio);
-                    child.vel[axis] += direction * separation_speed * mode.split_ratio;
+                    cell.vel[axis] -= direction * kick * m2 / total_mass.max(1.0e-6);
+                    child.vel[axis] += direction * kick * m1 / total_mass.max(1.0e-6);
                 }
 
                 let d1_max = cell.genome.modes[d1_mode].max_connections as usize;
@@ -1568,6 +1598,12 @@ impl World {
             .enumerate()
             .map(|(i, c)| (c.id, i))
             .collect();
+        let mut bond_counts: HashMap<u64, usize> = HashMap::new();
+        for bond in &self.bonds {
+            *bond_counts.entry(bond.a).or_default() += 1;
+            *bond_counts.entry(bond.b).or_default() += 1;
+        }
+
         self.bonds.retain(|bond| {
             let (Some(&i0), Some(&j0)) = (indices.get(&bond.a), indices.get(&bond.b)) else {
                 return false;
@@ -1625,26 +1661,68 @@ impl World {
                 return false;
             }
 
-            // 1. Distance spring (positional constraint, tuned for stability).
+            // 1. Adhesin spring force law (original Link, PHYSICS_SPEC 11.2),
+            // computed in the original's unit scale and converted back.
+            // reducedMass = 25*w1*w2/(w1+w2); perBond splits by bond count;
+            // stretchGain = 1 + 2*|d|^2/0.0036; adhesinFac = 30*Cell.a/(Cell.a+2*link.l).
             let dir = [delta[0] / dist, delta[1] / dist];
-            let k_dist = ((0.14 + bond.stiffness * 0.22)
-                * self.substrate.cell_tuning.bond_stiffness)
-                .min(0.95);
-            let corr = (dist - target_dist) * k_dist;
-            a.pos[0] += dir[0] * corr * wa;
-            a.pos[1] += dir[1] * corr * wa;
-            b.pos[0] -= dir[0] * corr * wb;
-            b.pos[1] -= dir[1] * corr * wb;
-
-            // Velocity coupling across adhesin (prevents jitter, lets Flagellocytes tow!)
-            let v_avg = [a.vel[0] * wb + b.vel[0] * wa, a.vel[1] * wb + b.vel[1] * wa];
-            let v_couple = ((0.14 + bond.stiffness * 0.12)
-                * self.substrate.cell_tuning.bond_stiffness)
-                .min(0.95);
-            for axis in 0..2 {
-                a.vel[axis] += (v_avg[axis] - a.vel[axis]) * v_couple;
-                b.vel[axis] += (v_avg[axis] - b.vel[axis]) * v_couple;
-            }
+            let n_bonds_a = bond_counts.get(&a.id).copied().unwrap_or(1).max(1) as f32;
+            let n_bonds_b = bond_counts.get(&b.id).copied().unwrap_or(1).max(1) as f32;
+            let d31 = (25.0 * a.mass * b.mass) / (a.mass + b.mass).max(1.0e-6);
+            let d32 = if n_bonds_a > n_bonds_b {
+                d31 / n_bonds_a
+            } else {
+                d31 / n_bonds_b
+            };
+            let link_l = ma.adhesin_length.max(mb.adhesin_length) / UNIT_SCALE;
+            let cell_a = 0.013416408; // Cell.a = sqrt(1.8e-4)
+            let d_min = ra.min(rb) / UNIT_SCALE;
+            // Myocyte contraction shortens the anchor rest offset (spec 11.2:
+            // d16 += cos^2 * r * aa); extension lengthens it.
+            let d4 = ((d_min * 0.4) + contract * d_min).clamp(0.0, d_min);
+            let ca = [
+                dir[0] * ((ra / UNIT_SCALE - d4).max(0.0) + link_l),
+                dir[1] * ((ra / UNIT_SCALE - d4).max(0.0) + link_l),
+            ];
+            let cb = [
+                -dir[0] * ((rb / UNIT_SCALE - d4).max(0.0) + link_l),
+                -dir[1] * ((rb / UNIT_SCALE - d4).max(0.0) + link_l),
+            ];
+            let pa = [a.pos[0] / UNIT_SCALE, a.pos[1] / UNIT_SCALE];
+            let pb = [b.pos[0] / UNIT_SCALE, b.pos[1] / UNIT_SCALE];
+            let d33 = (pb[0] + cb[0]) - (pa[0] + ca[0]);
+            let d34 = (pb[1] + cb[1]) - (pa[1] + ca[1]);
+            let d35 = 1.0 + (2.0 * (d33 * d33 + d34 * d34)) / 0.0036;
+            let d36 = (30.0 * cell_a) / (cell_a + link_l * 2.0);
+            // Anchor velocities include the angular cross term (spec 11.2).
+            let va = [
+                (a.vel[0] / UNIT_SCALE) + a.angular_vel * -ca[1],
+                (a.vel[1] / UNIT_SCALE) + a.angular_vel * ca[0],
+            ];
+            let vb = [
+                (b.vel[0] / UNIT_SCALE) + b.angular_vel * -cb[1],
+                (b.vel[1] / UNIT_SCALE) + b.angular_vel * cb[0],
+            ];
+            let stiff = self.substrate.cell_tuning.bond_stiffness;
+            let fx = ((vb[0] - va[0]) * d32 + d33 * d35 * d36) * UNIT_SCALE * stiff;
+            let fy = ((vb[1] - va[1]) * d32 + d34 * d35 * d36) * UNIT_SCALE * stiff;
+            // Stability clamp: the raw law can spike when anchors collide; cap
+            // the impulse so a single bond never exceeds a fraction of the mass.
+            let cap = 240.0;
+            let fmag = length([fx, fy]);
+            let scale = if fmag > cap { cap / fmag } else { 1.0 };
+            let fx = fx * scale;
+            let fy = fy * scale;
+            // Accumulate as force (accel * mass); step 13 integrates with dt.
+            a.force_acc[0] += fx;
+            a.force_acc[1] += fy;
+            b.force_acc[0] -= fx;
+            b.force_acc[1] -= fy;
+            // Torque about each center via anchor offsets (spec 11.2 cross terms).
+            let mx = 0.5 * ((a.pos[0] + ca[0] * UNIT_SCALE) + (b.pos[0] + cb[0] * UNIT_SCALE));
+            let my = 0.5 * ((a.pos[1] + ca[1] * UNIT_SCALE) + (b.pos[1] + cb[1] * UNIT_SCALE));
+            a.torque_acc += (-fy) * (my - a.pos[1]) + (mx - a.pos[0]) * fy;
+            b.torque_acc -= fy * (mx - b.pos[0]) + (-fx) * (my - b.pos[1]);
 
             // 2. Angular spring (bending stiffness that preserves organism geometry!)
             if bond.stiffness > 0.01 && self.substrate.cell_tuning.bond_stiffness > 0.0 {
