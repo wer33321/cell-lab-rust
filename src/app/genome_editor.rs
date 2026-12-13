@@ -268,7 +268,7 @@ impl GenomeEditorState {
                     canvas_rect.center(),
                     pointer,
                     (scroll * 0.0025).exp(),
-                    0.8..=14.0,
+                    0.8..=40.0,
                 );
             }
         }
@@ -289,16 +289,22 @@ impl GenomeEditorState {
         let base_scale = canvas_rect.width().min(canvas_rect.height()) / 380.0;
         if self.fit_requested {
             let mut bounds = egui::Rect::NOTHING;
+            let mut extent = 0.0_f32;
             for cell in &preview.cells {
+                let reach = cell.split_radius().max(cell.radius());
+                extent = extent.max(cell.pos[0].hypot(cell.pos[1]) + reach);
                 bounds = bounds.union(egui::Rect::from_center_size(
                     egui::pos2(cell.pos[0], cell.pos[1]),
-                    Vec2::splat(cell.split_radius().max(cell.radius()) * 2.0 + 12.0),
+                    Vec2::splat(reach * 2.0 + 12.0),
                 ));
             }
             if bounds.is_finite() {
-                let scale = ((canvas_rect.width() - 60.0) / bounds.width().max(64.0))
-                    .min((canvas_rect.height() - 80.0) / bounds.height().max(64.0));
-                self.zoom = (scale / base_scale).clamp(0.8, 14.0);
+                // Matches the original framing: the dish ring's outer edge fills about
+                // a third of the smaller pane dimension, leaving generous margins.
+                let pane = canvas_rect.width().min(canvas_rect.height());
+                let ring_outer = extent.max(0.05) * 1.43 * 1.16;
+                let scale = pane * 0.33 / ring_outer;
+                self.zoom = (scale / base_scale).clamp(0.8, 40.0);
                 self.pan = -bounds.center().to_vec2() * (base_scale * self.zoom);
             }
             self.fit_requested = false;
@@ -314,7 +320,7 @@ impl GenomeEditorState {
             scale,
             RenderOptions {
                 show_guides: true,
-                show_split_ring: true,
+                show_split_ring: false,
                 show_mode_labels: show_labels,
                 dark_preview_bg: true,
                 highlight_mode: Some(self.mode),
@@ -332,25 +338,6 @@ impl GenomeEditorState {
                 self.mode = cell.mode;
             }
         }
-
-        // Subtle overlay caption on preview canvas
-        painter.text(
-            canvas_rect.left_top() + Vec2::new(12.0, 10.0),
-            egui::Align2::LEFT_TOP,
-            format!(
-                "DEVELOPMENT PREVIEW  |  {} cells  |  {} bonds",
-                cell_count, bond_count
-            ),
-            egui::FontId::monospace(11.5),
-            Color32::from_rgb(174, 188, 174),
-        );
-        painter.text(
-            canvas_rect.left_bottom() + Vec2::new(12.0, -8.0),
-            egui::Align2::LEFT_BOTTOM,
-            "Click: edit mode  |  Scroll: zoom  |  Drag: pan  |  Double-click: fit",
-            egui::FontId::monospace(10.5),
-            Color32::from_rgb(122, 136, 124),
-        );
 
         // Bottom Timeline Bar
         let mut bar_ui = ui.new_child(egui::UiBuilder::new().max_rect(bar_rect));
@@ -371,7 +358,7 @@ impl GenomeEditorState {
                     {
                         self.playing = !self.playing;
                     }
-                    let slider_w = (ui.available_width() - 115.0).max(90.0);
+                    let slider_w = (ui.available_width() - 190.0).max(90.0);
                     ui.spacing_mut().slider_width = slider_w;
                     let sl = ui.add(
                         parameter_slider(&mut self.timeline, 0.0..=1.0)
@@ -390,6 +377,12 @@ impl GenomeEditorState {
                     {
                         self.fit_requested = true;
                     }
+                    ui.label(
+                        RichText::new(format!("{cell_count} cells · {bond_count} bonds"))
+                            .small()
+                            .color(TEXT_MUTED),
+                    )
+                    .on_hover_text("Cells and adhesin bonds at this point on the timeline");
                 });
             });
     }

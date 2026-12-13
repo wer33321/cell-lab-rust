@@ -135,7 +135,8 @@ impl CellKind {
     pub fn default_rgb(self) -> [f32; 3] {
         match self {
             Self::Photocyte => [0.76, 0.42, 0.50],
-            Self::Phagocyte => [0.85, 0.72, 0.42],
+            // Matches the original game's default phagocyte genes (#AA6A9F at full draw).
+            Self::Phagocyte => [0.667, 0.416, 0.624],
             Self::Flagellocyte => [0.36, 0.68, 0.88],
             Self::Devorocyte => [0.88, 0.30, 0.38],
             Self::Keratinocyte => [0.68, 0.58, 0.82],

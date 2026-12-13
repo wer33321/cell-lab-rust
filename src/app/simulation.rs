@@ -14,6 +14,24 @@ pub(super) enum RunMode {
     Maximum,
 }
 
+/// Runs the simulation worker at BELOW_NORMAL priority so the UI and render
+/// threads keep responsive frame times even when superspeed saturates a core.
+#[cfg(windows)]
+fn lower_thread_priority() {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetCurrentThread() -> *mut std::ffi::c_void;
+        fn SetThreadPriority(thread: *mut std::ffi::c_void, level: i32) -> i32;
+    }
+    const THREAD_PRIORITY_BELOW_NORMAL: i32 = -1;
+    unsafe {
+        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+    }
+}
+
+#[cfg(not(windows))]
+fn lower_thread_priority() {}
+
 pub(super) struct SimulationState {
     pub world: World,
     pub challenge: Option<Challenge>,
@@ -71,6 +89,7 @@ impl SimulationRunner {
         let thread = thread::Builder::new()
             .name("cell-lab-simulation".into())
             .spawn(move || {
+                lower_thread_priority();
                 let mut last = Instant::now();
                 let mut epoch = 0;
                 let mut accumulator = 0.0_f64;

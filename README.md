@@ -54,11 +54,14 @@ Linux and macOS are not yet verified.
   - **5 Speed / Temperature Presets**: Freeze (with single-step), Slow observe (`0.45x`),
     Observe (`1x`), Incubate (`6x`), and Turbo (`14x`).
 - **40-Mode Genome Editor with Live Development Preview**:
-  - Deterministic split-screen organism preview with a scrubbable timeline slider,
-    split-mass ring, dashed split plane, heading arrows, and pan/zoom.
-    The preview starts at the first cell, faces right, caches development checkpoints
-    for responsive seeking, and has a real fit-to-organism control. Click a preview
-    cell to select its mode.
+  - Deterministic split-screen organism preview styled after the original game's
+    genome screen: flat `#202020` field, a solid dark-olive dish ring hugging the
+    organism, cells drawn in their genome RGB colour with a half-brightness rim,
+    and black nucleus dot, dashed split plane, and heading arrow marks on the
+    cells of the currently edited mode only. Scrubbable timeline slider, pan/zoom,
+    fit-to-organism control, and live cell/bond counters on the timeline bar.
+    The preview starts at the first cell, faces right, and caches development
+    checkpoints for responsive seeking. Click a preview cell to select its mode.
   - Per-mode controls: `Make adhesin`, `Prioritize` (starvation protection), `Initial`
     mode, Child 1 & Child 2 `Mode` / `Keep adhesin` / `Mirror` handedness, `Snap values`,
     `Split mass`, `Split ratio`, weighted `Nutrient priority`, `Split angle`, `Child 1/2 angles`,
@@ -114,7 +117,9 @@ Linux and macOS are not yet verified.
   Challenge tuning is locked, and the genome development preview uses default tuning.
 - **Custom Speed and Superspeed**: A custom positive multiplier can exceed the
   presets. **Superspeed** runs unthrottled on a background simulation thread,
-  bounded by actual CPU/memory performance, not by a per-frame step cap.
+  bounded by actual CPU/memory performance, not by a per-frame step cap. The
+  worker runs at below-normal thread priority so the UI and renderer keep
+  responsive frame times even while the simulation saturates a core.
   Simulation advances independently of the display FPS, including at **1 FPS**.
   Pausing, live edits, saving, resetting and challenge checks use the authoritative
   world; the worker stops on pause, leaving a plate, and closing the application.

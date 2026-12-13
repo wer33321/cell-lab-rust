@@ -3,7 +3,7 @@ use eframe::egui::{self, Color32, RichText, Sense, Stroke, Vec2};
 pub const BG_BAR: Color32 = Color32::from_rgb(29, 29, 29);
 pub const BG_PANEL: Color32 = Color32::from_rgb(36, 36, 36);
 pub const BG_CARD: Color32 = Color32::from_rgb(46, 46, 46);
-pub const BG_PREVIEW: Color32 = Color32::from_rgb(31, 31, 31);
+pub const BG_PREVIEW: Color32 = Color32::from_rgb(32, 32, 32);
 pub const BORDER_GREEN: Color32 = Color32::from_rgb(56, 98, 48);
 pub const ACCENT_GREEN: Color32 = Color32::from_rgb(104, 184, 68);
 pub const ACCENT_GOLD: Color32 = Color32::from_rgb(236, 170, 38);

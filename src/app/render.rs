@@ -97,23 +97,30 @@ pub fn draw_world(
             Stroke::new((2.5 * scale.sqrt()).clamp(2.0, 5.0), rim_color),
         );
     } else {
-        // Dark preview backdrop with faint center crosshair
+        // Flat dark backdrop with the dish-framing ring, sampled from the original
+        // genome screen: #202020 field and a solid #4C3200 annulus hugging the organism.
         painter.rect_filled(rect, 0.0, crate::app::theme::BG_PREVIEW);
-        let guide = Color32::from_rgba_unmultiplied(90, 110, 90, 24);
-        painter.line_segment(
-            [
-                Pos2::new(rect.left(), center.y),
-                Pos2::new(rect.right(), center.y),
-            ],
-            Stroke::new(1.0_f32, guide),
-        );
-        painter.line_segment(
-            [
-                Pos2::new(center.x, rect.top()),
-                Pos2::new(center.x, rect.bottom()),
-            ],
-            Stroke::new(1.0_f32, guide),
-        );
+        if !world.cells.is_empty() {
+            let mut centroid = Vec2::ZERO;
+            for cell in &world.cells {
+                centroid += Vec2::new(cell.pos[0], cell.pos[1]);
+            }
+            centroid /= world.cells.len() as f32;
+            let mut extent = 0.0_f32;
+            for cell in &world.cells {
+                let reach = cell.split_radius().max(cell.radius());
+                let d = Vec2::new(cell.pos[0], cell.pos[1]) - centroid;
+                extent = extent.max(d.length() + reach);
+            }
+            let ring_center = to_screen([centroid.x, centroid.y]);
+            let inner = extent * 1.43 * scale;
+            let thickness = (inner * 0.16).clamp(1.5, inner);
+            painter.circle_stroke(
+                ring_center,
+                inner + thickness / 2.0,
+                Stroke::new(thickness, Color32::from_rgb(76, 50, 0)),
+            );
+        }
     }
 
     // 1. Secretion plumes (behind cells & food)
@@ -200,14 +207,12 @@ pub fn draw_world(
         if !rect.expand(r * 3.0).contains(p) {
             continue;
         }
-        draw_cell(painter, cell, p, r, scale, opts);
-        if opts.highlight_mode == Some(cell.mode) {
-            painter.circle_stroke(
-                p,
-                r + 2.0,
-                Stroke::new(1.0_f32, Color32::from_rgb(236, 170, 38)),
-            );
-        }
+        // The original marks only the cells of the edited mode (renderer compares
+        // each cell mode with the editor's current mode) instead of ringing every cell.
+        let mut cell_opts = opts;
+        cell_opts.show_guides =
+            opts.show_guides && opts.highlight_mode.is_none_or(|m| m == cell.mode);
+        draw_cell(painter, cell, p, r, scale, cell_opts);
     }
 
     // 5b. Crisp adhesin junction clasps right at the membrane seam (over cell edges)
@@ -349,7 +354,7 @@ pub fn draw_cell(
 
     // 1. Exterior appendages (Flagellum / Cilia / Glue filaments)
     match kind {
-        CellKind::Flagellocyte => {
+        CellKind::Flagellocyte if !opts.dark_preview_bg => {
             let mut pts = Vec::with_capacity(9);
             let tail_len = radius * (1.8 + mode.swim_force * 1.2);
             let amp = radius * (0.28 + mode.swim_force * 0.22);
@@ -364,7 +369,7 @@ pub fn draw_cell(
                 Stroke::new((radius * 0.16).clamp(1.0, 3.2), darken(base, 0.48)),
             ));
         }
-        CellKind::Ciliocyte if radius > 3.5 => {
+        CellKind::Ciliocyte if radius > 6.0 => {
             let count = 12;
             let stroke = Stroke::new((radius * 0.11).clamp(0.8, 2.2), darken(base, 0.45));
             for k in 0..count {
@@ -377,7 +382,7 @@ pub fn draw_cell(
                 painter.line_segment([p0, p1], stroke);
             }
         }
-        CellKind::Glueocyte if radius > 3.5 => {
+        CellKind::Glueocyte if radius > 6.0 => {
             let count = 8;
             let col = Color32::from_rgba_unmultiplied(154, 206, 62, 180);
             for k in 0..count {
@@ -388,7 +393,7 @@ pub fn draw_cell(
                 painter.circle_filled(tip, (radius * 0.14).clamp(1.0, 2.8), col);
             }
         }
-        CellKind::Virocyte if radius > 3.5 => {
+        CellKind::Virocyte if radius > 6.0 => {
             let count = 7;
             let col = darken(base, 0.4);
             for k in 0..count {
@@ -409,8 +414,8 @@ pub fn draw_cell(
         _ => {}
     }
 
-    // 2. Boost / division halo
-    if cell.glow > 0.02 {
+    // 2. Boost / division halo (microscope only; the preview ring replaces it)
+    if cell.glow > 0.02 && !opts.dark_preview_bg {
         let a = (cell.glow * 140.0).min(180.0) as u8;
         painter.circle_filled(
             center,
@@ -420,19 +425,29 @@ pub fn draw_cell(
     }
 
     // 3. Cell body & membrane wall
+    // Original genome preview: flat gene-colour fill with a half-brightness rim.
     let wall_w = ((0.9 + mode.cytoskeleton * 1.6) * (radius / 8.0).clamp(0.6, 2.6)).clamp(1.0, 4.5);
-    painter.circle_filled(center, radius, base);
-    if radius > 4.0 {
-        painter.circle_filled(
-            center + Vec2::new(-radius * 0.18, -radius * 0.18),
-            radius * 0.62,
-            Color32::from_rgba_unmultiplied(inner.r(), inner.g(), inner.b(), 110),
+    if opts.dark_preview_bg {
+        painter.circle_filled(center, radius, base);
+        painter.circle_stroke(
+            center,
+            radius,
+            Stroke::new((radius * 0.09).clamp(1.0, 4.0), darken(base, 0.5)),
         );
+    } else {
+        painter.circle_filled(center, radius, base);
+        if radius > 4.0 {
+            painter.circle_filled(
+                center + Vec2::new(-radius * 0.18, -radius * 0.18),
+                radius * 0.62,
+                Color32::from_rgba_unmultiplied(inner.r(), inner.g(), inner.b(), 110),
+            );
+        }
+        painter.circle_stroke(center, radius, Stroke::new(wall_w, wall));
     }
-    painter.circle_stroke(center, radius, Stroke::new(wall_w, wall));
 
     // 4. Distinct internal organelles per CellKind
-    if radius > 3.2 {
+    if radius > 3.2 && !opts.dark_preview_bg {
         match kind {
             CellKind::Photocyte => {
                 let chloro = Color32::from_rgb(44, 174, 72);
@@ -671,8 +686,10 @@ pub fn draw_cell(
         }
     }
 
-    // Nucleus spot (subtle, unless covered by preview arrow)
-    if !opts.show_guides && radius > 3.5 {
+    // Nucleus spot at the arrow base (preview) or subtle body spot (microscope)
+    if opts.dark_preview_bg && opts.show_guides && radius > 2.5 {
+        painter.circle_filled(center, (radius * 0.13).clamp(1.2, 6.0), darken(base, 0.3));
+    } else if !opts.show_guides && radius > 3.5 {
         painter.circle_filled(
             center,
             (radius * 0.18).clamp(1.0, 4.0),
@@ -686,21 +703,18 @@ pub fn draw_cell(
         let split_axis = wrap_angle(cell.angle + hand * mode.split_angle);
         // Split plane is perpendicular to split_axis
         let plane = Vec2::new(-(split_axis.sin()), split_axis.cos());
-        let dash_stroke = Stroke::new(
-            (radius * 0.09).clamp(1.2, 2.8),
-            Color32::from_rgb(18, 20, 18),
-        );
+        let dash_stroke = Stroke::new((radius * 0.09).clamp(1.5, 3.8), Color32::from_rgb(0, 0, 0));
         for seg in [-0.95_f32, -0.45, 0.05, 0.55] {
             let p0 = center + plane * (seg * radius);
             let p1 = center + plane * ((seg + 0.35).min(0.95) * radius);
             painter.line_segment([p0, p1], dash_stroke);
         }
 
-        // Bold orientation arrow pointing along `fwd`
+        // Bold orientation arrow pointing along `fwd`, starting at the nucleus dot
         let tip = center + fwd * (radius * 0.88);
-        let tail = center - fwd * (radius * 0.55);
-        let arrow_w = (radius * 0.14).clamp(1.6, 3.8);
-        let arrow_col = Color32::from_rgb(14, 16, 14);
+        let tail = center - fwd * (radius * 0.1);
+        let arrow_w = (radius * 0.11).clamp(2.0, 5.5);
+        let arrow_col = Color32::from_rgb(0, 0, 0);
         painter.line_segment([tail, tip], Stroke::new(arrow_w, arrow_col));
         let head_len = radius * 0.34;
         let left_wing = tip - fwd * head_len + right * (head_len * 0.65);
