@@ -665,6 +665,11 @@ impl World {
                                     }
                                 }
                             }
+                            // Spec §14.2: the Stereocyte directional signal is mirrored by
+                            // the cell's handedness (`fSqrt *= cell.y ? -1 : 1`).
+                            if stereo && self.cells[i].mirrored {
+                                sensed_val = -sensed_val;
+                            }
                         }
                         sensed_val = sum;
                     }
@@ -793,8 +798,12 @@ impl World {
                 CellKind::Buoyocyte => 0.026,
                 CellKind::Glueocyte => 0.030,
                 CellKind::Flagellocyte => {
+                    // Spec §14.1: flagellum upkeep is super-linear in the thrust
+                    // gene param: fA * (0.008 + 0.0409756 * fA).
                     0.042
-                        + mode.swim_force * 0.048 * self.substrate.cell_tuning.flagellum_swim_upkeep
+                        + mode.swim_force
+                            * (0.008 + 0.0409756 * mode.swim_force)
+                            * self.substrate.cell_tuning.flagellum_swim_upkeep
                 }
                 CellKind::Myocyte => 0.048,
                 CellKind::Devorocyte | CellKind::Virocyte => 0.058,

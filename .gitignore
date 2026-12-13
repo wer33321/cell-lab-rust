@@ -9,3 +9,7 @@
 # Physics-test harness artifacts
 rust_telemetry.json
 physics_frames/
+
+# UI smoke-test screenshot captures
+ui_captures/
+ui_captures_png/

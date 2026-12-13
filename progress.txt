@@ -6,4 +6,5 @@ US-003 | done | 2026-12-13 22:57:53 | Completed successfully
 US-004 | done | 2026-12-13 22:59:51 | Completed successfully
 US-005 | done | 2026-12-13 23:30:00 | Deterministic --physics-test harness: 4 scenarios, rust_telemetry.json per-tick logs, 24 PNG frames, all gates green
 US-006 | done | 2026-12-13 23:26:25 | Completed successfully
-US-007 | done | 2026-12-14 00:45:00 | Spec bond spring force law (reduced mass, stretch gain, adhesin factor, midpoint torque, stability cap 240), rate-limited momentum-conserving eating, spec division separation d8=r*0.1*force with momentum-conserving kick; fixed PNG encoder row-offset bug and strengthened frame-writer test; spec_ref.py parity 0.0 on all 4 scenarios incl. determinism rerun
+US-007 | done | 2026-12-13 23:41:44 | Completed successfully
+US-008 | done | 2026-12-14 00:50:00 | Specialized-cell parity: exact spec §14.1 super-linear flagellocyte upkeep fA*(0.008+0.0409756*fA), spec §14.2 Stereocyte handedness mirror; visual audit of all 13 UI captures + physics frames (no open issues); BUGS.md created with zero [OPEN] items; all gates green (fmt, clippy -D warnings, 59 tests, physics-test, spec_ref PARITY OK, ui-smoke-test)
