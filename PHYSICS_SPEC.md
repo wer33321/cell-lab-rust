@@ -735,4 +735,78 @@ the target or neighbour is a Keratinocyte (`z5`/`z9` guards).
 - Constants: `Cell.a`, `Environment` defaults, `q` initial-radius law.
 
 Static decompilation only — no runtime capture; behavioral equivalence of the
-continuous laws above is asserted from bytecode, not observed execution.
+continuous laws above is asserted from bytecode, not observed execution.## 15. Substrate environment, salinity, and renderer (US-009)
+
+Extracted from `Environment` (Parcelable settings bag), `CellWorld.g(double)`
+(metabolism switch), `CellWorld` memory-sizing block, and the OpenGL renderer
+classes (`n` GLSurfaceView.Renderer + `CellWorld.b/c/d/e(float[])` draw calls).
+
+### 15.1 Environment defaults (legacy save format, version gated)
+```
+Environment.n (salinity float)   = 0.3f              (format < 10)
+Environment.v (aging on/off)     = true             (format < 14)
+Environment.p / .q               = 0.0 / 0.009999999776  (format < 14)
+Environment.y                    = false, .o = 0.0f       (format < 22)
+Environment.r / .s (grid sizing) = 800 / 3500       (format < 3), else saved
+Environment.z                    = 1.0 (saved) / bool ? 1 : 0 (format <= 20)
+Fresh-constructor defaults (renderer preview world, class n):
+  c = 0 (radiation), a = 0, f = 0, z = 1, i = 0, x = true (aging), g = 75,
+  s = 0, r = 128, k = 1.0
+```
+`Environment.t[]` is a per-cell-type enable table (`h.B.length` = type count),
+serialized alongside the `w`, `x`, `y`, `u`, `v` rule flags.
+
+### 15.2 Salinity upkeep law (exact)
+In `g(double)`, every cell's upkeep is scaled by:
+
+    Q_cost *= (1.3857142857 - 1.2857142857 * Environment.n) * ... * d
+
+At the default `n = 0.3` the factor is exactly ~1.0 (neutral). Rust
+`Substrate::salinity_upkeep_factor` now mirrors this law and the default
+salinity is 0.3 (was 0.5 with a tuned 1.45 - 0.75*s law; now 1:1).
+
+### 15.3 Metabolic cost per tick (area-scaled)
+```
+cell.Q -= ( u * (1.3857142857 - 1.2857142857 * salinity) * 400.0
+            * (cell.d + 0.0075) * cell.d ) * dt
+```
+(`u` = per-type upkeep multiplier from the `g()` switch; `d` = radius.) Rust
+uses tuned per-type upkeep constants in the same display scale; the salinity
+modifier is the exact original factor.
+
+### 15.4 Radiation / point mutations
+```
+cell.O++                          // per-cell mutation counter, wraps at 15
+if (cell.O == 15) {
+    cell.O = 0
+    if (rng.nextDouble() < ((Environment.c * dt) * 40.0 * 15.0) / 3.0) {
+        // pick up to 3 random genes; 1-in-5 chance each advances G counter
+        // switch (rng.nextInt(95)): case 0 = RGB jitter N(0, 0.15) clamped
+        // [0,1]; later cases mutate angles (mod 2pi), sizes, ranges...
+    }
+}
+```
+`Environment.c` is the radiation slider (0..1); Rust applies radiation
+mutations at division time with a tuned roll (`radiation * 0.45`); the
+95-case table maps to Rust's mutation handling within `Gene` ranges.
+
+### 15.5 Aging gate and NaN guards
+```
+if (Environment.v && cell.o > 240.0) cell.x = true   // old -> kill queue
+NaN guards: pos (b/c) or mass (w) NaN => cell.x = true
+```
+
+### 15.6 Renderer (OpenGL, class `n` + CellWorld draw passes)
+- Surface clear color: `(0.8, 0.8, 1.0, 1.0)` (light periwinkle surround);
+  per-frame clear uses `(0.125, 0.125, 0.125)` for the dish backdrop.
+- Ortho projection: `{2/w, 0, 0, 0, 0, 2/h, 0, 0, 0, 0, 1, 0,
+  -2*cx/w, -2*cy/h, 0, 1}` -- camera pan (`b`, `c`) and zoom (`d`) with
+  center-preserving zoom anchoring toward the pinch midpoint.
+- Pass order: bonds pass (blend SRC_ALPHA / ONE_MINUS_SRC_ALPHA, depth func
+  LESS, depth mask off) -> cell bodies (`CellWorld.d`) -> organelles /
+  effects (`CellWorld.c`) -> signal puffs (`CellWorld.e`). Cells drawn as
+  GL_TRIANGLES batches of 32766 vertices with per-cell attribute streams
+  (pos vec4 stride 16, extra vec2 stride 8, color vec4 stride 16).
+- Rust `app/render.rs` mirrors this: light surround, dark dish backdrop,
+  alpha-blended membranes (`Color32::from_rgba_unmultiplied`), organelles,
+  and animated flagellum tails after the body pass.

@@ -197,7 +197,8 @@ fn default_lump_size() -> usize {
     4
 }
 fn default_salinity() -> f32 {
-    0.5
+    // Original `Environment.n` legacy default (format version < 10): 0.3f.
+    0.3
 }
 fn default_light_amount() -> f32 {
     1.0
@@ -419,8 +420,11 @@ impl Substrate {
         density.max(0.0)
     }
 
-    /// Osmotic upkeep multiplier from salinity (low salinity costs extra upkeep; high salinity extends survival).
+    /// Osmotic upkeep multiplier from salinity (low salinity costs extra upkeep;
+    /// high salinity extends survival). Exact original law from the decompiled
+    /// metabolism switch: `(1.3857142857 - 1.2857142857 * salinity)`, which is
+    /// 1.0 at the original default salinity of 0.3.
     pub fn salinity_upkeep_factor(&self) -> f32 {
-        1.45 - self.salinity * 0.75
+        1.3857143 - self.salinity * 1.2857143
     }
 }

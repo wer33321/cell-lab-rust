@@ -521,7 +521,9 @@ mod tests {
 
         // The original Nitrocyte branch only fixes nitrates; it never gains its own energy.
         let mut dark_nitro = tuning_world(CellKind::Nitrocyte);
-        let salinity_mult = 1.45 - 0.75 * 0.5;
+        // Spec salinity law: 1.3857143 - 1.2857143 * salinity; at the original
+        // default (0.3) the factor is ~1.0 (neutral upkeep).
+        let salinity_mult = 1.3857143 - 1.2857143 * 0.3;
         let maintenance_only = 1.0 - 0.036 * salinity_mult * DT;
         dark_nitro.step();
         let mut sunlit_nitro = tuning_world(CellKind::Nitrocyte);
