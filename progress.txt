@@ -1,0 +1,3 @@
+# RALPH Runner Progress
+# Format: <storyId> | <status> | <timestamp> | <notes>
+US-001 | done | 2026-12-13 22:40:45 | Completed successfully

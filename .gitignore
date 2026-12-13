@@ -2,3 +2,6 @@
 *.experiment.json
 
 /target-dev/
+
+# RALPH Runner task state
+.ralph/
