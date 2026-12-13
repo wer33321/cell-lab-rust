@@ -4,6 +4,7 @@
 )]
 
 mod app;
+mod physics_test;
 
 use std::sync::{Arc, atomic::AtomicBool};
 
@@ -54,9 +55,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         );
         return Ok(());
     }
+    if args.iter().any(|arg| arg == "--physics-test") {
+        return physics_test::run();
+    }
     let ui_smoke = args.iter().any(|arg| arg == "--ui-smoke-test");
     if args.iter().any(|arg| arg != "--ui-smoke-test") {
-        return Err("Usage: cell-lab-rust [--smoke-test | --ui-smoke-test]".into());
+        return Err(
+            "Usage: cell-lab-rust [--smoke-test | --ui-smoke-test | --physics-test]".into(),
+        );
     }
     let rendered = Arc::new(AtomicBool::new(false));
     let report = Arc::clone(&rendered);

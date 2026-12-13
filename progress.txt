@@ -1,3 +1,7 @@
 # RALPH Runner Progress
 # Format: <storyId> | <status> | <timestamp> | <notes>
 US-001 | done | 2026-12-13 22:40:45 | Completed successfully
+US-002 | done | 2026-12-13 22:45:08 | Completed successfully
+US-003 | done | 2026-12-13 22:57:53 | Completed successfully
+US-004 | done | 2026-12-13 22:59:51 | Completed successfully
+US-005 | done | 2026-12-13 23:30:00 | Deterministic --physics-test harness: 4 scenarios, rust_telemetry.json per-tick logs, 24 PNG frames, all gates green

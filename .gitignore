@@ -5,3 +5,7 @@
 
 # RALPH Runner task state
 .ralph/
+
+# Physics-test harness artifacts
+rust_telemetry.json
+physics_frames/
