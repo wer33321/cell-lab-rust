@@ -1,7 +1,5 @@
-use crate::sim::genome::{
-    CellKind, Genome, LEGACY_MODE_COUNT, Mode, NeuroMode, SecretionKind, SenseTarget,
-};
-use crate::sim::substrate::{PhysicsModel, Substrate};
+use crate::sim::genome::{CellKind, Genome, Mode, NeuroMode, SecretionKind, SenseTarget};
+use crate::sim::substrate::Substrate;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::f32::consts::{PI, TAU};
@@ -201,19 +199,8 @@ impl World {
     }
 
     pub fn light_direction(&self) -> [f32; 2] {
-        if self.substrate.physics_model.is_legacy() {
-            return [0.0, -1.0];
-        }
         let (sin, cos) = self.light_phase.sin_cos();
         [-sin, -cos]
-    }
-
-    pub fn set_physics_model(&mut self, model: PhysicsModel) {
-        if self.substrate.physics_model != model {
-            self.substrate.physics_model = model;
-            self.food_cluster = None;
-            self.light_phase = 0.0;
-        }
     }
 
     pub fn total_food_mass(&self) -> f32 {
@@ -233,7 +220,6 @@ impl World {
             return Err("The dish diameter cannot be smaller than an existing cell.".into());
         }
         let resized = substrate.dish_diameter != self.substrate.dish_diameter;
-        self.set_physics_model(substrate.physics_model);
         self.substrate = substrate;
         if resized {
             self.food_cluster = None;
@@ -249,7 +235,7 @@ impl World {
                 }
             }
         }
-        if !self.substrate.mobile_food && !self.substrate.physics_model.is_legacy() {
+        if !self.substrate.mobile_food {
             for food in &mut self.food {
                 food.vel = [0.0; 2];
             }
@@ -271,8 +257,7 @@ impl World {
     }
 
     pub fn seed(&mut self, genome: &Genome, mode: usize, position: [f32; 2]) -> bool {
-        let angle = (!self.substrate.physics_model.is_legacy()).then_some(0.0);
-        self.seed_with_angle(genome, mode, position, angle)
+        self.seed_with_angle(genome, mode, position, Some(0.0))
     }
 
     pub fn seed_with_angle(
@@ -317,11 +302,7 @@ impl World {
     pub fn sprinkle(&mut self, genome: &Genome, mode: usize, count: usize) -> usize {
         let mut added = 0;
         let capacity = self.substrate.cell_capacity();
-        let attempts = if self.substrate.physics_model.is_legacy() {
-            capacity
-        } else {
-            capacity.saturating_sub(self.cells.len())
-        };
+        let attempts = capacity.saturating_sub(self.cells.len());
         for _ in 0..count.min(attempts) {
             let pos = self.random_position();
             added += usize::from(self.seed_with_angle(genome, mode, pos, None));
@@ -335,23 +316,6 @@ impl World {
             .food_capacity()
             .saturating_sub(self.food.len());
         let mut to_add = count.min(remaining);
-        if self.substrate.physics_model.is_legacy() {
-            while to_add > 0 {
-                let center = self.random_position();
-                let make_lump = self.substrate.nutrient_lumpiness > 0.01
-                    && self.random() < self.substrate.nutrient_lumpiness;
-                let cluster = if make_lump {
-                    self.substrate.nutrient_lump_size.min(to_add)
-                } else {
-                    1
-                };
-                for _ in 0..cluster {
-                    self.feed_particle(center, cluster > 1);
-                }
-                to_add -= cluster;
-            }
-            return;
-        }
         while to_add > 0 {
             if self.substrate.nutrient_lumpiness <= 0.01 {
                 self.food_cluster = None;
@@ -413,11 +377,7 @@ impl World {
         self.food.push(FoodParticle {
             pos,
             vel: [0.0; 2],
-            mass: if self.substrate.physics_model.is_legacy() {
-                mass.clamp(0.12, 1.5)
-            } else {
-                mass
-            },
+            mass,
             coating: self.substrate.nutrient_coating,
         });
     }
@@ -478,33 +438,19 @@ impl World {
     }
 
     pub(crate) fn step_with_limit(&mut self, cell_limit: usize) {
-        let legacy = self.substrate.physics_model.is_legacy();
-        advance_clock(&mut self.elapsed, &mut self.elapsed_correction, legacy);
+        advance_clock(&mut self.elapsed, &mut self.elapsed_correction);
         let dish_radius = self.radius();
         let food_limit = self.substrate.food_capacity();
         let cell_limit = cell_limit.min(self.substrate.cell_capacity());
-        if !legacy {
-            self.light_phase =
-                (self.light_phase + self.substrate.light_rotation * DT).rem_euclid(TAU);
-        }
+        self.light_phase = (self.light_phase + self.substrate.light_rotation * DT).rem_euclid(TAU);
         let light_direction = self.light_direction();
-        let near_bins = legacy.then_some(1);
-        let sense_bins = legacy.then_some(3);
 
         // 1. Food spawning
-        let chunk_size = if legacy {
-            self.substrate.nutrient_chunk_size.max(0.25)
-        } else {
-            self.substrate.nutrient_chunk_size
-        };
+        let chunk_size = self.substrate.nutrient_chunk_size;
         let rate_scale = self.substrate.nutrient_rate / chunk_size * 9.5;
         self.food_budget += rate_scale * DT;
         let additions = self.food_budget.floor() as usize;
-        self.food_budget = if legacy {
-            self.food_budget - additions as f32
-        } else {
-            self.food_budget.fract()
-        };
+        self.food_budget = self.food_budget.fract();
         if additions > 0 {
             self.feed(additions);
         }
@@ -525,9 +471,6 @@ impl World {
                         name: format!("Wild {}", kind_pick.name()),
                         ..Default::default()
                     };
-                    if self.substrate.physics_model.is_legacy() {
-                        g.modes.truncate(LEGACY_MODE_COUNT);
-                    }
                     g.modes[0] = Mode::with_kind(kind_pick);
                     g.modes[0].daughters = [0, 0];
                     g.modes[0].split_mass = 1.65;
@@ -604,7 +547,7 @@ impl World {
             // Photocyte shading from crowded neighbors
             let mut shade = 0.0;
             if mode.kind == CellKind::Photocyte {
-                for j in cell_grid.neighbors_within(pos, rad + max_radius + 5.0, near_bins) {
+                for j in cell_grid.neighbors_within(pos, rad + max_radius + 5.0) {
                     if i != j {
                         let d = distance(pos, snap_pos[j]);
                         let reach = rad + snap_rad[j] + 5.0;
@@ -628,7 +571,7 @@ impl World {
                 match mode.sense_target {
                     SenseTarget::Food => {
                         let mut sum = 0.0_f32;
-                        for fi in food_grid.neighbors_within(pos, range, sense_bins) {
+                        for fi in food_grid.neighbors_within(pos, range) {
                             let dvec = subtract(self.food[fi].pos, pos);
                             let d = length(dvec);
                             if d > 0.5 && d < range {
@@ -645,7 +588,7 @@ impl World {
                     }
                     SenseTarget::Cells => {
                         let mut sum = 0.0_f32;
-                        for j in cell_grid.neighbors_within(pos, range, sense_bins) {
+                        for j in cell_grid.neighbors_within(pos, range) {
                             if j != i && snap_strain[j] != strain {
                                 let dvec = subtract(snap_pos[j], pos);
                                 let d = length(dvec);
@@ -718,25 +661,17 @@ impl World {
             if mode.kind == CellKind::Phagocyte {
                 let reach =
                     (rad + 5.2 * self.substrate.cell_tuning.phagocyte_reach).min(dish_radius * 2.0);
-                for fi in food_grid.neighbors_within(pos, reach, near_bins) {
+                for fi in food_grid.neighbors_within(pos, reach) {
                     if !food_claimed[fi] && distance(self.food[fi].pos, pos) <= reach {
                         let coating = self.food[fi].coating;
-                        let digest = if legacy {
-                            (1.0 - coating * 0.92).max(0.06)
-                        } else if coating <= 0.001 {
-                            1.0
-                        } else {
+                        if coating > 0.001 {
                             continue;
-                        };
-                        if !legacy || coating < 0.75 || self.random() < 0.08 {
-                            food_gain += self.food[fi].mass
-                                * digest
-                                * 1.05
-                                * self.substrate.cell_tuning.digestion;
-                            food_claimed[fi] = true;
-                            eaten_food.push(fi);
-                            break;
                         }
+                        food_gain +=
+                            self.food[fi].mass * 1.05 * self.substrate.cell_tuning.digestion;
+                        food_claimed[fi] = true;
+                        eaten_food.push(fi);
+                        break;
                     }
                 }
             }
@@ -748,7 +683,7 @@ impl World {
                 let dir_sign = if self.cells[i].mirrored { -1.0 } else { 1.0 };
                 let strength =
                     mode.swim_force * 48.0 * dir_sign * self.substrate.cell_tuning.cilia_strength;
-                for fi in food_grid.neighbors_within(pos, sweep_r, near_bins) {
+                for fi in food_grid.neighbors_within(pos, sweep_r) {
                     let dv = subtract(self.food[fi].pos, pos);
                     let d = length(dv);
                     if d > 0.5 && d < sweep_r {
@@ -758,7 +693,7 @@ impl World {
                             .push((fi, [t[0] * strength * falloff, t[1] * strength * falloff]));
                     }
                 }
-                for j in cell_grid.neighbors_within(pos, sweep_r + max_radius, near_bins) {
+                for j in cell_grid.neighbors_within(pos, sweep_r + max_radius) {
                     if j != i {
                         let dv = subtract(snap_pos[j], pos);
                         let d = length(dv);
@@ -808,13 +743,8 @@ impl World {
             let mut mutate_last_child = false;
 
             let cell = &mut self.cells[i];
-            advance_clock(&mut cell.age, &mut cell.age_correction, legacy);
+            advance_clock(&mut cell.age, &mut cell.age_correction);
             cell.glow = (cell.glow - DT * 1.4).max(0.0);
-            if legacy {
-                for s in &mut cell.signals {
-                    *s *= (1.0 - 1.4 * DT).max(0.0);
-                }
-            }
 
             // Basal upkeep (includes cytoskeleton cost + salinity multiplier)
             let base_upkeep = match mode.kind {
@@ -859,11 +789,11 @@ impl World {
                     cell.mass += yield_rate * DT;
                 }
                 CellKind::Nitrocyte => {
+                    // Matches the original NITROCYTE case, which only fixes the substrate
+                    // nitrates; the cell itself gains no light, food, or "chemosynthesis" energy.
                     if nitrates_enabled {
                         nitrate_delta += 8.5 * DT * self.substrate.cell_tuning.nitrate_fixation;
                     }
-                    // Mild chemosynthesis keeps Nitrocytes viable in dark ecosystems
-                    cell.mass += 0.14 * DT * self.substrate.cell_tuning.nitrocyte_energy;
                 }
                 CellKind::Lipocyte => {
                     // Lipocytes retain energy very efficiently; cap higher
@@ -878,17 +808,9 @@ impl World {
                         let v =
                             (sensed_val * mode.signal_gain * self.substrate.cell_tuning.sensing)
                                 .clamp(-1.0, 1.0);
-                        if legacy {
-                            cell.signals[out] = cell.signals[out] * 0.55 + v * 0.45;
-                        } else if v != 0.0 {
+                        if v != 0.0 {
                             signal_sources.push((cell.id, out, v * 5.0));
                         }
-                    }
-                }
-                CellKind::Neurocyte if legacy => {
-                    if let Some(out) = mode.signal_out.index() {
-                        let emitted = neural_target(&mode, sig_in_val, elapsed, cell.phase);
-                        cell.signals[out] = cell.signals[out] * 0.4 + emitted * 0.6;
                     }
                 }
                 CellKind::Secrocyte => {
@@ -1090,7 +1012,7 @@ impl World {
                 0.0
             };
             let can_divide = cell.mass >= mode.split_mass
-                && (legacy || cell.age > 0.5 * self.substrate.cell_tuning.division_min_age)
+                && cell.age > 0.5 * self.substrate.cell_tuning.division_min_age
                 && children.len() < available
                 && (!nitrates_enabled || self.nitrates + nitrate_delta >= nitrate_cost);
 
@@ -1117,9 +1039,9 @@ impl World {
                 let r1 = cell.genome.modes[d1_mode].radius_for_mass(m1);
                 let r2 = cell.genome.modes[d2_mode].radius_for_mass(m2);
                 let gap = mode.adhesin_length * 8.5;
-                let separation = if legacy { r1 + r2 + gap } else { rad * 0.2 };
-                let offset1 = separation * if legacy { 0.5 } else { 1.0 - mode.split_ratio };
-                let offset2 = separation * if legacy { 0.5 } else { mode.split_ratio };
+                let separation = rad * 0.2;
+                let offset1 = separation * (1.0 - mode.split_ratio);
+                let offset2 = separation * mode.split_ratio;
                 let base_pos = cell.pos;
                 let parent_id = cell.id;
 
@@ -1156,13 +1078,10 @@ impl World {
                     base_pos[1] + axis_dir[1] * offset2,
                 ];
                 clamp_to_dish(&mut child, dish_radius);
-                if !legacy {
-                    let separation_speed =
-                        (r1 + r2) * 2.0 * self.substrate.cell_tuning.division_force;
-                    for (axis, direction) in axis_dir.iter().enumerate() {
-                        cell.vel[axis] -= direction * separation_speed * (1.0 - mode.split_ratio);
-                        child.vel[axis] += direction * separation_speed * mode.split_ratio;
-                    }
+                let separation_speed = (r1 + r2) * 2.0 * self.substrate.cell_tuning.division_force;
+                for (axis, direction) in axis_dir.iter().enumerate() {
+                    cell.vel[axis] -= direction * separation_speed * (1.0 - mode.split_ratio);
+                    child.vel[axis] += direction * separation_speed * mode.split_ratio;
                 }
 
                 let d1_max = cell.genome.modes[d1_mode].max_connections as usize;
@@ -1204,11 +1123,7 @@ impl World {
             if mutate_last_child && let Some(last) = children.last_mut() {
                 self.mutate_genome(&mut last.genome);
             }
-            self.nitrates = if legacy {
-                (self.nitrates + nitrate_delta).clamp(0.0, 1000.0)
-            } else {
-                (self.nitrates + nitrate_delta).max(0.0)
-            };
+            self.nitrates = (self.nitrates + nitrate_delta).max(0.0);
             if secrocyte_spawn_food && self.food.len() < food_limit {
                 let p = [
                     pos[0] + angle.cos() * (rad + 4.0),
@@ -1241,33 +1156,25 @@ impl World {
             }
         }
 
-        eaten_food.sort_unstable();
-        // v0.3 removed food first; preserving that order preserves old saved trajectories.
-        if legacy {
-            for &fi in eaten_food.iter().rev() {
-                self.food.swap_remove(fi);
-            }
-        }
         for (fi, push) in food_pushes {
             if fi < self.food.len() {
                 self.food[fi].vel[0] += push[0] * DT;
                 self.food[fi].vel[1] += push[1] * DT;
                 self.food[fi].pos[0] += push[0] * DT * 0.25;
                 self.food[fi].pos[1] += push[1] * DT * 0.25;
-                if !legacy {
-                    let max_r = (dish_radius - 3.0).max(0.0);
-                    let distance = length(self.food[fi].pos);
-                    if distance > max_r {
-                        self.food[fi].pos[0] *= max_r / distance;
-                        self.food[fi].pos[1] *= max_r / distance;
-                    }
+                let max_r = (dish_radius - 3.0).max(0.0);
+                let distance = length(self.food[fi].pos);
+                if distance > max_r {
+                    self.food[fi].pos[0] *= max_r / distance;
+                    self.food[fi].pos[1] *= max_r / distance;
                 }
             }
         }
-        if !legacy {
-            for fi in eaten_food.into_iter().rev() {
-                self.food.swap_remove(fi);
-            }
+        // Remove eaten particles after cilia impulses so pushed particles keep their identity.
+        // Sorted descending by index so each swap_remove stays within the shrinking vector.
+        eaten_food.sort_unstable();
+        for fi in eaten_food.into_iter().rev() {
+            self.food.swap_remove(fi);
         }
         for (ci, push) in cilia_cell_pushes {
             if ci < self.cells.len() {
@@ -1332,20 +1239,14 @@ impl World {
         self.births += children.len() as u64;
         self.cells.extend(children);
         self.bonds.extend(new_bonds);
-        let plume_capacity = if legacy && self.plumes.len() < 160 {
-            new_plumes.len()
-        } else {
-            160_usize.saturating_sub(self.plumes.len())
-        };
+        let plume_capacity = 160_usize.saturating_sub(self.plumes.len());
         self.plumes
             .extend(new_plumes.into_iter().take(plume_capacity));
 
         // 6. Contacts + Bonds
         self.resolve_contacts();
         self.resolve_bonds();
-        if !legacy {
-            self.step_signals(&signal_sources);
-        }
+        self.step_signals(&signal_sources);
 
         // 7. Death check (starvation or aging)
         let aging = self.substrate.cell_aging;
@@ -1446,7 +1347,6 @@ impl World {
 
     fn step_food_and_plumes(&mut self) {
         let dish_radius = self.radius();
-        let legacy = self.substrate.physics_model.is_legacy();
         // Plumes dissolve food coating and decay
         for pl in &mut self.plumes {
             pl.ttl -= DT;
@@ -1473,13 +1373,11 @@ impl World {
                     }
                 }
             }
-            if mobile || (legacy && (length(f.vel) > 0.05 || grav > 0.001)) {
-                if mobile {
-                    let swirl_x = ((f.pos[1] * 0.025 + t * 0.6).sin()) * 22.0;
-                    let swirl_y = ((f.pos[0] * 0.025 - t * 0.5).cos()) * 22.0;
-                    f.vel[0] += swirl_x * DT;
-                    f.vel[1] += swirl_y * DT;
-                }
+            if mobile {
+                let swirl_x = ((f.pos[1] * 0.025 + t * 0.6).sin()) * 22.0;
+                let swirl_y = ((f.pos[0] * 0.025 - t * 0.5).cos()) * 22.0;
+                f.vel[0] += swirl_x * DT;
+                f.vel[1] += swirl_y * DT;
                 if grav > 0.001 {
                     f.vel[1] += grav * 26.0 * DT;
                 }
@@ -1495,7 +1393,7 @@ impl World {
                     f.vel[0] *= -0.4;
                     f.vel[1] *= -0.4;
                 }
-            } else if !legacy {
+            } else {
                 f.vel = [0.0; 2];
             }
         }
@@ -1544,10 +1442,8 @@ impl World {
 
     pub fn resolve_contacts(&mut self) {
         let dish_radius = self.radius();
-        let legacy = self.substrate.physics_model.is_legacy();
         let grid = SpatialGrid::new(&self.cells, dish_radius);
         let max_radius = self.cells.iter().map(Cell::radius).fold(0.0_f32, f32::max);
-        let near_bins = self.substrate.physics_model.is_legacy().then_some(1);
         let id_to_idx: HashMap<u64, usize> = self
             .cells
             .iter()
@@ -1579,11 +1475,7 @@ impl World {
 
         let mut glue_bonds = Vec::new();
         for i in 0..self.cells.len() {
-            for j in grid.neighbors_within(
-                self.cells[i].pos,
-                self.cells[i].radius() + max_radius,
-                near_bins,
-            ) {
+            for j in grid.neighbors_within(self.cells[i].pos, self.cells[i].radius() + max_radius) {
                 if j <= i {
                     continue;
                 }
@@ -1603,20 +1495,9 @@ impl World {
                     } else {
                         [1.0, 0.0]
                     };
-                    // Cytoskeleton weights how strongly each cell resists being compressed
-                    let ca = a.mode_ref().cytoskeleton;
-                    let cb = b.mode_ref().cytoskeleton;
-                    let sum_c = (ca + cb).max(0.1);
-                    let wa = if legacy {
-                        cb / sum_c
-                    } else {
-                        b.mass / (a.mass + b.mass).max(0.0001)
-                    };
-                    let wb = if legacy {
-                        ca / sum_c
-                    } else {
-                        a.mass / (a.mass + b.mass).max(0.0001)
-                    };
+                    // Lighter cells are displaced more during compression.
+                    let wa = b.mass / (a.mass + b.mass).max(0.0001);
+                    let wb = a.mass / (a.mass + b.mass).max(0.0001);
                     let overlap = (contact - dist) * 0.85;
                     a.pos[0] -= normal[0] * overlap * wa;
                     a.pos[1] -= normal[1] * overlap * wa;
@@ -1708,7 +1589,6 @@ impl World {
             return;
         }
         let dish_radius = self.radius();
-        let legacy = self.substrate.physics_model.is_legacy();
         let indices: HashMap<u64, usize> = self
             .cells
             .iter()
@@ -1734,16 +1614,8 @@ impl World {
             let (left, right) = self.cells.split_at_mut(j);
             let a = &mut left[i];
             let b = &mut right[0];
-            let wa = if legacy {
-                0.5
-            } else {
-                b.mass / (a.mass + b.mass).max(0.0001)
-            };
-            let wb = if legacy {
-                0.5
-            } else {
-                a.mass / (a.mass + b.mass).max(0.0001)
-            };
+            let wa = b.mass / (a.mass + b.mass).max(0.0001);
+            let wb = a.mass / (a.mass + b.mass).max(0.0001);
             let ma = a.mode_ref().clone();
             let mb = b.mode_ref().clone();
 
@@ -1793,11 +1665,7 @@ impl World {
             b.pos[1] -= dir[1] * corr * wb;
 
             // Velocity coupling across adhesin (prevents jitter, lets Flagellocytes tow!)
-            let v_avg = if legacy {
-                [(a.vel[0] + b.vel[0]) * 0.5, (a.vel[1] + b.vel[1]) * 0.5]
-            } else {
-                [a.vel[0] * wb + b.vel[0] * wa, a.vel[1] * wb + b.vel[1] * wa]
-            };
+            let v_avg = [a.vel[0] * wb + b.vel[0] * wa, a.vel[1] * wb + b.vel[1] * wa];
             let v_couple = ((0.14 + bond.stiffness * 0.12)
                 * self.substrate.cell_tuning.bond_stiffness)
                 .min(0.95);
@@ -1823,8 +1691,8 @@ impl World {
 
                 let tang = [-dir[1], dir[0]];
                 let shift = ((err_a + err_b) * 0.5 * k_ang * 0.12 * dist).clamp(-2.5, 2.5);
-                let shift_a = if legacy { shift } else { shift * 2.0 * wa };
-                let shift_b = if legacy { shift } else { shift * 2.0 * wb };
+                let shift_a = shift * 2.0 * wa;
+                let shift_b = shift * 2.0 * wb;
                 a.pos[0] += tang[0] * shift_a;
                 a.pos[1] += tang[1] * shift_a;
                 b.pos[0] -= tang[0] * shift_b;
@@ -1851,15 +1719,6 @@ impl World {
             let flow = raw_flow.clamp(-b.mass * 0.25, a.mass * 0.25);
             a.mass -= flow;
             b.mass += flow;
-
-            // 4. Chemical signal diffusion (S1..S4) across adhesin
-            if self.substrate.physics_model.is_legacy() {
-                for ch in 0..4 {
-                    let diff = (a.signals[ch] - b.signals[ch]) * 0.32;
-                    a.signals[ch] -= diff;
-                    b.signals[ch] += diff;
-                }
-            }
 
             clamp_to_dish(a, dish_radius);
             clamp_to_dish(b, dish_radius);
@@ -1927,17 +1786,12 @@ fn clamp_to_dish(cell: &mut Cell, dish_radius: f32) {
     }
 }
 
-fn advance_clock(value: &mut f32, correction: &mut f32, legacy: bool) {
-    if legacy {
-        *value += DT;
-        *correction = 0.0;
-    } else {
-        // Retain sub-ULP increments when a long-running clock outgrows a single timestep.
-        let increment = DT - *correction;
-        let next = *value + increment;
-        *correction = (next - *value) - increment;
-        *value = next;
-    }
+fn advance_clock(value: &mut f32, correction: &mut f32) {
+    // Retain sub-ULP increments when a long-running clock outgrows a single timestep.
+    let increment = DT - *correction;
+    let next = *value + increment;
+    *correction = (next - *value) - increment;
+    *value = next;
 }
 
 pub fn wrap_angle(mut a: f32) -> f32 {
@@ -2015,24 +1869,11 @@ impl SpatialGrid {
         (axis(pos[0]), axis(pos[1]))
     }
 
-    fn neighbors_within(
-        &self,
-        pos: [f32; 2],
-        radius: f32,
-        legacy_bins: Option<usize>,
-    ) -> impl Iterator<Item = usize> + '_ {
-        let ((x0, y0), (x1, y1)) = if let Some(r) = legacy_bins {
-            let (x, y) = Self::coords(pos, self.radius);
-            (
-                (x.saturating_sub(r), y.saturating_sub(r)),
-                ((x + r).min(GRID_WIDTH - 1), (y + r).min(GRID_WIDTH - 1)),
-            )
-        } else {
-            (
-                Self::coords([pos[0] - radius, pos[1] - radius], self.radius),
-                Self::coords([pos[0] + radius, pos[1] + radius], self.radius),
-            )
-        };
+    fn neighbors_within(&self, pos: [f32; 2], radius: f32) -> impl Iterator<Item = usize> + '_ {
+        let ((x0, y0), (x1, y1)) = (
+            Self::coords([pos[0] - radius, pos[1] - radius], self.radius),
+            Self::coords([pos[0] + radius, pos[1] + radius], self.radius),
+        );
         (y0..=y1).flat_map(move |row| {
             let start = self.offsets[row * GRID_WIDTH + x0];
             let end = self.offsets[row * GRID_WIDTH + x1 + 1];

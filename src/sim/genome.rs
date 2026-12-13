@@ -82,7 +82,7 @@ impl CellKind {
                 "Harvests illumination into metabolic mass; crowded neighbors cast shade."
             }
             Self::Phagocyte => {
-                "Ingests nutrient particles on contact. In Calibrated physics, coatings must first dissolve."
+                "Ingests nutrient particles on contact. Coated particles must be dissolved by a lipase Secrocyte first."
             }
             Self::Flagellocyte => {
                 "Drives forward thrust with a whipping flagellum, optionally modulated by signals."
@@ -94,7 +94,7 @@ impl CellKind {
                 "Armors itself and directly adhesin-bonded neighbors against predation and viral injection."
             }
             Self::Lipocyte => {
-                "Low-upkeep energy reservoir that supplies bonded partners. In Calibrated physics, its bonds do not conduct chemical signals."
+                "Low-upkeep energy reservoir that supplies bonded partners. Its bonds do not conduct chemical signals."
             }
             Self::Buoyocyte => {
                 "Holds an internal fluid vacuole of tunable density to float or sink under gravity."
@@ -106,7 +106,7 @@ impl CellKind {
                 "Transfers a copy of its genome into unshielded cells of other strains on contact."
             }
             Self::Nitrocyte => {
-                "Fixes nitrogen into substrate nitrates for growth and secretion, with slow baseline synthesis."
+                "Fixes nitrogen into substrate nitrates (usable by divisions and Secrocytes). It gains no energy of its own, so pair it with feeders."
             }
             Self::Myocyte => {
                 "Muscle cell that contracts, extends, and bends adhesin joints in response to signals."

@@ -1,6 +1,6 @@
 use crate::sim::genome::Genome;
-use crate::sim::substrate::{PhysicsModel, Substrate};
-use crate::sim::world::{CELL_LIMIT, DT, World};
+use crate::sim::substrate::Substrate;
+use crate::sim::world::{DT, World};
 
 pub const PREVIEW_MAX_CELLS: usize = 44;
 pub const PREVIEW_TOTAL_STEPS: usize = 420;
@@ -9,24 +9,15 @@ pub const PREVIEW_TOTAL_STEPS: usize = 420;
 /// All cells receive generous uniform growth energy so multicellular layouts can be
 /// inspected cleanly at any point on the timeline (0.0..=1.0), regardless of cell type.
 pub fn simulate_preview(genome: &Genome, timeline: f32) -> World {
-    simulate_preview_with_physics(genome, timeline, PhysicsModel::Calibrated)
-}
-
-pub fn simulate_preview_with_physics(
-    genome: &Genome,
-    timeline: f32,
-    physics_model: PhysicsModel,
-) -> World {
-    let mut world = initial_preview(genome, physics_model);
+    let mut world = initial_preview(genome);
     for _ in 0..timeline_step(timeline) {
         advance_preview(&mut world);
     }
     world
 }
 
-fn initial_preview(genome: &Genome, physics_model: PhysicsModel) -> World {
+fn initial_preview(genome: &Genome) -> World {
     let mut sub = Substrate {
-        physics_model,
         light_amount: 1.8,
         light_range: 1.0,
         nutrient_rate: 0.0,
@@ -38,12 +29,8 @@ fn initial_preview(genome: &Genome, physics_model: PhysicsModel) -> World {
     };
     sub.name = "Preview".into();
     let mut world = World::from_substrate(sub);
-    let angle = if physics_model.is_legacy() {
-        -std::f32::consts::FRAC_PI_2
-    } else {
-        0.0
-    };
-    world.seed_with_angle(genome, genome.initial_mode, [0.0, 0.0], Some(angle));
+    // Preview organisms face right, matching synthesis on a real plate.
+    world.seed_with_angle(genome, genome.initial_mode, [0.0, 0.0], Some(0.0));
     world
 }
 
@@ -63,11 +50,7 @@ fn advance_preview(world: &mut World) {
             }
         }
     }
-    world.step_with_limit(if world.substrate.physics_model.is_legacy() {
-        CELL_LIMIT
-    } else {
-        PREVIEW_MAX_CELLS
-    });
+    world.step_with_limit(PREVIEW_MAX_CELLS);
     if world.cells.len() >= PREVIEW_MAX_CELLS {
         // Let bonds settle smoothly without spawning further cells
         for cell in &mut world.cells {
@@ -87,23 +70,9 @@ pub struct DevelopmentPreview {
 
 impl DevelopmentPreview {
     pub fn seek(&mut self, genome: &Genome, timeline: f32) -> &World {
-        self.seek_with_physics(genome, timeline, PhysicsModel::Calibrated)
-    }
-
-    pub fn seek_with_physics(
-        &mut self,
-        genome: &Genome,
-        timeline: f32,
-        physics_model: PhysicsModel,
-    ) -> &World {
         let target = timeline_step(timeline);
-        if self.genome.as_ref() != Some(genome)
-            || self
-                .world
-                .as_ref()
-                .is_none_or(|world| world.substrate.physics_model != physics_model)
-        {
-            let initial = initial_preview(genome, physics_model);
+        if self.genome.as_ref() != Some(genome) {
+            let initial = initial_preview(genome);
             self.checkpoints.clear();
             self.checkpoints.push((0, initial.clone()));
             self.world = Some(initial);

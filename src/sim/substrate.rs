@@ -37,7 +37,6 @@ pub struct CellTuning {
     pub infection_cost: f32,
     pub virocyte_energy: f32,
     pub nitrate_fixation: f32,
-    pub nitrocyte_energy: f32,
     pub sensing: f32,
     pub sensing_range: f32,
     pub signal_decay: f32,
@@ -90,7 +89,6 @@ impl Default for CellTuning {
             infection_cost: 1.0,
             virocyte_energy: 1.0,
             nitrate_fixation: 1.0,
-            nitrocyte_energy: 1.0,
             sensing: 1.0,
             sensing_range: 1.0,
             signal_decay: 1.0,
@@ -150,7 +148,6 @@ impl CellTuning {
                 self.infection_cost,
                 self.virocyte_energy,
                 self.nitrate_fixation,
-                self.nitrocyte_energy,
                 self.sensing,
                 self.sensing_range,
                 self.signal_decay,
@@ -172,30 +169,6 @@ impl CellTuning {
             ]
             .into_iter()
             .all(valid)
-    }
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum PhysicsModel {
-    // Missing metadata in older saves must not opt into new dynamics.
-    #[default]
-    LegacyV03,
-    Calibrated,
-}
-
-impl PhysicsModel {
-    pub const ALL: [Self; 2] = [Self::LegacyV03, Self::Calibrated];
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::LegacyV03 => "Legacy v0.3",
-            Self::Calibrated => "Calibrated",
-        }
-    }
-
-    pub fn is_legacy(self) -> bool {
-        self == Self::LegacyV03
     }
 }
 
@@ -256,8 +229,6 @@ fn default_dish_diameter() -> f32 {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Substrate {
-    #[serde(default)]
-    pub physics_model: PhysicsModel,
     #[serde(default = "default_name")]
     pub name: String,
     #[serde(default)]
@@ -321,7 +292,6 @@ pub struct Substrate {
 impl Default for Substrate {
     fn default() -> Self {
         Self {
-            physics_model: PhysicsModel::Calibrated,
             name: default_name(),
             contamination: false,
             kill_at_edge: false,
@@ -427,17 +397,6 @@ impl Substrate {
 
     /// The direction is a unit vector from the dish center toward the light source.
     pub fn light_at_direction(&self, pos: [f32; 2], dish_radius: f32, direction: [f32; 2]) -> f32 {
-        if self.physics_model.is_legacy() {
-            if self.light_amount <= 0.0001 {
-                return 0.0;
-            }
-            if self.light_range >= 0.99 {
-                return self.light_amount;
-            }
-            let depth = ((pos[1] + dish_radius) / (2.0 * dish_radius)).clamp(0.0, 1.0);
-            let reach = self.light_range.max(0.1);
-            return self.light_amount * (1.0 - depth / reach).clamp(0.0, 1.0).powf(0.85);
-        }
         if self.light_amount == 0.0 || self.light_range == 0.0 {
             return 0.0;
         }
@@ -457,11 +416,7 @@ impl Substrate {
     pub fn density_at(&self, pos: [f32; 2], dish_radius: f32) -> f32 {
         let depth = ((pos[1] + dish_radius) / (2.0 * dish_radius)).clamp(0.0, 1.0);
         let density = self.density + (depth - 0.5) * self.density_gradient;
-        if self.physics_model.is_legacy() {
-            density.clamp(0.0, 1.5)
-        } else {
-            density.max(0.0)
-        }
+        density.max(0.0)
     }
 
     /// Osmotic upkeep multiplier from salinity (low salinity costs extra upkeep; high salinity extends survival).

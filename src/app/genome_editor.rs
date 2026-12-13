@@ -4,8 +4,8 @@ use crate::app::theme::{
     green_divider, help_label, parameter_controls, parameter_slider, zoom_at,
 };
 use cell_lab_rust::sim::{
-    CellKind, DevelopmentPreview, Genome, MODE_COUNT, NeuroMode, PhysicsModel, Profile,
-    SecretionKind, SenseTarget, SignalChannel, snap_angle, snap_unit,
+    CellKind, DevelopmentPreview, Genome, MODE_COUNT, NeuroMode, Profile, SecretionKind,
+    SenseTarget, SignalChannel, snap_angle, snap_unit,
 };
 use eframe::egui::{self, Color32, RichText, Sense, Stroke, Vec2};
 use std::collections::VecDeque;
@@ -22,7 +22,6 @@ pub struct GenomeEditorState {
     pub load_popup_open: bool,
     pub save_popup_open: bool,
     pending_delete: Option<(usize, String)>,
-    pub physics_model: PhysicsModel,
     preview: DevelopmentPreview,
     fit_requested: bool,
 }
@@ -40,7 +39,6 @@ impl Default for GenomeEditorState {
             load_popup_open: false,
             save_popup_open: false,
             pending_delete: None,
-            physics_model: PhysicsModel::Calibrated,
             preview: DevelopmentPreview::default(),
             fit_requested: true,
         }
@@ -282,9 +280,7 @@ impl GenomeEditorState {
         }
 
         let show_labels = self.show_mode_labels;
-        let preview = self
-            .preview
-            .seek_with_physics(genome, self.timeline, self.physics_model);
+        let preview = self.preview.seek(genome, self.timeline);
         let cell_count = preview.cells.len();
         let bond_count = preview.bonds.len();
         let painter = ui.painter_at(canvas_rect);
@@ -469,7 +465,7 @@ impl GenomeEditorState {
         });
         if genome.modes.len() < MODE_COUNT {
             ui.horizontal(|ui| {
-                ui.label(RichText::new("Legacy 20-mode genome").color(TEXT_MUTED).size(12.0));
+                ui.label(RichText::new("20-mode genome (older save)").color(TEXT_MUTED).size(12.0));
                 if ui
                     .button("Expand to 40 modes")
                     .on_hover_text("Adds unused modes to the editor genome. Existing cells are unchanged. New seeds have a larger set of possible mutation targets.")
@@ -495,7 +491,7 @@ impl GenomeEditorState {
                     ui,
                     "Make adhesin:",
                     "Make adhesin",
-                    "When checked, dividing cells glue their daughters together. Bonds share nutrients and mechanical forces. In Calibrated physics, chemical signals travel only through bonds without a Lipocyte.",
+                    "When checked, dividing cells glue their daughters together. Bonds share nutrients and mechanical forces. Chemical signals travel only through bonds without a Lipocyte.",
                     help_popup,
                 );
                 ui.checkbox(&mut m.make_adhesin, "");
@@ -1094,7 +1090,7 @@ fn channel_row(
                     ui,
                     label,
                     "Signal substance channel",
-                    "Four signed chemical channels (S1-S4) coordinate muscles, flagella, neurocytes, and stemocytes. Calibrated signals decay and diffuse over simulation time; Lipocytes block their passage. Legacy physics retains the earlier response.",
+                    "Four signed chemical channels (S1-S4) coordinate muscles, flagella, neurocytes, and stemocytes. Signals decay and diffuse over simulation time; Lipocytes block their passage.",
                     popup,
                 );
             },

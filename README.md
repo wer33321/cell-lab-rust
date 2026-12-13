@@ -27,7 +27,7 @@ Linux and macOS are not yet verified.
 ## Gameplay & Features
 
 - **Main Menu**:
-  - **Challenges**: 3 guided tutorials + 9 original ecological/engineering challenges
+  - **Challenges**: 3 guided tutorials + 8 original ecological/engineering challenges
     with progressive cell-type unlocks persisted in `%LOCALAPPDATA%\CellLabRust\profile.json`.
   - **Experiments**: Create standard or **Advanced Plates** (gravity, medium density,
     density gradient, nitrates cycle, light range and rotation, coated nutrients) and
@@ -56,7 +56,7 @@ Linux and macOS are not yet verified.
 - **40-Mode Genome Editor with Live Development Preview**:
   - Deterministic split-screen organism preview with a scrubbable timeline slider,
     split-mass ring, dashed split plane, heading arrows, and pan/zoom.
-    The preview starts at the first cell, faces right in Calibrated mode, caches development checkpoints
+    The preview starts at the first cell, faces right, caches development checkpoints
     for responsive seeking, and has a real fit-to-organism control. Click a preview
     cell to select its mode.
   - Per-mode controls: `Make adhesin`, `Prioritize` (starvation protection), `Initial`
@@ -98,7 +98,7 @@ Linux and macOS are not yet verified.
   signal steering, and swimming energy; Ciliocyte sweep force, reaction thrust,
   and reach; buoyancy force), **Energy, feeding & predation** (Photocyte energy
   and shading, Phagocyte food yield and reach, Devorocyte attack and absorption,
-  Keratinocyte armor, Nitrocyte fixation and energy), **Adhesin, muscles & glue**
+  Keratinocyte armor, Nitrocyte fixation), **Adhesin, muscles & glue**
   (spring stiffness, break stretch, nutrient sharing, Lipocyte sharing bonus,
   Myocyte contraction and rhythm speed, Glueocyte bond stiffness), and
   **Signals, virus & secretions** (Senseocyte/Stereocyte gain and range, signal
@@ -111,8 +111,6 @@ Linux and macOS are not yet verified.
   whether food is consumed; infection probability is capped at 100%.
   Changes apply immediately to all cells on the plate and are saved with it.
   **Reset cell settings to defaults** restores every multiplier to 1x.
-  Legacy physics does not use a division separation impulse, maturation wait,
-  or calibrated signal solver; its other tunings work when explicitly changed.
   Challenge tuning is locked, and the genome development preview uses default tuning.
 - **Custom Speed and Superspeed**: A custom positive multiplier can exceed the
   presets. **Superspeed** runs unthrottled on a background simulation thread,
@@ -120,7 +118,7 @@ Linux and macOS are not yet verified.
   Simulation advances independently of the display FPS, including at **1 FPS**.
   Pausing, live edits, saving, resetting and challenge checks use the authoritative
   world; the worker stops on pause, leaving a plate, and closing the application.
-  Calibrated elapsed-time and cell-age counters retain rounding corrections so
+  Elapsed-time and cell-age counters retain rounding corrections so
   long accelerated runs do not stall when a timestep becomes smaller than the
   clock's floating-point precision. These corrections survive save/load.
 - **Settings**: The main-menu Settings button, Dish menu and live panel expose
@@ -151,22 +149,19 @@ project uses its own validated JSON format.
 
 ### Physics compatibility
 
-New plates use **Calibrated** physics. Saves without physics metadata load as
-**Legacy v0.3**, preserving the published engine's nutrient generation, digestion,
-division placement, sensing, random sequence, and fixed light field. Legacy previews
-also retain their original upward orientation and population-cap behavior.
+Earlier versions of this project offered a **Legacy v0.3** physics model that
+reproduced the then-published engine's trajectories. That model has been retired:
+every plate now runs the single, original-inspired dynamics described below, so
+the game stays as close to Cell Lab as the evidence allows.
 
-The Substrate and Advanced Plate screens expose the choice explicitly. Changing
-models keeps the organisms and settings, but resets the light phase and pending
-nutrient cluster; subsequent trajectories can differ. Light rotation is unavailable
-in Legacy mode. Challenge physics cannot be changed during play. Genomes alone do
-not select physics: synthesized cells and editor previews use the plate's model.
-Format v5 saves retain the selected model, count limits, dish diameter and cell
-tuning; formats v1-v4 remain readable with default tuning. With default tuning,
-Legacy preserves the recorded v0.3 dynamics; changing a multiplier intentionally
-changes them. Older versions of this game cannot read v5 saves.
+Saving and loading remains compatible. Old saves (formats v1-v5) keep their
+organisms, genomes and settings; the retired `physics_model` field and missing
+light-state metadata are simply ignored, and the plate simulates with the current
+rules. Format v5 saves also keep count limits, dish diameter and cell tuning.
+Changing a tuning multiplier intentionally changes trajectories. Older versions
+of this game cannot read v5 saves.
 
-### Simulation refinements (Calibrated)
+### Simulation refinements
 
 - Nutrient chunk size changes particle frequency without changing the configured
   mass supply. Lumps persist across individual emission ticks and save/load.
@@ -176,9 +171,11 @@ changes them. Older versions of this game cannot read v5 saves.
   mass-weighted separation impulses instead of appearing at their final spacing.
   Contact and bond corrections preserve their mass-weighted center.
 - Cells must be older than 0.5 simulated seconds before dividing; each daughter
-  starts that maturation period again. Legacy keeps its immediate-division behavior.
+  starts that maturation period again.
 - With Mobile food disabled, ambient gravity, drift and residual velocity do not
-  move food; active Ciliocyte pushes still work. Legacy retains its recorded rules.
+  move food; active Ciliocyte pushes still work.
+- Nitrocytes only fix substrate nitrates. Like the original game, they gain no
+  energy of their own and must be paired with feeders or bonded nutrient sharing.
 - Food/cell neighbourhoods cover the full requested sensing or interaction radius,
   including across spatial-grid boundaries.
 - Cilia impulses are applied before consumed particles are removed, so they cannot
@@ -247,7 +244,13 @@ ADB runtime observation on Windows Subsystem for Android:
 - Division inspection
   `ev_1d2403b9e33c336847437c805d7a173498e03e950087c4602d96a23a71b8fe93`,
   corroborated by a focused static bytecode read, establishes the strict 0.5-second
-  minimum age. Tests cover the boundary, daughter maturation, and the Legacy exception.
+  minimum age. Tests cover the boundary and daughter maturation.
+- Nitrocyte inspection `ev_7a6583c4312737a1409f89f62fe71d9ad024e74dfa1dd15a45babaf46446194c`
+  (`CellWorld.g(double)`) and the cell-type statics
+  `ev_4c121e618ac72fa9e219c24b60b10c64ba243800ba169d72bc52ae64a2260696` show the
+  original NITROCYTE case only tops up a nutrient value; Photocytes are the only
+  type with a light-energy term. A closed-form test checks that a Nitrocyte loses
+  exactly its upkeep and gains nothing from light.
 
 **Fidelity status:** The observed interaction conventions above are implemented and
 regression-tested. Numerical equivalence of the original's growth rates, force laws,
@@ -255,7 +258,7 @@ programmable signal functions, remaining slider mappings, and temperature multip
 established. Signal transport follows the static-derived kinetics, but the current
 Steady/Oscillator/Amplifier/Inverter controls are not the original function editor.
 The APK also declares a Gamete type, which this build does not yet
-implement. The 12 challenges remain original content. No overall "95% accuracy"
+implement. The 11 challenges remain original content. No overall "95% accuracy"
 claim is made; matching a feature list or passing this project's tests is not proof
 of that level of equivalence to the Android game.
 
@@ -294,36 +297,37 @@ seconds plus JSON save/load round-trip validation. The native UI smoke test open
 real window, captures an egui framebuffer, checks dimensions, and exits cleanly.
 Set `CELL_LAB_UI_DUMP` to a local output directory to additionally capture the
 Microscope, Genome, Substrate, 960x640 editor displaying M40, 1,200-cell dish, rotating light field,
-Legacy physics controls, menu, live controls with Superspeed at 1 FPS, Settings,
+Field guide, menu, live controls with Superspeed at 1 FPS, Settings,
 Save Genome, Load Genome, and Advanced Plate dialogs as thirteen PPM
 images. Every requested capture must succeed, and write errors fail the check.
 
-The 59 automated Windows tests cover mitosis and daughter modes, priority-weighted nutrient
+The 56 automated Windows tests cover mitosis and daughter modes, priority-weighted nutrient
 equilibrium, mirrored handedness, Keratinocyte neighbor shielding, coated-food
 lipase dissolution, Stereocyte directional gradients, Ciliocyte tangential sweeping,
 Genome Preview development, population and dish-boundary invariants, deterministic
-save/load (including legacy type-name aliases), invalid save rejection, all 12
+save/load (including legacy type-name aliases and the ignored retired physics key),
+invalid save rejection, all 11
 challenges within the 8-seed budget, disk save replacement, and sustained challenge
 timing with gene unlocks, passive-editor precision, small-window slider bounds,
 cursor-anchored zoom, pause/resume speed, frozen new plates, full-radius sensing,
 particle identity during cilia impulses, unequal-division mass centering, nutrient
-rate/cluster invariants, deterministic cached preview seeking, calibrated light-field
-samples, rotation, model switching, and legacy saves without physics/illumination
-metadata, M40 development/save-load, and preservation of 20-mode genomes and their
-mutation bounds, signal kinetics, Lipocyte insulation, and symmetric signal networks.
-They also check per-type upkeep and cell abilities, adjustable division force/cost,
+rate/cluster invariants, deterministic cached preview seeking, light-field
+samples, rotation, and old saves without light metadata, M40 development/save-load,
+and preservation of 20-mode genomes and their mutation bounds, signal kinetics,
+Lipocyte insulation, and symmetric signal networks.
+They also check per-type upkeep and cell abilities, the Nitrocyte no-energy rule,
+adjustable division force/cost,
 live-worker edits, tuning validation and save compatibility, and the tuning UI.
 Additional regressions reproduce immobile-food gravity and missing split impulses,
 exercise configurable/unlimited bounds and save/load after resizing, click deletion
 and confirmation in both genome dialogs, verify persistence rollback on errors,
 and check background progression, long-run clock/age continuation after save/load,
 low-FPS pause/save/load, per-step challenge tracking, persistent display settings,
-advanced physics selection without stale main-selector overrides, and Microscope
+and Microscope
 `Max Food` filling up to finite limits while guarding unlimited plates and challenges.
-A Windows x64 MSVC regression test checks full-state fingerprints from an
-independent build of published v0.3 (`07618f1`): three scenarios at four checkpoints
-and three preview timelines. All 15 normalized JSON snapshots were also compared
-byte-for-byte. This establishes those legacy trajectories, not equivalence to Android.
+Earlier releases locked published v0.3 trajectories with byte-level fingerprints;
+that Legacy model was retired in v0.6.2 in favor of the single original-inspired
+physics, so those fingerprints no longer apply.
 The benchmark reports seven-run median step time for sparse, dense, and mixed
 populations, plus direct and cached timeline sweeps. Run it without concurrent
 builds or GUI tests; timings are machine-dependent and do not measure GPU frame rate.

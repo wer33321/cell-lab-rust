@@ -34,12 +34,11 @@ pub enum Challenge {
     LivingArmor,
     AdhesiveReef,
     StrainConversion,
-    CoatedSpores,
     NeuromuscularPulse,
 }
 
 impl Challenge {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 11] = [
         Self::SunlitBloom,
         Self::DarkForaging,
         Self::BondedSwimmers,
@@ -50,7 +49,6 @@ impl Challenge {
         Self::LivingArmor,
         Self::AdhesiveReef,
         Self::StrainConversion,
-        Self::CoatedSpores,
         Self::NeuromuscularPulse,
     ];
 
@@ -66,7 +64,6 @@ impl Challenge {
             Self::LivingArmor => "living_armor",
             Self::AdhesiveReef => "adhesive_reef",
             Self::StrainConversion => "strain_conversion",
-            Self::CoatedSpores => "coated_spores",
             Self::NeuromuscularPulse => "neuromuscular_pulse",
         }
     }
@@ -79,9 +76,7 @@ impl Challenge {
             | Self::TrophicCascade
             | Self::LivingArmor
             | Self::AdhesiveReef => Difficulty::Medium,
-            Self::StrainConversion | Self::CoatedSpores | Self::NeuromuscularPulse => {
-                Difficulty::Hard
-            }
+            Self::StrainConversion | Self::NeuromuscularPulse => Difficulty::Hard,
         }
     }
 
@@ -97,8 +92,7 @@ impl Challenge {
             Self::LivingArmor => "5. Living Armor",
             Self::AdhesiveReef => "6. Adhesive Reef",
             Self::StrainConversion => "7. Strain Conversion",
-            Self::CoatedSpores => "8. Coated Spores",
-            Self::NeuromuscularPulse => "9. Neuromuscular Pulse",
+            Self::NeuromuscularPulse => "8. Neuromuscular Pulse",
         }
     }
 
@@ -133,9 +127,6 @@ impl Challenge {
             }
             Self::StrainConversion => {
                 "Thirty resident Photocytes thrive here. Deploy Virocytes to convert and sustain at least 25 Virocytes."
-            }
-            Self::CoatedSpores => {
-                "Dark, nitrate-limited dish with coated food particles. Combine Phagocytes, coating-dissolver Secrocytes, and Nitrocytes to sustain 14 cells and 3 Secrocytes."
             }
             Self::NeuromuscularPulse => {
                 "Coordinate Neurocyte rhythms with Myocytes and Ciliocytes in sunlit water. Sustain 25 cells, 4 Myocytes, and 4 Ciliocytes."
@@ -173,7 +164,6 @@ impl Challenge {
             Self::LivingArmor => 7,
             Self::AdhesiveReef => 8,
             Self::StrainConversion => 9,
-            Self::CoatedSpores => 10,
             Self::NeuromuscularPulse => 11,
         }
     }
@@ -233,15 +223,6 @@ impl Challenge {
             Self::StrainConversion => {
                 sub.light_amount = 1.25;
                 sub.nutrient_rate = 0.2;
-            }
-            Self::CoatedSpores => {
-                sub.light_amount = 0.0;
-                sub.nutrient_rate = 2.8;
-                sub.nutrient_chunk_size = 0.9;
-                sub.nutrient_coating = 0.85;
-                sub.nitrates_enabled = true;
-                sub.initial_nitrates = 90.0;
-                sub.mobile_food = true;
             }
             Self::NeuromuscularPulse => {
                 sub.light_amount = 1.4;
@@ -305,7 +286,6 @@ impl Challenge {
             }
             Self::AdhesiveReef => count(CellKind::Glueocyte) >= 2 && world.bonds.len() >= 40,
             Self::StrainConversion => count(CellKind::Virocyte) >= 25,
-            Self::CoatedSpores => world.cells.len() >= 14 && count(CellKind::Secrocyte) >= 3,
             Self::NeuromuscularPulse => {
                 world.cells.len() >= 25
                     && count(CellKind::Myocyte) >= 4

@@ -10,16 +10,13 @@ pub use genome::{
     CellKind, Genome, MODE_COUNT, Mode, NeuroMode, SecretionKind, SenseTarget, SignalChannel,
     snap_angle, snap_unit,
 };
-pub use preview::{
-    DevelopmentPreview, PREVIEW_MAX_CELLS, PREVIEW_TOTAL_STEPS, simulate_preview,
-    simulate_preview_with_physics,
-};
+pub use preview::{DevelopmentPreview, PREVIEW_MAX_CELLS, PREVIEW_TOTAL_STEPS, simulate_preview};
 pub use storage::{
     EXPERIMENT_VERSION, Experiment, PlateSummary, Profile, data_dir, list_saved_plates,
     load_plate_from, load_profile, plates_dir, profile_path, sanitize_filename, save_plate_to,
     save_profile,
 };
-pub use substrate::{CellTuning, MAX_CELL_TUNING, PhysicsModel, Substrate};
+pub use substrate::{CellTuning, MAX_CELL_TUNING, Substrate};
 pub use world::{
     Bond, CELL_LIMIT, Cell, DISH_RADIUS, DT, FOOD_LIMIT, FoodParticle, Plume, SECONDS_PER_HOUR,
     World, distance, length, subtract, wrap_angle,
@@ -227,7 +224,7 @@ mod tests {
     }
 
     #[test]
-    fn calibrated_division_waits_for_maturity_and_resets_daughter_ages() {
+    fn division_waits_for_maturity_and_resets_daughter_ages() {
         let mut genome = Genome::default();
         genome.modes[0].split_mass = 0.8;
         let mut world = World::from_substrate(Substrate {
@@ -238,10 +235,6 @@ mod tests {
         });
         world.seed(&genome, 0, [0.0; 2]);
         world.cells[0].mass = 2.0;
-        let mut legacy = world.clone();
-        legacy.set_physics_model(PhysicsModel::LegacyV03);
-        legacy.step();
-        assert_eq!(legacy.cells.len(), 2);
 
         for _ in 0..29 {
             world.step();
@@ -517,11 +510,21 @@ mod tests {
         nitro.substrate.nitrates_enabled = true;
         let mut no_nitro = nitro.clone();
         no_nitro.substrate.cell_tuning.nitrate_fixation = 0.0;
-        no_nitro.substrate.cell_tuning.nitrocyte_energy = 0.0;
         nitro.step();
         no_nitro.step();
         assert!(nitro.nitrates > no_nitro.nitrates);
-        assert!(nitro.cells[0].mass > no_nitro.cells[0].mass);
+
+        // The original Nitrocyte branch only fixes nitrates; it never gains its own energy.
+        let mut dark_nitro = tuning_world(CellKind::Nitrocyte);
+        let salinity_mult = 1.45 - 0.75 * 0.5;
+        let maintenance_only = 1.0 - 0.036 * salinity_mult * DT;
+        dark_nitro.step();
+        let mut sunlit_nitro = tuning_world(CellKind::Nitrocyte);
+        sunlit_nitro.substrate.light_amount = 4.0;
+        sunlit_nitro.step();
+        assert!(dark_nitro.cells[0].mass < 1.0);
+        assert!((dark_nitro.cells[0].mass - maintenance_only).abs() < 1e-5);
+        assert_eq!(dark_nitro.cells[0].mass, sunlit_nitro.cells[0].mass);
 
         let mut sensor = tuning_world(CellKind::Senseocyte);
         sensor.substrate.light_amount = 1.0;
@@ -703,7 +706,6 @@ mod tests {
         genome.modes.truncate(20);
         genome.initial_mode = 19;
         let mut world = World::from_substrate(Substrate {
-            physics_model: PhysicsModel::LegacyV03,
             light_amount: 2.0,
             radiation: 1.0,
             point_mutations_only: false,
@@ -1024,20 +1026,12 @@ mod tests {
     fn cached_preview_matches_direct_simulation_after_seeks_and_edits() {
         let mut cache = DevelopmentPreview::default();
         let mut genome = Genome::preset(3);
-        for physics in [
-            PhysicsModel::Calibrated,
-            PhysicsModel::LegacyV03,
-            PhysicsModel::Calibrated,
-        ] {
-            for time in [0.0, 0.25, 0.8, 0.3, 1.0, 0.0, 0.7] {
-                let cached = cache.seek_with_physics(&genome, time, physics);
-                let direct = simulate_preview_with_physics(&genome, time, physics);
-                assert_eq!(cached.cells, direct.cells);
-                assert_eq!(cached.bonds, direct.bonds);
-                if !physics.is_legacy() {
-                    assert!(cached.cells.len() <= PREVIEW_MAX_CELLS);
-                }
-            }
+        for time in [0.0, 0.25, 0.8, 0.3, 1.0, 0.0, 0.7] {
+            let cached = cache.seek(&genome, time);
+            let direct = simulate_preview(&genome, time);
+            assert_eq!(cached.cells, direct.cells);
+            assert_eq!(cached.bonds, direct.bonds);
+            assert!(cached.cells.len() <= PREVIEW_MAX_CELLS);
         }
         genome.modes[0].split_ratio = 0.25;
         assert_eq!(
@@ -1163,7 +1157,7 @@ mod tests {
     }
 
     #[test]
-    fn legacy_cell_type_names_and_missing_light_state_still_load() {
+    fn old_type_names_and_missing_light_state_still_load() {
         let kind: CellKind = serde_json::from_str("\"Swimmer\"").unwrap();
         assert_eq!(kind, CellKind::Flagellocyte);
         let exp = Experiment::new(Genome::default(), World::default());
@@ -1171,219 +1165,20 @@ mod tests {
         json["version"] = 2.into();
         let world = json["world"].as_object_mut().unwrap();
         world.remove("light_phase");
-        world["substrate"]
-            .as_object_mut()
-            .unwrap()
-            .remove("light_rotation");
-        world["substrate"]
-            .as_object_mut()
-            .unwrap()
-            .remove("physics_model");
+        let substrate = world["substrate"].as_object_mut().unwrap();
+        substrate.remove("light_rotation");
+        // Old saves may contain the retired physics-model key; it is ignored and
+        // the plate now always simulates the current dynamics.
+        substrate.insert("physics_model".into(), serde_json::json!("legacy_v03"));
         let loaded = Experiment::from_json(&json.to_string()).unwrap();
-        assert_eq!(
-            loaded.world.substrate.physics_model,
-            PhysicsModel::LegacyV03
-        );
         assert_eq!(loaded.world.substrate.light_rotation, 0.0);
         assert_eq!(loaded.world.light_phase, 0.0);
         let saved = loaded.to_json().unwrap();
-        assert_eq!(
-            Experiment::from_json(&saved)
-                .unwrap()
-                .world
-                .substrate
-                .physics_model,
-            PhysicsModel::LegacyV03
-        );
-        assert_eq!(
-            World::empty().substrate.physics_model,
-            PhysicsModel::Calibrated
-        );
+        assert!(!saved.contains("physics_model"));
     }
 
     #[test]
-    fn changing_physics_preserves_the_plate_but_resets_model_specific_state() {
-        let mut world = World::from_substrate(Substrate {
-            light_rotation: 0.75,
-            nutrient_lumpiness: 1.0,
-            ..Substrate::default()
-        });
-        world.seed(&Genome::preset(3), 0, [0.0; 2]);
-        world.feed(1);
-        world.step();
-        assert!(world.food_cluster.is_some());
-        assert!(world.light_phase > 0.0);
-
-        let mut expected = serde_json::to_value(&world).unwrap();
-        world.set_physics_model(PhysicsModel::Calibrated);
-        assert_eq!(serde_json::to_value(&world).unwrap(), expected);
-
-        world.set_physics_model(PhysicsModel::LegacyV03);
-        expected["substrate"]["physics_model"] = "legacy_v03".into();
-        expected["light_phase"] = 0.0.into();
-        expected["food_cluster"] = serde_json::Value::Null;
-        assert_eq!(serde_json::to_value(&world).unwrap(), expected);
-        for _ in 0..120 {
-            world.step();
-        }
-        assert_eq!(world.light_phase, 0.0);
-        world.set_physics_model(PhysicsModel::Calibrated);
-        world.step();
-        assert!(world.light_phase > 0.0);
-    }
-
-    #[cfg(all(target_os = "windows", target_arch = "x86_64", target_env = "msvc"))]
-    #[test]
-    fn legacy_trajectories_match_the_published_windows_build() {
-        fn original_genome(mut genome: Genome) -> Genome {
-            genome.modes.truncate(20);
-            genome
-        }
-
-        fn fingerprint(world: &World) -> u64 {
-            let mut value = serde_json::to_value(world).unwrap();
-            let object = value.as_object_mut().unwrap();
-            object.remove("light_phase");
-            object.remove("food_cluster");
-            object.remove("elapsed_correction");
-            let substrate = object["substrate"].as_object_mut().unwrap();
-            substrate.remove("physics_model");
-            substrate.remove("light_rotation");
-            substrate.remove("cell_limit");
-            substrate.remove("food_limit");
-            substrate.remove("dish_diameter");
-            substrate.remove("cell_tuning");
-            for cell in object["cells"].as_array_mut().unwrap() {
-                cell.as_object_mut().unwrap().remove("age_correction");
-            }
-            value
-                .to_string()
-                .bytes()
-                .fold(0xcbf29ce484222325_u64, |h, b| {
-                    (h ^ b as u64).wrapping_mul(0x100000001b3)
-                })
-        }
-
-        // Recorded from an isolated build of v0.3 commit 07618f1 on Windows x64.
-        // Exact floating-point fingerprints are platform-specific.
-        let expected = [
-            [
-                0x72686ed35fcdefa7,
-                0x6c1320de4135833e,
-                0xd50e99801c173319,
-                0x7b15d906e37fce2a,
-            ],
-            [
-                0x389d39cacfb9a415,
-                0x1dc387920d529a69,
-                0x324cbdbff0502ef0,
-                0x92446cfac919ae91,
-            ],
-            [
-                0x81bbcb25a6d9b593,
-                0x83668b17ca124ac0,
-                0x00be26ad43d4a722,
-                0xef26f37c9bf96464,
-            ],
-        ];
-        for (case, hashes) in expected.into_iter().enumerate() {
-            let mut world = World::from_substrate(Substrate {
-                physics_model: PhysicsModel::LegacyV03,
-                cell_aging: false,
-                ..Substrate::default()
-            });
-            match case {
-                0 => {
-                    world.substrate.light_amount = 0.0;
-                    world.substrate.nutrient_rate = 3.0;
-                    world.substrate.nutrient_chunk_size = 0.2;
-                    world.substrate.nutrient_lumpiness = 1.0;
-                    world.substrate.nutrient_lump_size = 5;
-                    world.substrate.nutrient_coating = 0.8;
-                    world.substrate.mobile_food = true;
-                    for (kind, pos) in [
-                        (CellKind::Phagocyte, [0.0, 0.0]),
-                        (CellKind::Ciliocyte, [40.0, 0.0]),
-                    ] {
-                        let mut genome = original_genome(Genome::default());
-                        genome.modes[0] = Mode::with_kind(kind);
-                        genome.modes[0].daughters = [0, 0];
-                        world.seed(&genome, 0, pos);
-                    }
-                    for (pos, coating) in [([0.0, 0.0], 0.0), ([44.0, 0.0], 0.8)] {
-                        world.food.push(FoodParticle {
-                            pos,
-                            vel: [0.0; 2],
-                            mass: 0.5,
-                            coating,
-                        });
-                    }
-                    world.feed(80);
-                }
-                1 => {
-                    world.substrate.light_amount = 1.25;
-                    world.substrate.light_range = 0.48;
-                    world.substrate.radiation = 0.25;
-                    world.substrate.nitrates_enabled = true;
-                    world.substrate.nutrient_rate = 0.6;
-                    for (index, kind) in CellKind::ALL.into_iter().enumerate() {
-                        let mut genome = original_genome(Genome {
-                            name: kind.name().into(),
-                            ..Genome::default()
-                        });
-                        genome.modes[0] = Mode::with_kind(kind);
-                        genome.modes[0].daughters = [0, 0];
-                        genome.modes[0].make_adhesin = true;
-                        genome.modes[0].split_mass = 1.3;
-                        genome.modes[0].split_ratio = 0.28;
-                        genome.modes[0].signal_in = SignalChannel::S1;
-                        genome.modes[0].signal_out = SignalChannel::S1;
-                        let pos = [
-                            (index % 5) as f32 * 18.0 - 36.0,
-                            (index / 5) as f32 * 18.0 - 27.0,
-                        ];
-                        world.seed(&genome, 0, pos);
-                        world.cells.last_mut().unwrap().mass = 1.4;
-                    }
-                    world.feed(120);
-                }
-                2 => {
-                    world.substrate.light_range = 0.8;
-                    world.substrate.gravity = 0.4;
-                    world.substrate.density_gradient = 0.4;
-                    world.substrate.nutrient_rate = 0.0;
-                    let mut genome = original_genome(Genome::preset(3));
-                    genome.modes[0].split_ratio = 0.27;
-                    world.sprinkle(&genome, 0, 6);
-                    world.feed(20);
-                }
-                _ => unreachable!(),
-            }
-            let mut previous = 0;
-            for (step, hash) in [0, 60, 300, 900].into_iter().zip(hashes) {
-                for _ in previous..step {
-                    world.step();
-                }
-                assert_eq!(fingerprint(&world), hash, "case {case}, step {step}");
-                previous = step;
-            }
-        }
-        for (timeline, hash) in [
-            (0.25, 0xc91190413de5295e),
-            (0.65, 0xc37d80fbd31ef9ae),
-            (1.0, 0xad7398b271cc6277),
-        ] {
-            let world = simulate_preview_with_physics(
-                &original_genome(Genome::preset(3)),
-                timeline,
-                PhysicsModel::LegacyV03,
-            );
-            assert_eq!(fingerprint(&world), hash, "preview at {timeline}");
-        }
-    }
-
-    #[test]
-    fn all_twelve_challenges_are_solvable_within_seed_budget() {
+    fn all_challenges_are_solvable_within_seed_budget() {
         let mut failures = Vec::new();
         for challenge in Challenge::ALL {
             let mut world = challenge.world();

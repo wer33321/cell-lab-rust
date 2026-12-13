@@ -1,6 +1,6 @@
 use super::plate::Temperature;
 use super::theme::{ACCENT_GOLD, TEXT_MUTED};
-use cell_lab_rust::sim::{CellKind, CellTuning, MAX_CELL_TUNING, PhysicsModel, Substrate};
+use cell_lab_rust::sim::{CellKind, CellTuning, MAX_CELL_TUNING, Substrate};
 use eframe::egui::{self, RichText};
 use serde::{Deserialize, Serialize};
 use std::{path::Path, time::Duration};
@@ -167,23 +167,12 @@ pub(super) fn draw_cell_tuning(ui: &mut egui::Ui, substrate: &mut Substrate) {
         *tuning = CellTuning::default();
     }
     egui::CollapsingHeader::new("Division & growth").show(ui, |ui| {
-        ui.add_enabled_ui(!substrate.physics_model.is_legacy(), |ui| {
-            multiplier(ui, "Daughter separation force:", &mut tuning.division_force);
-            multiplier(
-                ui,
-                "Division maturation time:",
-                &mut tuning.division_min_age,
-            );
-        });
-        if substrate.physics_model.is_legacy() {
-            ui.label(
-                RichText::new(
-                    "Separation force and maturation time apply in Calibrated physics only.",
-                )
-                .small()
-                .color(TEXT_MUTED),
-            );
-        }
+        multiplier(ui, "Daughter separation force:", &mut tuning.division_force);
+        multiplier(
+            ui,
+            "Division maturation time:",
+            &mut tuning.division_min_age,
+        );
         multiplier(ui, "Division mass cost:", &mut tuning.division_cost);
         multiplier(
             ui,
@@ -264,7 +253,11 @@ pub(super) fn draw_cell_tuning(ui: &mut egui::Ui, substrate: &mut Substrate) {
             "Nitrocyte nitrate production:",
             &mut tuning.nitrate_fixation,
         );
-        multiplier(ui, "Nitrocyte energy:", &mut tuning.nitrocyte_energy);
+        ui.label(
+            RichText::new("Nitrocytes only produce substrate nitrates; they gain no energy.")
+                .small()
+                .color(TEXT_MUTED),
+        );
     });
     egui::CollapsingHeader::new("Adhesin, muscles & glue").show(ui, |ui| {
         multiplier(ui, "Adhesin spring stiffness:", &mut tuning.bond_stiffness);
@@ -282,10 +275,8 @@ pub(super) fn draw_cell_tuning(ui: &mut egui::Ui, substrate: &mut Substrate) {
             "Senseocyte/Stereocyte range:",
             &mut tuning.sensing_range,
         );
-        ui.add_enabled_ui(!substrate.physics_model.is_legacy(), |ui| {
-            multiplier(ui, "Signal decay rate:", &mut tuning.signal_decay);
-            multiplier(ui, "Signal bond diffusion:", &mut tuning.signal_diffusion);
-        });
+        multiplier(ui, "Signal decay rate:", &mut tuning.signal_decay);
+        multiplier(ui, "Signal bond diffusion:", &mut tuning.signal_diffusion);
         multiplier(
             ui,
             "Virocyte infection chance:",
@@ -363,16 +354,6 @@ pub(super) fn draw_substrate_groups(ui: &mut egui::Ui, substrate: &mut Substrate
     egui::CollapsingHeader::new("Dish rules")
         .default_open(true)
         .show(ui, |ui| {
-            if substrate.physics_model.is_legacy() {
-                ui.colored_label(ACCENT_GOLD, "Legacy preserves v0.3 food motion and division. Select Calibrated for the immobile-food and split-force fixes.");
-            }
-            egui::ComboBox::from_id_salt("live_physics")
-                .selected_text(substrate.physics_model.label())
-                .show_ui(ui, |ui| {
-                    for model in PhysicsModel::ALL {
-                        ui.selectable_value(&mut substrate.physics_model, model, model.label());
-                    }
-                });
             ui.checkbox(&mut substrate.mobile_food, "Mobile food");
             ui.checkbox(&mut substrate.kill_at_edge, "Kill at edge");
             ui.checkbox(&mut substrate.contamination, "Contamination");
@@ -390,11 +371,9 @@ pub(super) fn draw_substrate_groups(ui: &mut egui::Ui, substrate: &mut Substrate
     egui::CollapsingHeader::new("Illumination").show(ui, |ui| {
         number(ui, "Light amount:", &mut substrate.light_amount, false);
         fraction(ui, "Light range:", &mut substrate.light_range);
-        ui.add_enabled_ui(!substrate.physics_model.is_legacy(), |ui| {
-            ui.horizontal(|ui| {
-                ui.label("Rotation (rad/s):");
-                ui.add(egui::DragValue::new(&mut substrate.light_rotation).speed(0.01));
-            });
+        ui.horizontal(|ui| {
+            ui.label("Rotation (rad/s):");
+            ui.add(egui::DragValue::new(&mut substrate.light_rotation).speed(0.01));
         });
     });
     egui::CollapsingHeader::new("Nutrients").show(ui, |ui| {

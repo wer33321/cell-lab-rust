@@ -5,7 +5,7 @@ use crate::app::theme::{
     TEXT_PRIMARY, badge, card_frame, green_divider, help_label, parameter_controls,
     parameter_slider, tab_button, zoom_at,
 };
-use cell_lab_rust::sim::{Challenge, Genome, PhysicsModel, World, distance};
+use cell_lab_rust::sim::{Challenge, Genome, World, distance};
 use eframe::egui::{self, Color32, Pos2, RichText, Sense, Stroke, Vec2};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -387,7 +387,6 @@ pub fn draw_substrate_tab(
                 }
 
                 // Editable plate name when in sandbox
-                let mut physics_model = world.substrate.physics_model;
                 ui.add_enabled_ui(!locked, |ui| {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new("Plate name:").color(TEXT_MUTED));
@@ -396,21 +395,7 @@ pub fn draw_substrate_tab(
                                 .char_limit(60)
                                 .desired_width(260.0),
                         );
-                        ui.add_space(20.0);
-                        ui.label(RichText::new("Physics:").color(TEXT_MUTED));
-                        egui::ComboBox::from_id_salt("plate_physics")
-                            .selected_text(physics_model.label())
-                            .show_ui(ui, |ui| {
-                                for model in PhysicsModel::ALL {
-                                    ui.selectable_value(&mut physics_model, model, model.label());
-                                }
-                            })
-                            .response
-                            .on_hover_text(
-                                "Legacy preserves v0.3 simulation dynamics. Calibrated applies the new rules. Switching can change how existing organisms develop.",
-                            );
                     });
-                    world.set_physics_model(physics_model);
                     let before = world.substrate.clone();
                     let mut draft = before.clone();
                     egui::CollapsingHeader::new("Advanced plate settings and unrestricted inputs")
@@ -474,7 +459,7 @@ pub fn draw_substrate_tab(
                             &mut sub.mobile_food,
                             "Mobile food",
                             "Mobile food",
-                            "Calibrated: enables ambient drift and gravity for food. When disabled, food stays fixed unless actively pushed by cells. Legacy preserves v0.3 food motion.",
+                            "Enables ambient drift and gravity for food. When disabled, food stays fixed unless actively pushed by cells.",
                             help_popup,
                         );
                         check_help(
@@ -651,7 +636,7 @@ pub fn draw_substrate_tab(
                             &mut cols[1],
                             "Nutrient coating:",
                             "Nutrient coating",
-                            "Protective shell around food particles. Calibrated physics requires a Coat-dissolver Secrocyte to strip it before ingestion. Legacy physics retains inefficient digestion through coatings.",
+                            "Protective shell around food particles. A Coat-dissolver Secrocyte must strip it before Phagocytes can ingest the food.",
                             help_popup,
                             |ui| {
                                 ui.add(
@@ -687,7 +672,7 @@ pub fn draw_substrate_tab(
                             &mut cols[1],
                             "Light range:",
                             "Light range",
-                            "At 1.0 the dish is evenly lit. Calibrated physics uses a curved field concentrated near the source-facing rim; zero leaves it unlit. Legacy physics retains the v0.3 linear depth cutoff.",
+                            "At 1.0 the dish is evenly lit. The field is curved and concentrated near the source-facing rim; zero leaves it unlit.",
                             help_popup,
                             |ui| {
                                 ui.add(
@@ -700,14 +685,10 @@ pub fn draw_substrate_tab(
                             &mut cols[1],
                             "Light rotation:",
                             "Light rotation",
-                            "Calibrated physics only. Counter-clockwise motion of the light source, in radians per simulated second. Zero stops it at its current angle. Freeze pauses its motion with the rest of the plate.",
+                            "Counter-clockwise motion of the light source, in radians per simulated second. Zero stops it at its current angle. Freeze pauses its motion with the rest of the plate.",
                             help_popup,
                             |ui| {
-                                ui.add_enabled(
-                                    !sub.physics_model.is_legacy(),
-                                    parameter_slider(&mut sub.light_rotation, 0.0..=1.0)
-                                        .fixed_decimals(2),
-                                );
+                                ui.add(parameter_slider(&mut sub.light_rotation, 0.0..=1.0).fixed_decimals(2));
                             },
                         );
                     });
@@ -1295,88 +1276,6 @@ fn _keep_unused_color_import() -> Color32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn advanced_substrate_physics_selection_is_not_overwritten_by_the_main_selector() {
-        fn render(
-            ctx: &egui::Context,
-            world: &mut World,
-            events: Vec<egui::Event>,
-        ) -> egui::FullOutput {
-            ctx.run(
-                egui::RawInput {
-                    screen_rect: Some(egui::Rect::from_min_size(
-                        Pos2::ZERO,
-                        Vec2::new(1280.0, 1200.0),
-                    )),
-                    events,
-                    ..Default::default()
-                },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
-                        draw_substrate_tab(ui, world, None, 0.0, false, 8, &mut None);
-                    });
-                },
-            )
-        }
-        fn last_label(output: &egui::FullOutput, label: &str) -> Pos2 {
-            output
-                .shapes
-                .iter()
-                .filter_map(|shape| match &shape.shape {
-                    egui::Shape::Text(text) if text.galley.text() == label => {
-                        Some(text.pos + text.galley.rect.center().to_vec2())
-                    }
-                    _ => None,
-                })
-                .max_by(|a, b| a.y.total_cmp(&b.y))
-                .unwrap_or_else(|| panic!("Missing visible control: {label}"))
-        }
-        fn click(ctx: &egui::Context, world: &mut World, pos: Pos2) {
-            for pressed in [true, false] {
-                let _ = render(
-                    ctx,
-                    world,
-                    vec![
-                        egui::Event::PointerMoved(pos),
-                        egui::Event::PointerButton {
-                            pos,
-                            button: egui::PointerButton::Primary,
-                            pressed,
-                            modifiers: egui::Modifiers::NONE,
-                        },
-                    ],
-                );
-            }
-        }
-        let ctx = egui::Context::default();
-        ctx.style_mut(|style| style.animation_time = 0.0);
-        let mut world = World::empty();
-        world.set_physics_model(PhysicsModel::LegacyV03);
-        let _ = render(&ctx, &mut world, Vec::new());
-        let output = render(&ctx, &mut world, Vec::new());
-        click(
-            &ctx,
-            &mut world,
-            last_label(&output, "Advanced plate settings and unrestricted inputs"),
-        );
-        let _ = render(&ctx, &mut world, Vec::new());
-        let output = render(&ctx, &mut world, Vec::new());
-        click(
-            &ctx,
-            &mut world,
-            last_label(&output, PhysicsModel::LegacyV03.label()),
-        );
-        let output = render(&ctx, &mut world, Vec::new());
-        click(
-            &ctx,
-            &mut world,
-            last_label(&output, PhysicsModel::Calibrated.label()),
-        );
-        assert_eq!(world.substrate.physics_model, PhysicsModel::Calibrated);
-        let _ = render(&ctx, &mut world, Vec::new());
-        assert_eq!(world.substrate.physics_model, PhysicsModel::Calibrated);
-    }
 
     #[test]
     fn opening_substrate_settings_does_not_modify_parameters() {

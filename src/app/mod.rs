@@ -7,9 +7,9 @@ mod simulation;
 mod theme;
 
 use cell_lab_rust::sim::{
-    CELL_LIMIT, CellKind, Challenge, Experiment, Genome, PhysicsModel, PlateSummary, Profile,
-    Substrate, World, data_dir, list_saved_plates, load_plate_from, load_profile, plates_dir,
-    profile_path, sanitize_filename, save_plate_to, save_profile,
+    CELL_LIMIT, CellKind, Challenge, Experiment, Genome, PlateSummary, Profile, Substrate, World,
+    data_dir, list_saved_plates, load_plate_from, load_profile, plates_dir, profile_path,
+    sanitize_filename, save_plate_to, save_profile,
 };
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use genome_editor::{GenomeAction, GenomeEditorState};
@@ -457,10 +457,10 @@ impl LabApp {
                     }
                     104 => capture("illumination"),
                     112 => {
-                        self.world.set_physics_model(PhysicsModel::LegacyV03);
-                        self.plate_tab = PlateTab::Substrate;
+                        self.plate_tab = PlateTab::Microscope;
+                        self.guide_open = true;
                     }
-                    120 => capture("legacy"),
+                    120 => capture("guide"),
                     128 => {
                         self.screen = Screen::MainMenu;
                         self.menu_tab = MenuTab::Experiments;
@@ -543,7 +543,7 @@ impl LabApp {
                     "dense" => 16,
                     "menu" => 32,
                     "illumination" => 64,
-                    "legacy" => 128,
+                    "guide" => 128,
                     "controls" => 256,
                     "settings" => 512,
                     "genome-save" => 1024,
@@ -1175,7 +1175,6 @@ impl LabApp {
                             }
                         }
                         PlateTab::Genome => {
-                            self.genome_editor.physics_model = self.world.substrate.physics_model;
                             match self.genome_editor.ui(
                                 ctx,
                                 ui,
