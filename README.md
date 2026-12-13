@@ -256,6 +256,11 @@ ADB runtime observation on Windows Subsystem for Android:
   original NITROCYTE case only tops up a nutrient value; Photocytes are the only
   type with a light-energy term. A closed-form test checks that a Nitrocyte loses
   exactly its upkeep and gains nothing from light.
+- Genome-screen inspection `ev_ceb52bd480defd63460d2033cb908cac65d07770d9a6f893a1b4fe4c2a431103`
+  (`n.a(float[])`, the genome preview GL renderer) shows the editor overlays marks only on
+  cells whose mode equals the current edit mode (`cell.D == this.w`); pixel sampling of the
+  shipped game fixes the preview palette at `#202020` background, `#4C3200` dish ring, and
+  `#AA6A9F` default phagocyte fill with a half-brightness rim.
 
 **Fidelity status:** The observed interaction conventions above are implemented and
 regression-tested. Numerical equivalence of the original's growth rates, force laws,
