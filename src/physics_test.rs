@@ -5,7 +5,7 @@
 //! `rust_telemetry.json`, and writes software-rendered PNG frames of the live
 //! world state (no window required).
 
-use cell_lab_rust::sim::{CellKind, DT, Genome, Mode, Substrate, World};
+use cell_lab_rust::sim::{Bond, CellKind, DT, Genome, Mode, SignalChannel, Substrate, World};
 use std::path::PathBuf;
 
 type DynError = Box<dyn std::error::Error>;
@@ -14,45 +14,56 @@ const TICKS: usize = 240;
 const FRAME_EVERY: usize = 40;
 const WIDTH: u32 = 640;
 const HEIGHT: u32 = 480;
+/// Ecosystem stress scenarios run far longer than the parity scenarios.
+const ECOSYSTEM_TICKS: usize = 5200;
 
 pub fn run() -> Result<(), DynError> {
     let telemetry_path = PathBuf::from("rust_telemetry.json");
     let frame_dir = PathBuf::from("physics_frames");
     std::fs::create_dir_all(&frame_dir)?;
 
-    type Scenario = fn() -> (World, &'static str);
-    let scenarios: [(&str, Scenario); 4] = [
+    type Scenario = fn() -> (World, &'static str, usize);
+    let scenarios: [(&str, Scenario); 5] = [
         ("free_drag", free_drag),
         ("bond_oscillation", bond_oscillation),
         ("flagellocyte_thrust", flagellocyte_thrust),
         ("nutrient_growth_division", nutrient_growth_division),
+        ("ecosystem_multigen", ecosystem_multigen),
     ];
 
     let mut report = serde_json::Map::new();
     for (name, build) in scenarios {
-        let (mut world, label) = build();
+        let (mut world, label, total_ticks) = build();
+        // Long stress scenarios sample frames sparsely so the frame dir stays small.
+        let frame_every = FRAME_EVERY.max(total_ticks / 6);
         let mut ticks = Vec::new();
         let mut frames: Vec<(usize, String)> = Vec::new();
-        for tick in 0..TICKS {
+        for tick in 0..total_ticks {
             if tick > 0 {
                 world.step();
             }
             ticks.push(tick_snapshot(&world, tick));
-            if tick % FRAME_EVERY == 0 {
-                let file = format!("{name}_t{tick:03}.png");
+            if tick % frame_every == 0 {
+                let file = format!("{name}_t{tick:05}.png");
                 write_png_frame(&frame_dir.join(&file), &world)?;
                 frames.push((tick, file));
             }
         }
         let scenario = serde_json::json!({
             "label": label,
-            "ticks": TICKS,
+            "ticks": total_ticks,
             "dt": DT,
             "frames": frames.iter().map(|(t, f)| serde_json::json!({"tick": t, "file": f})).collect::<Vec<_>>(),
             "tick_log": ticks,
         });
         report.insert(name.to_string(), scenario);
-        println!("scenario {name}: {TICKS} ticks, {} frames", frames.len());
+        assert_no_nans(&world, name)?;
+        println!(
+            "scenario {name}: {total_ticks} ticks, {} frames, {cells} cells, {births} births",
+            frames.len(),
+            cells = world.cells.len(),
+            births = world.births
+        );
     }
 
     let meta = serde_json::json!({
@@ -146,16 +157,16 @@ fn base_genome_with_kinds(kinds: CellKind) -> Genome {
 }
 
 /// Scenario 1: free drag — a lone cell coasting with no propulsion.
-fn free_drag() -> (World, &'static str) {
+fn free_drag() -> (World, &'static str, usize) {
     let mut world = World::from_substrate(fresh_substrate());
     let genome = base_genome_with_kinds(CellKind::Phagocyte);
     world.seed(&genome, 0, [0.0, 0.0]);
     world.cells[0].vel = [12.0, 6.0];
-    (world, "free drag: lone cell coasting at [12,6]")
+    (world, "free drag: lone cell coasting at [12,6]", TICKS)
 }
 
 /// Scenario 2: 2-cell spring oscillation — two glued cells perturbed apart.
-fn bond_oscillation() -> (World, &'static str) {
+fn bond_oscillation() -> (World, &'static str, usize) {
     let mut world = World::from_substrate(fresh_substrate());
     let mut genome = base_genome_with_kinds(CellKind::Glueocyte);
     genome.modes[0].make_adhesin = true;
@@ -172,21 +183,26 @@ fn bond_oscillation() -> (World, &'static str) {
     (
         world,
         "2-cell bond oscillation: glued pair pulled apart then released",
+        TICKS,
     )
 }
 
 /// Scenario 3: flagellocyte thrust — sustained swim along +x.
-fn flagellocyte_thrust() -> (World, &'static str) {
+fn flagellocyte_thrust() -> (World, &'static str, usize) {
     let mut world = World::from_substrate(fresh_substrate());
     let mut genome = base_genome_with_kinds(CellKind::Flagellocyte);
     genome.modes[0].swim_force = 1.0;
     world.seed_with_angle(&genome, 0, [0.0, 0.0], Some(0.0));
-    (world, "flagellocyte thrust: swim_force 1.0 heading east")
+    (
+        world,
+        "flagellocyte thrust: swim_force 1.0 heading east",
+        TICKS,
+    )
 }
 
 /// Scenario 4: nutrient growth/division — photocyte in full light eats the
 /// seeded food, grows, and splits once past the division threshold.
-fn nutrient_growth_division() -> (World, &'static str) {
+fn nutrient_growth_division() -> (World, &'static str, usize) {
     let mut world = World::from_substrate(Substrate {
         light_amount: 1.0,
         light_range: 1.0,
@@ -202,7 +218,83 @@ fn nutrient_growth_division() -> (World, &'static str) {
     (
         world,
         "nutrient growth/division: photocyte in full light with 24 food particles",
+        TICKS,
     )
+}
+
+/// Scenario 5 (US-010): multi-generation ecosystem stress. A mixed dish of
+/// Phagocytes, Flagellocytes, Stereocytes, Neurocytes and Myocytes lives
+/// under gravity and a rotating light gradient with nutrient spawning; the
+/// run must survive 5000+ ticks with zero NaNs and produce multiple
+/// generations of births.
+fn ecosystem_multigen() -> (World, &'static str, usize) {
+    let mut substrate = Substrate {
+        gravity: 0.25,
+        light_amount: 1.0,
+        light_range: 0.35,
+        light_rotation: 0.6,
+        nutrient_rate: 0.05,
+        mobile_food: true,
+        cell_aging: true,
+        ..Substrate::default()
+    };
+    substrate.cell_tuning.brownian_motion = 0.0;
+    let mut world = World::from_substrate(substrate);
+    // One bonded colony per species with a common split-mass so growth and
+    // division churn through multiple generations within the stress window.
+    let kinds = [
+        (CellKind::Phagocyte, [-120.0, -60.0]),
+        (CellKind::Flagellocyte, [120.0, -60.0]),
+        (CellKind::Stereocyte, [-120.0, 80.0]),
+        (CellKind::Neurocyte, [120.0, 80.0]),
+        (CellKind::Myocyte, [0.0, 150.0]),
+    ];
+    for (kind, center) in kinds {
+        let mut genome = base_genome_with_kinds(kind);
+        genome.modes[0].split_mass = 1.6;
+        genome.modes[0].signal_out = SignalChannel::S1;
+        assert!(world.seed(&genome, 0, center));
+        assert!(world.seed(&genome, 0, [center[0] + 14.0, center[1]]));
+        let n = world.cells.len();
+        world.bonds.push(Bond {
+            a: world.cells[n - 2].id,
+            b: world.cells[n - 1].id,
+            anchor_a: 0.0,
+            anchor_b: std::f32::consts::PI,
+            rest_gap: 2.0,
+            stiffness: 0.0,
+        });
+    }
+    world.feed(600);
+    (
+        world,
+        "ecosystem multigen: 5 species under gravity + rotating light, 5200 ticks",
+        ECOSYSTEM_TICKS,
+    )
+}
+
+fn assert_no_nans(world: &World, name: &str) -> Result<(), DynError> {
+    for cell in &world.cells {
+        if !cell
+            .pos
+            .iter()
+            .chain(cell.vel.iter())
+            .all(|v| v.is_finite())
+            || !cell.mass.is_finite()
+            || !cell.angle.is_finite()
+        {
+            return Err(format!("NaN/inf in cell {} of scenario {name}", cell.id).into());
+        }
+    }
+    for food in &world.food {
+        if !food.pos.iter().all(|v| v.is_finite()) || !food.mass.is_finite() {
+            return Err(format!("NaN/inf food in scenario {name}").into());
+        }
+    }
+    if !world.elapsed.is_finite() {
+        return Err(format!("NaN elapsed in scenario {name}").into());
+    }
+    Ok(())
 }
 
 // ------------------------------------------------------------ PNG frame writer
@@ -461,7 +553,7 @@ mod tests {
 
     #[test]
     fn frame_writer_renders_cells_at_spread_positions() {
-        let (mut world, _) = bond_oscillation();
+        let (mut world, _, _) = bond_oscillation();
         for _ in 0..40 {
             world.step();
         }
@@ -524,7 +616,7 @@ mod tests {
 
     #[test]
     fn scenarios_advance_deterministically() {
-        let (mut world, _) = free_drag();
+        let (mut world, _, _) = free_drag();
         let start = world.cells[0].pos;
         for _ in 0..10 {
             world.step();

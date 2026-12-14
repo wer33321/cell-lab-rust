@@ -8,3 +8,5 @@ US-005 | done | 2026-12-13 23:30:00 | Deterministic --physics-test harness: 4 sc
 US-006 | done | 2026-12-13 23:26:25 | Completed successfully
 US-007 | done | 2026-12-13 23:41:44 | Completed successfully
 US-008 | done | 2026-12-13 23:47:12 | Completed successfully
+US-009 | done | 2026-12-13 23:54:16 | Completed successfully
+US-010 | done | 2026-12-14 00:58:00 | ecosystem_multigen scenario (5 species under gravity + rotating light gradient, 5200 ticks, 0 NaN, 165 births); spec_ref PARITY OK (all scenarios < 1e-4); fresh screen audit Title/Genome/Substrate/Microscope clean; BUGS.md zero [OPEN]; all gates green
