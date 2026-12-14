@@ -5,6 +5,8 @@
 
 # RALPH Runner task state
 .ralph/
+prd.json
+.github/hooks/
 
 # Physics-test harness artifacts
 rust_telemetry.json
