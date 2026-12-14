@@ -137,11 +137,15 @@ fn tick_snapshot(world: &World, tick: usize) -> serde_json::Value {
 fn fresh_substrate() -> Substrate {
     // Deterministic scenarios: no aging, no nutrient spawning, no Brownian
     // torque/force noise so trajectories match the Python spec reference
-    // (`spec_ref.py`) tick-for-tick.
+    // (`spec_ref.py`) tick-for-tick. Also zero the dynamic friction: the
+    // original ships env.m = 0, which disables the d16..d19 stop caps and
+    // keeps the parity trajectories pure thrust/drag.
     let mut substrate = Substrate {
         cell_aging: false,
         nutrient_rate: 0.0,
         mobile_food: false,
+        dynamic_friction: 0.0,
+        static_friction: 0.0,
         ..Substrate::default()
     };
     substrate.cell_tuning.brownian_motion = 0.0;

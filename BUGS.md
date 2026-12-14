@@ -46,6 +46,31 @@ Findings:
   and passes with the fix; spec parity switched to bit-exact pre-rim plus
   containment contract post-rim (sub-pixel spring equilibrium is chaotic).
 
+- [FIXED] Cells spun ultra fast and tore each other's adhesin connections
+  apart (US-011 playtest, reported via v0.7.1): three fidelity gaps in the
+  bond/spin system compounded. (1) The spin-damping accumulator fed raw
+  angular velocity instead of the original self-decaying `-0.3*q` state
+  with pairwise bond q-exchange. (2) Bond torque used `fy` in the r×F cross
+  product (`(-fy)*dy + dx*fy`) instead of the original
+  `rx*Fy - ry*Fx`, pumping rotational energy into bonded pairs every tick.
+  (3) The stop caps d16..d19 were gated by fluid viscosity instead of
+  env.m (dynamic friction), and bond anchors rode the center-line instead
+  of the cell's heading with a break rule ~4x looser than the original
+  (center distance ≈12 radii vs anchor separation > 2× max radius), so
+  interpenetrated pairs pinned capped torques instead of snapping.
+  Fix: faithful q state (`spin_acc`), corrected cross product, env.m gating
+  (default dynamic friction 0.15), heading-attached anchors, the original
+  2·dMax break law, and a unit-scale moment of inertia for the angular stop
+  cap d19 (the port had left the radius in display pixels, making angular
+  friction ~66000x too weak so residual spin never decayed — cells kept
+  spinning even after the other fixes). Regression test
+  `bonded_colony_spin_decays_and_stays_bounded` fails on the old code
+  (peak 662 rad/s, residual drift 35 px/tick) and passes with the fix; the
+  dense-colony probe now peaks below 0.8 rad/s (was 19.3 with the earlier
+  partial fix, 662 on old code) and holds ≈600–900 stable bonds instead of
+  churning 922 → 404. Live Flagello playtest: contained ecosystem, 296
+  births, bounded spin, bonds stable.
+
 ## Open items
 
 _None._

@@ -39,14 +39,28 @@ mod tests {
             genome.modes[0].split_mass = 4.5;
             genome.modes[0].signal_out = SignalChannel::S1;
             genome.modes[0].neuro_mode = NeuroMode::Steady;
-            world.seed_with_angle(&genome, 0, [i as f32 * 16.0, 0.0], Some(0.0));
+            // Contact spacing: bonds beyond ~3.2 radii snap under the
+            // original 2x-max-radius break rule, so the center cell keeps
+            // its neighbors one radius-step away on a small ring instead of
+            // in a line (a line would put bond 0-2 beyond break range).
+            let pos = if i == 0 {
+                [0.0, 0.0]
+            } else {
+                let ang = (i - 1) as f32 * std::f32::consts::TAU / (kinds.len().max(2) - 1) as f32;
+                [ang.cos() * 10.0, ang.sin() * 10.0]
+            };
+            world.seed_with_angle(&genome, 0, pos, Some(0.0));
             world.cells[i].mass = 0.5;
             if i > 0 {
+                // Heading-based anchors: each bond's anchor must point from
+                // its cell back toward the center so the anchor separation
+                // stays within the 2x-radius break bound.
+                let ang = (i - 1) as f32 * std::f32::consts::TAU / (kinds.len().max(2) - 1) as f32;
                 world.bonds.push(Bond {
                     a: world.cells[0].id,
                     b: world.cells[i].id,
-                    anchor_a: 0.0,
-                    anchor_b: std::f32::consts::PI,
+                    anchor_a: ang,
+                    anchor_b: ang + std::f32::consts::PI,
                     rest_gap: 2.0,
                     stiffness: 0.0,
                 });
@@ -1340,5 +1354,62 @@ mod tests {
             crowd.radius()
         );
         assert!(crowd.births > 0, "crowd should churn generations");
+    }
+
+    #[test]
+    fn bonded_colony_spin_decays_and_stays_bounded() {
+        // Regression (v0.7.1 playtest): a dense bonded colony spun up to
+        // 600+ rad/s and tore its adhesin bonds apart. The damping
+        // accumulator fed raw angular velocity and the anchor/break geometry
+        // let interpenetrated pairs pin capped torques into the pair forever.
+        // The original feeds a self-decaying -0.3*q state through bond
+        // q-exchange and snaps bonds past 2x radius; spin and drift must now
+        // decay instead of amplifying.
+        let mut world = World::from_substrate(Substrate {
+            light_amount: 1.0,
+            nutrient_rate: 0.03,
+            mobile_food: true,
+            cell_aging: false,
+            ..Substrate::default()
+        });
+        let mut genome = Genome::default();
+        genome.modes[0] = Mode::with_kind(CellKind::Photocyte);
+        genome.modes[0].make_adhesin = true;
+        genome.modes[0].split_mass = 1.3;
+        for i in 0..150 {
+            let t = i as f32 * 0.42;
+            world.seed_with_angle(&genome, 0, [t.cos() * 190.0, t.sin() * 190.0], Some(t));
+        }
+        world.feed(100);
+        let mut peak_spin = 0.0_f32;
+        for t in 0..1500 {
+            world.step();
+            if t % 100 == 99 {
+                let spin = world
+                    .cells
+                    .iter()
+                    .map(|c| c.angular_vel.abs())
+                    .fold(0.0_f32, f32::max);
+                peak_spin = peak_spin.max(spin);
+            }
+        }
+        let mean_speed = world.cells.iter().map(|c| length(c.vel)).sum::<f32>()
+            / world.cells.len().max(1) as f32;
+        // Old code: peak spin 662 rad/s, residual drift 35 px/tick. The
+        // fixed law keeps spin bounded and lets colony motion decay after
+        // the division bursts instead of amplifying.
+        assert!(
+            peak_spin <= 100.0,
+            "colony spin ran away: peak {peak_spin} rad/s"
+        );
+        assert!(
+            mean_speed <= 25.0,
+            "colony motion amplified instead of decaying: mean speed {mean_speed}"
+        );
+        for cell in &world.cells {
+            assert!(cell.vel[0].is_finite() && cell.vel[1].is_finite());
+            assert!(cell.angular_vel.is_finite());
+            assert!(cell.pos[0].is_finite() && cell.pos[1].is_finite());
+        }
     }
 }

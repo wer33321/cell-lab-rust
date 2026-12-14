@@ -71,6 +71,11 @@ pub struct Cell {
     /// Damping state (original `cell.q`, step 13 `cell.q += cell.i*dt*10`).
     #[serde(default, skip)]
     pub(crate) damp: f32,
+    /// Per-tick spin accumulator (original `cell.i`): reset each tick to
+    /// `-0.3*q`, then bonded partners exchange `±(q_partner - q_self)` in
+    /// the bond pass so spin damping equalizes across a colony.
+    #[serde(default, skip)]
+    pub(crate) spin_acc: f32,
 }
 
 impl Cell {
@@ -309,6 +314,7 @@ impl World {
             force_acc: [0.0; 2],
             torque_acc: 0.0,
             damp: 0.0,
+            spin_acc: 0.0,
         });
         self.next_id += 1;
         true
@@ -785,6 +791,9 @@ impl World {
             let mut mutate_last_child = false;
 
             let cell = &mut self.cells[i];
+            // Spin accumulator reset (original d(double): `cell.i = -q*0.3`);
+            // the bond pass later adds the pairwise q-difference on top.
+            cell.spin_acc = -0.3 * cell.damp;
             // Fold rotational Brownian noise into the torque accumulator so it is
             // integrated (and damped) in step 13 like every other torque.
             cell.torque_acc += turn_noise * (0.7 * cell.mass * rad * rad).max(1.0e-6);
@@ -1678,16 +1687,14 @@ impl World {
                 bend_b = s * mb.signal_gain * 0.45 * self.substrate.cell_tuning.muscle_strength;
             }
 
-            let target_dist = (ra + rb + bond.rest_gap + contract).max((ra + rb) * 0.65);
-            if dist > (target_dist * 2.6 + 34.0) * self.substrate.cell_tuning.bond_break_stretch {
-                return false;
-            }
-
             // 1. Adhesin spring force law (original Link, PHYSICS_SPEC 11.2),
             // computed in the original's unit scale and converted back.
             // reducedMass = 25*w1*w2/(w1+w2); perBond splits by bond count;
             // stretchGain = 1 + 2*|d|^2/0.0036; adhesinFac = 30*Cell.a/(Cell.a+2*link.l).
-            let dir = [delta[0] / dist, delta[1] / dist];
+            // Anchors ride the membrane at the bond angle in the cell's own frame
+            // (dCos5/dSin3 = cos(angle + link.c)), so a spinning cell swings its
+            // anchors and over-stretched bonds snap instead of pumping capped
+            // torques into the pair forever.
             let n_bonds_a = bond_counts.get(&a.id).copied().unwrap_or(1).max(1) as f32;
             let n_bonds_b = bond_counts.get(&b.id).copied().unwrap_or(1).max(1) as f32;
             let d31 = (25.0 * a.mass * b.mass) / (a.mass + b.mass).max(1.0e-6);
@@ -1699,21 +1706,29 @@ impl World {
             let link_l = ma.adhesin_length.max(mb.adhesin_length) / UNIT_SCALE;
             let cell_a = 0.013416408; // Cell.a = sqrt(1.8e-4)
             let d_min = ra.min(rb) / UNIT_SCALE;
+            let d_max = ra.max(rb) / UNIT_SCALE;
             // Myocyte contraction shortens the anchor rest offset (spec 11.2:
             // d16 += cos^2 * r * aa); extension lengthens it.
             let d4 = ((d_min * 0.4) + contract * d_min).clamp(0.0, d_min);
-            let ca = [
-                dir[0] * ((ra / UNIT_SCALE - d4).max(0.0) + link_l),
-                dir[1] * ((ra / UNIT_SCALE - d4).max(0.0) + link_l),
-            ];
-            let cb = [
-                -dir[0] * ((rb / UNIT_SCALE - d4).max(0.0) + link_l),
-                -dir[1] * ((rb / UNIT_SCALE - d4).max(0.0) + link_l),
-            ];
+            let ext_a = (ra / UNIT_SCALE - d4).max(0.0) + link_l;
+            let ext_b = (rb / UNIT_SCALE - d4).max(0.0) + link_l;
+            let head_a = a.angle + anchor_i + bend_a;
+            let head_b = b.angle + anchor_j + bend_b;
+            let ca = [head_a.cos() * ext_a, head_a.sin() * ext_a];
+            let cb = [head_b.cos() * ext_b, head_b.sin() * ext_b];
             let pa = [a.pos[0] / UNIT_SCALE, a.pos[1] / UNIT_SCALE];
             let pb = [b.pos[0] / UNIT_SCALE, b.pos[1] / UNIT_SCALE];
             let d33 = (pb[0] + cb[0]) - (pa[0] + ca[0]);
             let d34 = (pb[1] + cb[1]) - (pa[1] + ca[1]);
+            // Original break rule: snap when the anchor separation exceeds
+            // 2x membrane radius (dMax1 + dMax1 in the decompiled bond pass).
+            // This includes rest-length allowance so healthy contact bonds
+            // survive while deep interpenetration breaks instead of whipping
+            // the colony apart.
+            let break_len = 2.0 * d_max * self.substrate.cell_tuning.bond_break_stretch;
+            if d33 * d33 + d34 * d34 > break_len * break_len {
+                return false;
+            }
             let d35 = 1.0 + (2.0 * (d33 * d33 + d34 * d34)) / 0.0036;
             let d36 = (30.0 * cell_a) / (cell_a + link_l * 2.0);
             // Anchor velocities include the angular cross term (spec 11.2).
@@ -1740,14 +1755,25 @@ impl World {
             a.force_acc[1] += fy;
             b.force_acc[0] -= fx;
             b.force_acc[1] -= fy;
-            // Torque about each center via anchor offsets (spec 11.2 cross terms).
+            // Torque about each center via anchor offsets (spec 11.2 cross
+            // terms): the original is `cell.j += (-d37)*(d40 - cell.c) +
+            // (d39 - cell.b)*d38` — a 2D cross product r x F with r the
+            // midpoint-to-center offset. Using fy in the rx slot pumped
+            // sustained spin into bonded pairs (v0.7.1 playtest bug).
             let mx = 0.5 * ((a.pos[0] + ca[0] * UNIT_SCALE) + (b.pos[0] + cb[0] * UNIT_SCALE));
             let my = 0.5 * ((a.pos[1] + ca[1] * UNIT_SCALE) + (b.pos[1] + cb[1] * UNIT_SCALE));
-            a.torque_acc += (-fy) * (my - a.pos[1]) + (mx - a.pos[0]) * fy;
-            b.torque_acc -= fy * (mx - b.pos[0]) + (-fx) * (my - b.pos[1]);
+            a.torque_acc += (mx - a.pos[0]) * fy - (my - a.pos[1]) * fx;
+            b.torque_acc += (mx - b.pos[0]) * (-fy) - (my - b.pos[1]) * (-fx);
+            // Spin-state exchange (original d(int): `cell.i += d5; cell4.i -= d5`
+            // with d5 the q-difference `(-cell.q) + cell4.q`): bonded pairs
+            // equalize their damping state.
+            let dq = b.damp - a.damp;
+            a.spin_acc += dq;
+            b.spin_acc -= dq;
 
             // 2. Angular spring (bending stiffness that preserves organism geometry!)
             if bond.stiffness > 0.01 && self.substrate.cell_tuning.bond_stiffness > 0.0 {
+                let dir = [delta[0] / dist, delta[1] / dist];
                 let theta_ab = delta[1].atan2(delta[0]);
                 let theta_ba = wrap_angle(theta_ab + PI);
                 let want_ab = a.angle + anchor_i + bend_a;
@@ -1806,8 +1832,10 @@ impl World {
     pub(crate) fn integrate_cell_velocities(&mut self) {
         let dt = DT;
         let dish_radius = self.radius();
-        // env.m: fluid drag coefficient gating the spin-coupled drag terms.
-        let visc = self.substrate.viscosity;
+        // env.m (dynamic friction) gates the stop caps d16/d17 in the
+        // original step 13 — not the fluid viscosity, which only feeds the
+        // free-body drag term above.
+        let dyn_fric = self.substrate.dynamic_friction;
         for cell in self.cells.iter_mut() {
             let mass = cell.mass.max(1.0e-6);
             let rad = cell.radius();
@@ -1816,10 +1844,15 @@ impl World {
             let d7 = cell.force_acc[1] / mass * dt;
             let d8 = (cell.torque_acc * dt) / d5.max(1.0e-12);
 
-            // Damping-state accumulator (original cell.q += cell.i * dt * 10).
-            cell.damp += cell.angular_vel * dt * 10.0;
-            let d9 = (cell.damp * 3.0).clamp(0.0, 4.0);
-            let d10 = mass * (1.0 - d9);
+            // Damping state (original step 13): q += i*dt*10 with i reset to
+            // -0.3*q and bond q-differences added in the bond pass; then
+            // d9 = clamp(1 - 3q, 0, 4) and d10 = mass * d9. Feeding raw
+            // angular velocity here instead drove d10 negative under sustained
+            // spin, which made the velocity clamp amplify motion (playtest
+            // v0.7.1 bug: ultra-fast spinning tore adhesin bonds apart).
+            cell.damp += cell.spin_acc * dt * 10.0;
+            let d9 = (1.0 - cell.damp * 3.0).clamp(0.0, 4.0);
+            let d10 = mass * d9;
 
             let d12 = cell.vel[0] + d6;
             let d13 = cell.vel[1] + d7;
@@ -1827,9 +1860,10 @@ impl World {
             let speed_sq = d12 * d12 + d13 * d13;
             let speed = speed_sq.sqrt();
 
-            // Spin-coupled drag caps (original d2/d3/d16..d19). env.m = 0 (the
-            // original default) leaves cells undamped while not spinning.
-            let (d18, d19) = if d14 != 0.0 && rad > 0.0 {
+            // Spin-coupled drag caps (original d2/d3/d16..d19), gated by
+            // env.m (dynamic friction). While not spinning the original keeps
+            // d2 = 1, d3 = 0, so the linear cap still applies via d9.
+            let (d2, d3) = if d14 != 0.0 && rad > 0.0 {
                 let d_abs = speed / (rad * d14.abs());
                 let d15 = d_abs * d_abs;
                 let mut d2 = (0.1 * d_abs + d15) / ((0.1 * d_abs + d15) + 0.15);
@@ -1838,12 +1872,20 @@ impl World {
                     d2 = 1.0;
                     d3 = 0.0;
                 }
-                let d16 = d2 * visc * d10;
-                let d17 = d3 * visc * mass;
-                ((d16 / mass) * dt, (d17 / d5.max(1.0e-12)) * dt)
+                (d2, d3)
             } else {
-                (0.0, 0.0)
+                (1.0, 0.0)
             };
+            let d16 = d2 * dyn_fric * d10;
+            let d17 = d3 * dyn_fric * mass;
+            let d18 = (d16 / mass) * dt;
+            // d19 divides by the moment of inertia in the ORIGINAL's unit
+            // scale (0.7*m*r_unit^2), not display units: using the display
+            // radius (258x larger) made angular friction ~66000x too weak,
+            // so residual spin never decayed (v0.7.2 playtest: cells kept
+            // spinning). Mass cancels, leaving d3*env.m/(0.7*r_unit^2)*dt.
+            let d5_unit = 0.7 * mass * (rad / UNIT_SCALE).powi(2);
+            let d19 = (d17 / d5_unit.max(1.0e-12)) * dt;
 
             if speed_sq <= d18 * d18 {
                 cell.vel = [0.0; 2];

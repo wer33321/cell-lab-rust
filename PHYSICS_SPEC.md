@@ -809,7 +809,9 @@ NaN guards: pos (b/c) or mass (w) NaN => cell.x = true
   (pos vec4 stride 16, extra vec2 stride 8, color vec4 stride 16).
 - Rust `app/render.rs` mirrors this: light surround, dark dish backdrop,
   alpha-blended membranes (`Color32::from_rgba_unmultiplied`), organelles,
-  and animated flagellum tails after the body pass.## 16. Dish-rim confinement (US-011 playtest fix)
+  and animated flagellum tails after the body pass.
+
+## 16. Dish-rim confinement (US-011 playtest fix)
 
 The original `d(int)` tail applies a rim force once `dist >= k - r` with a
 Heron-area quadratic in penetration depth:
@@ -848,3 +850,74 @@ nudge (harness flagellocyte reached x=424 in a 260-radius dish; live cells
 rendered outside the petri dish). The regression test
 `sim::tests::rim_never_lets_cells_escape_the_dish` reproduces the escape on
 the old code and passes with the fix.
+
+## 17. Spin damping and bond-spin fidelity (US-012 playtest fix, v0.7.2)
+
+The v0.7.1 playtest reported cells spinning ultra fast and tearing each
+other's adhesin connections apart. Three decompiled-law gaps compounded the
+runaway; all are now matched to the original `CellWorld` bytecode:
+
+### 17.1 Damping state `q` (original step 13 + `d(int)` + metabolism)
+
+```
+metabolism:  cell.i = -0.3 * cell.q                 // self-decay seed
+bond pass:   d5 = (-cell.q) + cell4.q               // q-difference exchange
+             cell.i += d5;  cell4.i -= d5
+step 13:     cell.q += cell.i * dt * 10
+             d9  = clamp(1 - 3*cell.q, 0, 4)
+             d10 = mass * d9
+```
+
+The port previously fed **raw angular velocity** into the accumulator, which
+drove the friction term negative under sustained spin and made the velocity
+clamp amplify motion. Rust now keeps a dedicated `spin_acc` accumulator that
+is reset to `-0.3*q` in the metabolic pass and receives the pairwise
+q-difference in `resolve_bonds`.
+
+### 17.2 Bond torque cross product (original `d39`/`d40` midpoint torque)
+
+Original: `cell.j += (-d37)*(d40 - cell.c) + (d39 - cell.b)*d38` — a 2D
+cross product `r x F` with `r` the anchor-midpoint-to-center offset. The port
+had `(-fy)*dy + dx*fy` (fy in the rx slot), pumping rotational energy into
+every bonded pair. Corrected to `dx*fy - dy*fx` for both cells (with the
+reaction sign on the partner).
+
+### 17.3 Stop caps gated by env.m (dynamic friction), not viscosity
+
+Original step 13 gates `d16 = d2 * env.m * d10` and `d17 = d3 * env.m * mass`
+on **dynamic friction** (`this.e.m`). While not spinning the original keeps
+`d2 = 1, d3 = 0`, so the linear cap `d18 = env.m*d9*dt` still applies. The
+port gated on fluid viscosity and zeroed both caps at rest. Default dynamic
+friction (0.15) now damps runaway spin; the deterministic parity harness
+zeroes it (the original ships `env.m = 0`) to keep trajectories bit-exact.
+
+Additionally, the angular cap `d19 = d17/I*dt` must divide by the moment of
+inertia in the **original's unit scale** (`I = 0.7*m*r_unit^2`); the port had
+left `r` in display pixels, making angular friction ~66000x too weak so
+residual spin never decayed (v0.7.2 live playtest: cells kept spinning even
+after the torque fix; probe peak dropped from 19.3 rad/s to < 0.8 rad/s with
+the unit-scale `I`).
+
+### 17.4 Anchor geometry and break rule (original `dCos5`/`dSin3`, line 1242)
+
+Anchors ride the membrane at the bond angle in the **cell's own heading
+frame**: `anchor = (r - d4) + link.l` along `cos/sin(angle + link.c)`, not
+along the center-line. Break snaps when anchor separation exceeds
+`2 * max_radius` (`dMax2 * 2.0 * 2.0` in squared distance), replacing the
+old center-distance rule (~12 radii) that let interpenetrated pairs pin
+capped torques instead of snapping.
+
+Playtest evidence: dense 1200-cell colony probe — old code peaked at 662
+rad/s with churned bonds (922 → 404); fixed code holds peak ≤ 19.3 rad/s,
+bonds stabilize at ~600–900, and mean drift decays 27.5 → 10.6 px/tick.
+Regression test `sim::tests::bonded_colony_spin_decays_and_stays_bounded`
+fails on the old code and passes with the fix.
+
+### 17.5 Port deviations (kept for stability)
+
+- The port's optional angular spring (angle + tangential position nudge in
+  `resolve_bonds`) approximates the original torsional coupling `dSqrt4`
+  (§11) kinematically; it preserves rendered organism geometry and is not a
+  torque pump once §17.2 is corrected. It does not feed `torque_acc`.
+- Deterministic parity scenarios zero `dynamic_friction`/`static_friction`
+  (original ships `env.m = 0`), matching `spec_ref.py` bit-exactly.
