@@ -809,4 +809,42 @@ NaN guards: pos (b/c) or mass (w) NaN => cell.x = true
   (pos vec4 stride 16, extra vec2 stride 8, color vec4 stride 16).
 - Rust `app/render.rs` mirrors this: light surround, dark dish backdrop,
   alpha-blended membranes (`Color32::from_rgba_unmultiplied`), organelles,
-  and animated flagellum tails after the body pass.
+  and animated flagellum tails after the body pass.## 16. Dish-rim confinement (US-011 playtest fix)
+
+The original `d(int)` tail applies a rim force once `dist >= k - r` with a
+Heron-area quadratic in penetration depth:
+
+```
+t1 = r - dist - k; t2 = k - dist - r; t3 = k + r - dist; t4 = dist + r + k
+dSqrt8^2 = t1*t2*t3*t4 / dist
+dA2 = (500 / dist) * dSqrt8^2 * 2 * a(6)          // a(6) = gene softness u[6] ~ 0.5..2
+cell.g -= cell.x * dA2;  cell.h -= cell.z * dA2    // force accumulator, radial
+```
+
+For small penetration `p = dist - (k - r)` this reduces to
+`dA2 ~ 12*(k-r)/k * a(6) * p^2` — a quadratic soft spring applied as a
+**force** in the contact phase (so crowded rims reach equilibrium).
+
+Rust implementation (v0.7.1 rim fix): the quadratic form is applied in the
+metabolic force pass with softness 1.0 (the Mode carries no `a(6)` field):
+
+```
+pull = min(150*p + 40*p^2, 4000)                    // px/s^2, display scale
+force_acc -= n_radial * pull * mass
+```
+
+plus a hard post-integration safety clamp: a cell center may never pass the
+dish radius (`dist > k` projects back and cancels outward radial velocity);
+kill-at-edge keeps the hard clamp to `k - r`.
+
+Parity note: before first rim contact, trajectories stay bit-exact against
+the Python reference; past the rim the sub-pixel spring equilibrium is
+chaotic in discrete time, so `spec_ref.py` verifies the containment
+contract (centers never leave the dish, velocities finite) instead of
+bit-exact tracking there.
+
+Playtest evidence (v0.7.0 bug): fast swimmers blasted through the old linear
+nudge (harness flagellocyte reached x=424 in a 260-radius dish; live cells
+rendered outside the petri dish). The regression test
+`sim::tests::rim_never_lets_cells_escape_the_dish` reproduces the escape on
+the old code and passes with the fix.

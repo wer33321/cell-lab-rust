@@ -34,6 +34,18 @@ Findings:
   layer above the open Field Guide window; title bars, close buttons, and
   text stay inside window bounds in all captures.
 
+- [FIXED] Cells escaped the dish rim (US-011 playtest, reported via
+  v0.7.0): the linear post-integration velocity nudge (stiffness 500/260 per
+  px, applied after position advance) was too weak — fast swimmers blew
+  through the boundary (harness flagellocyte reached x=424 in a 260-radius
+  dish) and crowded rims squeezed cells outward so they rendered outside the
+  petri dish. Fix: quadratic rim spring force in the metabolic force pass
+  (PHYSICS_SPEC §16) plus a hard post-integration clamp guaranteeing cell
+  centers never pass the dish radius. Regression test
+  `rim_never_lets_cells_escape_the_dish` fails on the old code (423 > 260)
+  and passes with the fix; spec parity switched to bit-exact pre-rim plus
+  containment contract post-rim (sub-pixel spring equilibrium is chaotic).
+
 ## Open items
 
 _None._

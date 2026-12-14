@@ -800,14 +800,17 @@ pub fn draw_microscope_tab(
                         ),
                         false,
                     );
-                } else {
+                } else if world.cells.len() >= world.substrate.cell_capacity() {
                     event = MicroscopeEvent::Status(
                         format!(
-                            "Place cells inside the dish rim (cell limit: {}).",
+                            "Cell limit reached ({} cells). Raise it in Advanced plate settings.",
                             limit_label(world.substrate.cell_limit)
                         ),
                         true,
                     );
+                } else {
+                    event =
+                        MicroscopeEvent::Status("Place cells inside the dish rim.".into(), true);
                 }
             }
         }

@@ -10,3 +10,4 @@ US-007 | done | 2026-12-13 23:41:44 | Completed successfully
 US-008 | done | 2026-12-13 23:47:12 | Completed successfully
 US-009 | done | 2026-12-13 23:54:16 | Completed successfully
 US-010 | done | 2026-12-14 00:00:35 | Completed successfully
+v0.7.1 | hotfix | 2026-12-14 19:30:00 | Dish-rim escape fix from Flagello playtest: quadratic rim spring force (PHYSICS_SPEC §16) + hard center clamp; regression test rim_never_lets_cells_escape_the_dish fails on old code (423 > 260) and passes on fix; spec_ref containment contract post-rim; clearer synthesizer status messages; live Flagello colony verified contained (190 cells, 204 births, 0 escapes)

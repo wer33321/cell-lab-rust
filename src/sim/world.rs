@@ -994,6 +994,19 @@ impl World {
             }
             cell.wall_glued = dist_c > max_r && mode.kind == CellKind::Glueocyte;
 
+            // Spec d(int) rim: once a cell is past the rim the original applies
+            // a soft spring force (quadratic in penetration depth, gene
+            // softness a(6) ~ 1..2; the Mode carries no a(6) field so 1.0 is
+            // used). It is a force, not a velocity clamp, so a crowded rim —
+            // hundreds of cells pressed outward by division — can reach an
+            // equilibrium instead of squeezing cells out of the dish.
+            if dist_c > max_r && dist_c > 0.001 && !self.substrate.kill_at_edge {
+                let penetration = dist_c - max_r;
+                let pull = (150.0 * penetration + 40.0 * penetration * penetration).min(4000.0);
+                cell.force_acc[0] -= (cell.pos[0] / dist_c) * pull * cell.mass;
+                cell.force_acc[1] -= (cell.pos[1] / dist_c) * pull * cell.mass;
+            }
+
             // Cap maximum mass (Lipocyte stores more)
             let mass_cap = if mode.kind == CellKind::Lipocyte {
                 ((mode.split_mass * 1.4 + 4.0)
@@ -1853,22 +1866,29 @@ impl World {
             cell.pos[1] += cell.vel[1] * dt;
             cell.angle = wrap_angle(cell.angle + cell.angular_vel * dt);
 
-            // Dish-rim soft spring (original d(int) tail, stiffness 500 in unit
-            // scale); kill-at-edge keeps a hard clamp instead.
+            // Dish-rim safety clamp: the quadratic rim force applied in the
+            // metabolic pass keeps normal penetration small; this guarantees a
+            // cell center can never render outside the dish and cancels any
+            // outward radial velocity at the boundary so the spring can pull
+            // the cell back. Kill-at-edge keeps a hard clamp to max_r.
             let max_r = (dish_radius - rad).max(0.0);
             let dist_c = length(cell.pos);
-            if dist_c > max_r {
+            if dist_c > dish_radius && dist_c > 0.001 {
                 if self.substrate.kill_at_edge {
-                    let s = max_r / dist_c.max(0.001);
+                    let s = max_r / dist_c;
                     cell.pos[0] *= s;
                     cell.pos[1] *= s;
-                } else if dist_c > 0.001 {
-                    let overshoot = dist_c - max_r;
-                    let nx = cell.pos[0] / dist_c;
-                    let ny = cell.pos[1] / dist_c;
-                    let spring = 500.0 * overshoot / UNIT_SCALE;
-                    cell.vel[0] -= nx * spring * dt;
-                    cell.vel[1] -= ny * spring * dt;
+                } else {
+                    let s = dish_radius / dist_c;
+                    cell.pos[0] *= s;
+                    cell.pos[1] *= s;
+                    let nx = cell.pos[0] / dish_radius;
+                    let ny = cell.pos[1] / dish_radius;
+                    let radial = cell.vel[0] * nx + cell.vel[1] * ny;
+                    if radial > 0.0 {
+                        cell.vel[0] -= nx * radial;
+                        cell.vel[1] -= ny * radial;
+                    }
                 }
             }
 

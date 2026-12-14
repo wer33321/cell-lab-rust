@@ -1277,4 +1277,68 @@ mod tests {
         assert_eq!(world.fill_food(), None);
         assert_eq!(world.food.len(), 50);
     }
+
+    #[test]
+    fn rim_never_lets_cells_escape_the_dish() {
+        // Regression (v0.7.0 playtest): cells used to escape the dish —
+        // fast swimmers blasted past the weak linear rim nudge (the
+        // harness flagellocyte reached x=424 in a 260-radius dish) and a
+        // crowded rim squeezed cells outward. The quadratic rim force plus
+        // the hard center clamp must keep every cell center inside.
+
+        // Case 1: sustained swimmer at full thrust aimed at the rim.
+        let mut world = World::from_substrate(Substrate {
+            cell_aging: false,
+            nutrient_rate: 0.0,
+            mobile_food: false,
+            ..Substrate::default()
+        });
+        let mut genome = Genome::default();
+        genome.modes[0] = Mode::with_kind(CellKind::Flagellocyte);
+        genome.modes[0].swim_force = 1.0;
+        world.seed_with_angle(&genome, 0, [0.0, 0.0], Some(0.0));
+        for _ in 0..240 {
+            world.step();
+        }
+        let dish = world.radius();
+        let worst = world
+            .cells
+            .iter()
+            .map(|c| length(c.pos))
+            .fold(0.0_f32, f32::max);
+        assert!(
+            worst <= dish + 0.5,
+            "swimmer escaped the dish: center at {worst} > {dish}"
+        );
+
+        // Case 2: division crowd near the rim pushing daughters outward.
+        let mut crowd = World::from_substrate(Substrate {
+            light_amount: 1.0,
+            nutrient_rate: 0.0,
+            cell_aging: false,
+            mobile_food: false,
+            ..Substrate::default()
+        });
+        let mut photo = Genome::default();
+        photo.modes[0] = Mode::with_kind(CellKind::Photocyte);
+        photo.modes[0].split_mass = 1.2;
+        for i in 0..200 {
+            let t = i as f32 * 0.31;
+            crowd.seed_with_angle(&photo, 0, [t.cos() * 200.0, t.sin() * 200.0], Some(t));
+        }
+        for _ in 0..600 {
+            crowd.step();
+        }
+        let worst = crowd
+            .cells
+            .iter()
+            .map(|c| length(c.pos))
+            .fold(0.0_f32, f32::max);
+        assert!(
+            worst <= crowd.radius() + 0.5,
+            "crowd escaped the dish: center at {worst} > {}",
+            crowd.radius()
+        );
+        assert!(crowd.births > 0, "crowd should churn generations");
+    }
 }
