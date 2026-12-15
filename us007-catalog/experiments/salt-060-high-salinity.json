@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "salt-060-high-salinity",
+  "name": "Salinity 0.6: high salinity",
+  "objective": "Measure cell survival under salinity 0.6 (high salinity).",
+  "description": "Measure cell survival under salinity 0.6 (high salinity). Osmotic upkeep scales with salinity (1.3857 - 1.2857*salinity in the decompiled law); the food-mass drawdown slope of a fed feeder isolates that upkeep cost.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "salinity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "salinity": 0.6
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "osmotic"
+  ]
+}

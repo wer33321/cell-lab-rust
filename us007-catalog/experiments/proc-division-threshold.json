@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "proc-division-threshold",
+  "name": "Division threshold under slow supply",
+  "objective": "Find the biomass/time at which division occurs under moderate supply.",
+  "description": "Find the biomass/time at which division occurs under moderate supply. Slow but nonzero supply stretches the timeline; the first birth date maps the growth-rate-to-division relation.",
+  "category": "process",
+  "manipulates": [
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 300,
+  "measure_every_s": 5,
+  "parameters": {
+    "nutrient_rate": 1.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "division"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+ "substrate": {},
+ "spawn": [
+  {
+   "kind": "neurocyte",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "count": 1
+  }
+ ],
+ "ticks": 7200,
+ "sample_every": 360,
+ "inspect_after": true
+}

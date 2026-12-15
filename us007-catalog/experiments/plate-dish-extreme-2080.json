@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "plate-dish-extreme-2080",
+  "name": "Extreme dish (diameter 2080)",
+  "objective": "Boundary case: quadruple-size dish at the practical limit.",
+  "description": "Boundary case: quadruple-size dish at the practical limit. Extreme dilution; tests whether the simulation stays stable (and whether screen-coordinate spawning still lands) at the largest arena.",
+  "category": "isolation-plate",
+  "manipulates": [
+    "plate.dish_diameter"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 5
+    }
+  ],
+  "plate": {
+    "dish_diameter": 2080
+  },
+  "measure_final": true,
+  "tags": [
+    "confinement",
+    "boundary"
+  ]
+}

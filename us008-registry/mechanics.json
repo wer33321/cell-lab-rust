@@ -1,0 +1,618 @@
+{
+ "registry_version": 1,
+ "generated_by": "us008-registry/build_registry.py",
+ "mechanics": [
+  {
+   "id": "mec.timebase",
+   "name": "fixed timestep world time base",
+   "description": "Simulation advances at a fixed 1/60 s step; sim-hours convert at SECONDS_PER_HOUR=30. The renderer drives one logical step per frame (live mode) while test/backends step deterministically.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 1.1-1.2",
+   "variables": [
+    "var.aggregate.sim_seconds",
+    "var.aggregate.age_hours",
+    "var.control.speed"
+   ],
+   "experiments": [
+    "bnd-ultrafine-sampling",
+    "ref-sampling-coarse-5",
+    "ref-sampling-fine-025",
+    "traj-600-steady-state",
+    "traj-contam-bloom-competition",
+    "traj-division-exponential-dense",
+    "traj-edge-kill-sweep",
+    "traj-predation-sequence",
+    "traj-senescence-cohort",
+    "traj-starvation-decline"
+   ],
+   "notes": "Rust test backends decouple wall time from sim time (headless); the original samples in real time."
+  },
+  {
+   "id": "mec.integration",
+   "name": "semi-implicit (symplectic) Euler integration",
+   "description": "Cell position/angle integrate velocity/angular-velocity with damping in the documented order.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 1.3, 2",
+   "variables": [
+    "var.cell.position",
+    "var.cell.velocity",
+    "var.cell.angle",
+    "var.cell.angular_velocity"
+   ],
+   "experiments": [],
+   "notes": "Per-cell trajectories are rust-only readable (AC gap for original)."
+  },
+  {
+   "id": "mec.energy-upkeep",
+   "name": "per-tick energy upkeep (area-scaled) + osmotic law",
+   "description": "Each cell pays metabolic upkeep per tick scaled by area; salinity adds the exact osmotic cost 1.3857 - 1.2857*salinity.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 3, 15.2, 15.3",
+   "variables": [
+    "var.slider.salinity",
+    "var.cell.mass",
+    "var.aggregate.food_mass"
+   ],
+   "experiments": [
+    "salt-000-freshwater",
+    "salt-015-low-salinity",
+    "salt-050-mid-salinity",
+    "salt-060-high-salinity",
+    "salt-090-high-osmotic-load",
+    "salt-100-maximum-hypertonic-stress"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.aging-gates",
+   "name": "aging gate, NaN guards, lifespan",
+   "description": "Aging checkbox gates age-driven death (default TRUE); NaN guards clamp state; rust-only max-age slider sets expiry.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 3.1, 15.5; testing.rs SLIDERS",
+   "variables": [
+    "var.checkbox.cell_aging",
+    "var.slider.max_age_hours",
+    "var.aggregate.deaths"
+   ],
+   "experiments": [
+    "bnd-maxage-1",
+    "chk-aging-off",
+    "chk-aging-on-explicit",
+    "proc-senescence-long",
+    "proc-senescence-short",
+    "traj-senescence-cohort"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.mutation",
+   "name": "radiation mutation table + point-mutation filter",
+   "description": "Radiation induces gene mutations per the decompiled table; the tweak checkbox restricts induction to point mutations.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 7, 15.4",
+   "variables": [
+    "var.slider.radiation",
+    "var.checkbox.point_mutations_only"
+   ],
+   "experiments": [
+    "chk-tweak-on-no-radiation",
+    "rad-high-contamination",
+    "rad-low-003",
+    "rad-low-point-mutations-only",
+    "rad-max-009",
+    "rad-max-point-mutations-only",
+    "rad-mid-0045",
+    "rad-zero-mutation-baseline"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.fluid-drag",
+   "name": "viscous drag, friction and food motion",
+   "description": "Medium viscosity and static/dynamic friction damp cells; food particles drift with the medium when mobile_food is on.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 4",
+   "variables": [
+    "var.slider.viscosity",
+    "var.slider.static_friction",
+    "var.slider.dynamic_friction",
+    "var.checkbox.mobile_food"
+   ],
+   "experiments": [
+    "bnd-lump-min-mobile",
+    "chk-contamination-rich-food",
+    "chk-mobile-food-off",
+    "chk-mobile-food-on",
+    "fric-asym-static-high-dynamic-low",
+    "fric-asym-static-low-dynamic-high",
+    "fricd-025",
+    "fricd-050",
+    "fricd-100",
+    "frics-025",
+    "frics-050",
+    "frics-100",
+    "nutri-chunk-max",
+    "nutri-chunk-min",
+    "nutri-coating-050",
+    "nutri-coating-100",
+    "nutri-lump-050",
+    "nutri-lump-100",
+    "nutri-lumpsize-50",
+    "nutri-lumpsize-min-1",
+    "nutri-rate-025",
+    "nutri-rate-025-mobile-food",
+    "nutri-rate-050",
+    "nutri-rate-150",
+    "nutri-rate-300",
+    "plate-foodcap-400",
+    "plate-foodcap-7200",
+    "proc-food-equilibrium",
+    "proc-myocyte-motility",
+    "ref-empty-dish-food-dynamics",
+    "visc-flagello-10",
+    "visc-max-30-flagellocyte",
+    "visc-min-02-flagellocyte",
+    "visc-phagocyte-08",
+    "visc-phagocyte-20"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.contact-repulsion",
+   "name": "soft elastic cell-cell repulsion",
+   "description": "Overlapping cells repel with a soft elastic force (contact pass).",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 5",
+   "variables": [
+    "var.cell.position"
+   ],
+   "experiments": [
+    "bnd-same-position-stack",
+    "bnd-spawn-burst-40"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.adhesion-bonds",
+   "name": "adhesin bond springs (Link)",
+   "description": "Division can create bonds; bonded pairs obey midpoint spring/torque laws with a geometric break rule (dCos5/dSin3 L1242).",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 5.1, 11, 17.2, 17.4",
+   "variables": [
+    "var.aggregate.bonds",
+    "var.cell.position",
+    "var.cell.angular_velocity"
+   ],
+   "experiments": [
+    "eco-glue-bond-network"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.light-field",
+   "name": "directional light field with range and rotation",
+   "description": "Illumination samples a directional field scaled by amount/range/rotation; photocytes convert it to energy.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 6",
+   "variables": [
+    "var.slider.light_amount",
+    "var.slider.light_range",
+    "var.slider.light_rotation"
+   ],
+   "experiments": [
+    "light-010-photocyte",
+    "light-050-photocyte",
+    "light-100-photocyte",
+    "light-200-photocyte",
+    "light-range-025-photocyte",
+    "light-range-050-photocyte",
+    "light-range-100-photocyte",
+    "light-rot-025-photocyte",
+    "light-rot-050-photocyte",
+    "light-rot-075-photocyte",
+    "light-zero-photocyte-starvation"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.settling-field",
+   "name": "gravity + density/gradient medium forces",
+   "description": "Gravity adds a downward bias; medium density changes effective weight; the gradient (descending in the original) stratifies the medium.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md env fields e.i/e.h/e.j; live settling experiments",
+   "variables": [
+    "var.slider.gravity",
+    "var.slider.density",
+    "var.slider.density_gradient"
+   ],
+   "experiments": [
+    "dens-neg-010",
+    "dens-neg-033",
+    "dens-pos-010",
+    "dens-pos-033",
+    "grad-010",
+    "grad-050",
+    "grad-100",
+    "grad-100-dens-pos-max",
+    "grav-025",
+    "grav-050",
+    "grav-075",
+    "grav-100",
+    "grav-100-dens-neg-min",
+    "traj-edge-kill-sweep"
+   ],
+   "notes": "Original gradient law is DESCENDING (-2*frac); rust is native 0..1 (sign-flipped mapping in naming.py)."
+  },
+  {
+   "id": "mec.division",
+   "name": "mitosis impulse, thresholds and daughter placement",
+   "description": "Division fires at mass thresholds (per-type), conserves momentum, sets daughter modes/ages, and can seed bonds; sunlight drives photocyte division.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 8, 13, 12",
+   "variables": [
+    "var.cell.mass",
+    "var.cell.mode",
+    "var.aggregate.births"
+   ],
+   "experiments": [
+    "proc-division-cascade",
+    "proc-division-threshold",
+    "proc-growth-curve",
+    "traj-division-exponential-dense"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.nutrient-uptake",
+   "name": "feeding, coating and passive uptake",
+   "description": "Phagocyte eating is rate-limited; coated food needs lipase/dissolving; per-type passive uptake runs in the metabolism pass.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 12, 14.6",
+   "variables": [
+    "var.slider.nutrient_coating",
+    "var.slider.nutrient_chunk_size",
+    "var.aggregate.food_mass",
+    "var.cell.mass"
+   ],
+   "experiments": [
+    "bnd-lump-min-mobile",
+    "chk-contamination-rich-food",
+    "chk-mobile-food-off",
+    "chk-mobile-food-on",
+    "eco-scavenger-web",
+    "feed-burst-200",
+    "feed-burst-50",
+    "feed-burst-500",
+    "nutri-chunk-max",
+    "nutri-chunk-min",
+    "nutri-coating-050",
+    "nutri-coating-100",
+    "nutri-lump-050",
+    "nutri-lump-100",
+    "nutri-lumpsize-50",
+    "nutri-lumpsize-min-1",
+    "nutri-rate-025",
+    "nutri-rate-025-mobile-food",
+    "nutri-rate-050",
+    "nutri-rate-150",
+    "nutri-rate-300",
+    "plate-foodcap-400",
+    "plate-foodcap-7200",
+    "proc-feeding-efficiency",
+    "proc-food-equilibrium",
+    "ref-empty-dish-food-dynamics"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.mass-radius",
+   "name": "mass-to-radius scaling",
+   "description": "Cell radius derives from mass by the documented power law; display scales differ between backends (x10 ng, x1000 um in the original).",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 12.1; RUST-INTERFACE.md units note",
+   "variables": [
+    "var.cell.mass",
+    "var.cell.radius"
+   ],
+   "experiments": [
+    "proc-lipocyte-storage"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.kind-mechanics",
+   "name": "per-type specialized mechanics",
+   "description": "Flagellocyte thrust, Stereocyte/Senseocyte chemosensing, Neurocyte signal propagation with bond diffusion, signal-puff aging, Myocyte contraction, Secrocyte secretion/lipase, Lipocyte storage, Nitrocyte conversion.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 14.1-14.7",
+   "variables": [
+    "var.cell.signals",
+    "var.cell.mode",
+    "var.cell.kind"
+   ],
+   "experiments": [
+    "kind-buoyocyte-baseline",
+    "kind-ciliocyte-baseline",
+    "kind-devorocyte-baseline",
+    "kind-devorocyte-hunt",
+    "kind-flagellocyte-baseline",
+    "kind-flagellocyte-forage",
+    "kind-glueocyte-baseline",
+    "kind-keratinocyte-baseline",
+    "kind-keratinocyte-wall",
+    "kind-lipocyte-baseline",
+    "kind-myocyte-baseline",
+    "kind-neurocyte-baseline",
+    "kind-nitrocyte-baseline",
+    "kind-nitrocyte-draw",
+    "kind-phagocyte-feast",
+    "kind-photocyte-baseline",
+    "kind-photocyte-canopy",
+    "kind-secrocyte-baseline",
+    "kind-senseocyte-baseline",
+    "kind-stemocyte-baseline",
+    "kind-stemocyte-mitosis",
+    "kind-stereocyte-baseline",
+    "kind-virocyte-baseline",
+    "proc-myocyte-motility",
+    "spenv-buoyocyte-buoyant-medium",
+    "spenv-buoyocyte-specialist-gravity",
+    "spenv-ciliocyte-ciliary-drag",
+    "spenv-devorocyte-dark-predation",
+    "spenv-devorocyte-dragged-out-hunter",
+    "spenv-devorocyte-osmotic-predator",
+    "spenv-flagellocyte-dark-foraging",
+    "spenv-flagellocyte-osmotic-stress",
+    "spenv-keratinocyte-shield-load",
+    "spenv-keratinocyte-shield-settling",
+    "spenv-lipocyte-storage-nitrogen",
+    "spenv-nitrocyte-nitrogen-depleted",
+    "spenv-phagocyte-feeding-drag",
+    "spenv-phagocyte-hypertonic-cost",
+    "spenv-phagocyte-maintenance-settling",
+    "spenv-photocyte-directional-light-bias",
+    "spenv-photocyte-growth-gravity",
+    "spenv-photocyte-osmotic-stress"
+   ],
+   "notes": "Kind selection is external-control-gap on the original (synthesizer spawns the generic user cell); rust spawns any of 17 kinds."
+  },
+  {
+   "id": "mec.predation-protection",
+   "name": "predation, shielding and infection",
+   "description": "Devorocytes damage non-Devorocytes; Keratinocytes shield themselves AND bonded neighbors; Virocytes infect.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 14.6; sim tests (keratinocyte_protects_*)",
+   "variables": [
+    "var.cell.kind",
+    "var.aggregate.deaths"
+   ],
+   "experiments": [
+    "eco-pred-keratinocyte-direct",
+    "eco-pred-prey-balance",
+    "eco-pred-protected",
+    "eco-pred-unprotected",
+    "eco-scavenger-web",
+    "traj-predation-sequence"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.rim-confinement",
+   "name": "dish-rim confinement + edge lethality",
+   "description": "Cells cannot escape the dish rim; the edge-kill checkbox adds rim-band lethality.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 16",
+   "variables": [
+    "var.checkbox.kill_at_edge",
+    "var.plate.dish_radius",
+    "var.cell.position"
+   ],
+   "experiments": [
+    "bnd-spawn-exact-edge-off",
+    "bnd-spawn-exact-edge-on",
+    "chk-edge-off-explicit",
+    "chk-edge-on-rim",
+    "proc-edge-death-timing",
+    "traj-edge-kill-sweep"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.spin-damping",
+   "name": "spin damping state and stop caps",
+   "description": "Angular damping state q evolves in step/d(int)/metabolism; stop caps gate on dynamic friction (env.m), not viscosity.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md sec 17.1-17.5",
+   "variables": [
+    "var.cell.angular_velocity",
+    "var.slider.dynamic_friction"
+   ],
+   "experiments": [
+    "fric-asym-static-high-dynamic-low",
+    "fric-asym-static-low-dynamic-high",
+    "fricd-025",
+    "fricd-050",
+    "fricd-100",
+    "frics-025",
+    "frics-050",
+    "frics-100",
+    "proc-myocyte-motility",
+    "visc-flagello-10",
+    "visc-max-30-flagellocyte",
+    "visc-min-02-flagellocyte",
+    "visc-phagocyte-08",
+    "visc-phagocyte-20"
+   ],
+   "notes": "Port deviations kept for stability are documented in PHYSICS_SPEC 17.5."
+  },
+  {
+   "id": "mec.contamination",
+   "name": "random-cell seeding",
+   "description": "The contamination checkbox seeds the dish with random genomes at start.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md env e.w; live US-002 observation",
+   "variables": [
+    "var.checkbox.contamination",
+    "var.cell.kind"
+   ],
+   "experiments": [
+    "chk-contamination-few-residents",
+    "chk-contamination-rich-food",
+    "eco-contam-succession",
+    "eco-flagello-grazers",
+    "eco-mixed-dish",
+    "eco-nitro-cycle",
+    "eco-phago-lipocyte",
+    "traj-contam-bloom-competition"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.food-geometry",
+   "name": "spawn geometry: chunk size, lumpiness, lump size",
+   "description": "Food spawns as particles whose size/lumpiness/lump granularity follow the three-slider geometry.",
+   "status": "confirmed",
+   "evidence": "PHYSICS_SPEC.md env e.b/e.p/e.q; VARIABLES.md",
+   "variables": [
+    "var.slider.nutrient_chunk_size",
+    "var.slider.nutrient_lumpiness",
+    "var.slider.nutrient_lump_size"
+   ],
+   "experiments": [
+    "bnd-lump-min-mobile",
+    "chk-contamination-rich-food",
+    "chk-mobile-food-off",
+    "chk-mobile-food-on",
+    "nutri-chunk-max",
+    "nutri-chunk-min",
+    "nutri-coating-050",
+    "nutri-coating-100",
+    "nutri-lump-050",
+    "nutri-lump-100",
+    "nutri-lumpsize-50",
+    "nutri-lumpsize-min-1",
+    "nutri-rate-025",
+    "nutri-rate-025-mobile-food",
+    "nutri-rate-050",
+    "nutri-rate-150",
+    "nutri-rate-300",
+    "plate-foodcap-400",
+    "plate-foodcap-7200",
+    "proc-food-equilibrium",
+    "ref-empty-dish-food-dynamics"
+   ],
+   "notes": "Rust lump-size is an integer count; the original law is continuous \u2014 the framework's linear mapping is an APPROXIMATION (recorded, not invented)."
+  },
+  {
+   "id": "mec.nitrogen-ledger",
+   "name": "nitrogen reserve accounting (rust)",
+   "description": "Cells draw on a standing nitrate reserve; nitrates_enabled gates access.",
+   "status": "inferred",
+   "evidence": "src/sim (nitrates sample + nitrocyte conversion); original counterpart e.z semantics unconfirmed",
+   "variables": [
+    "var.checkbox.nitrates_enabled",
+    "var.plate.initial_nitrates",
+    "var.aggregate.nitrates",
+    "var.slider.nitrates_original"
+   ],
+   "experiments": [
+    "bnd-nitrates-0-contam",
+    "eco-nitro-cycle",
+    "nitro-disabled-zero-reserve",
+    "nitro-enabled-rich-reserve",
+    "plate-nitrates-300"
+   ],
+   "notes": "Cross-backend equivalence is UNVERIFIED \u2014 flagged, not assumed (AC 10)."
+  },
+  {
+   "id": "mec.instrumentation-ui-automation",
+   "name": "UI automation instrumentation",
+   "description": "The original is observed/controlled through human-equivalent input gestures + uiautomator dumps (no root/process hooks): slider drags, checkbox reconciliation, tab transitions, microscope tools.",
+   "status": "confirmed",
+   "evidence": "us003-instrumentation/, us004-runner/ (behaviour-preservation note in VARIABLES.md)",
+   "variables": [
+    "var.control.speed",
+    "var.control.spawn"
+   ],
+   "experiments": [],
+   "notes": "Behaviour preservation: shipped UI code path only."
+  },
+  {
+   "id": "mec.instrumentation-screen-sleep",
+   "name": "screen-sleep input drop (WSA)",
+   "description": "The WSA device sleeps after screen_off_timeout (15 s default); while dark ALL injected input is dropped. Fixed with stay-on + KEYCODE_WAKEUP before transitions.",
+   "status": "confirmed",
+   "evidence": "US-006 live root-cause debugging (screencap hash + recovery matrix)",
+   "variables": [
+    "var.control.speed"
+   ],
+   "experiments": [],
+   "notes": "Instrumentation-only discovery; does not alter simulation behaviour."
+  },
+  {
+   "id": "mec.instrumentation-headless-errors",
+   "name": "headless error-dialog suppression",
+   "description": "--test-cli error paths must never pop the Windows modal error dialog (it blocks headless drivers forever); suppressed for all headless paths.",
+   "status": "confirmed",
+   "evidence": "US-007 verification (src/main.rs fix)",
+   "variables": [],
+   "experiments": [
+    "bnd-cellcap-1",
+    "bnd-dish-80",
+    "bnd-foodcap-4-flood",
+    "bnd-lump-min-mobile",
+    "bnd-maxage-1",
+    "bnd-minimal-run",
+    "bnd-nitrates-0-contam",
+    "bnd-same-position-stack",
+    "bnd-spawn-burst-40",
+    "bnd-spawn-exact-edge-off",
+    "bnd-spawn-exact-edge-on",
+    "bnd-ultrafine-sampling",
+    "bnd-zero-feed-explicit",
+    "grad-100-dens-pos-max",
+    "light-zero-photocyte-starvation",
+    "nutri-lumpsize-min-1",
+    "nutri-rate-0-starvation",
+    "plate-cellcap-40-spawn-60",
+    "plate-dish-extreme-2080",
+    "salt-100-maximum-hypertonic-stress",
+    "visc-max-30-flagellocyte"
+   ],
+   "notes": null
+  },
+  {
+   "id": "mec.instrumentation-frozen-sandbox-start",
+   "name": "launched sandbox starts frozen",
+   "description": "A Quick-Sandbox launched via our am-start automation path never advances its simulation clock: substrate overlay age/food stay 0,0 indefinitely while entity spawns DO register in the live overlay (verified: cells 0->1 immediately after a synthesizer spawn; age frozen 10s+). Mirrors the rust app's own frozen-start behaviour (a_new_blank_plate_starts_frozen_empty); the unfreeze gesture/lifecycle for the original remains UNKNOWN.",
+   "status": "confirmed",
+   "evidence": "US-009 live diagnosis (overlay probes 14173/14175); rust-side analogue src/app tests",
+   "variables": [
+    "var.control.spawn",
+    "var.aggregate.age_hours",
+    "var.aggregate.food_mass",
+    "var.aggregate.cells"
+   ],
+   "experiments": [],
+   "notes": "Consequence: original trajectory comparisons measure static state on this launch path until the unfreeze mechanism is found \u2014 the US-009 comparator flags affected pairs automatically."
+  },
+  {
+   "id": "mec.instrumentation-sample-overlay",
+   "name": "substrate overlay sampling",
+   "description": "Live aggregates (age/cells/food) parse from the app's own sample-info text node every tick window; null reads are stall-counted.",
+   "status": "confirmed",
+   "evidence": "us003 read_state; us006 original_backend sampling loop",
+   "variables": [
+    "var.aggregate.cells",
+    "var.aggregate.food_mass",
+    "var.aggregate.age_hours"
+   ],
+   "experiments": [
+    "bnd-ultrafine-sampling",
+    "ref-sampling-coarse-5",
+    "ref-sampling-fine-025"
+   ],
+   "notes": "Age display uses slow sim-hours and lags \u2014 pid liveness checks are the reliable hang signal."
+  }
+ ]
+}

@@ -1,0 +1,445 @@
+{
+ "run_id": "wf-live2",
+ "candidates": {
+  "best": {
+   "candidate_id": "best",
+   "origin": "final",
+   "fitness": 0.9643653729337758,
+   "parameters": {
+    "viscosity": 1.3267023221617071,
+    "salinity": 0.6914479104099687
+   },
+   "normalized": [
+    0.402393686486324,
+    0.6914479104099687
+   ],
+   "fitness_breakdown": {
+    "total": 0.9643653729337758,
+    "failed": false,
+    "fail_reason": "",
+    "weights": {
+     "time_series": 1.0,
+     "final_state": 1.0,
+     "event_timing": 0.5,
+     "categorical": 0.5
+    },
+    "severe_hits": [
+     "categorical:food_present_ever",
+     "categorical:survived_to_end"
+    ],
+    "components": [
+     {
+      "family": "time_series",
+      "quantity": "cells",
+      "status": "compared",
+      "error": 1.0,
+      "weight": 1.0,
+      "contribution": 0.2222222222222222,
+      "note": ""
+     },
+     {
+      "family": "time_series",
+      "quantity": "food_mass",
+      "status": "compared",
+      "error": 1.1695489637412464,
+      "weight": 1.0,
+      "contribution": 0.25989976972027695,
+      "note": ""
+     },
+     {
+      "family": "time_series",
+      "quantity": "age_hours",
+      "status": "compared",
+      "error": 1.1700952144607442,
+      "weight": 1.0,
+      "contribution": 0.26002115876905424,
+      "note": ""
+     },
+     {
+      "family": "final_state",
+      "quantity": "cells",
+      "status": "unavailable",
+      "error": null,
+      "weight": 1.0,
+      "contribution": 0.0,
+      "note": "final value absent on one side"
+     },
+     {
+      "family": "final_state",
+      "quantity": "food_mass",
+      "status": "unavailable",
+      "error": null,
+      "weight": 1.0,
+      "contribution": 0.0,
+      "note": "final value absent on one side"
+     },
+     {
+      "family": "event_timing",
+      "quantity": "first_births",
+      "status": "unavailable",
+      "error": null,
+      "weight": 0.5,
+      "contribution": 0.0,
+      "note": "neither side shows the event \u2014 not rewarded as agreement"
+     },
+     {
+      "family": "event_timing",
+      "quantity": "first_deaths",
+      "status": "unavailable",
+      "error": null,
+      "weight": 0.5,
+      "contribution": 0.0,
+      "note": "neither side shows the event \u2014 not rewarded as agreement"
+     },
+     {
+      "family": "categorical",
+      "quantity": "food_present_ever",
+      "status": "compared",
+      "error": 1.0,
+      "weight": 0.5,
+      "contribution": 0.1111111111111111,
+      "note": "candidate=True target=False"
+     },
+     {
+      "family": "categorical",
+      "quantity": "survived_to_end",
+      "status": "compared",
+      "error": 1.0,
+      "weight": 0.5,
+      "contribution": 0.1111111111111111,
+      "note": "candidate=True target=False"
+     },
+     {
+      "family": "categorical",
+      "quantity": "trend",
+      "status": "compared",
+      "error": 0.0,
+      "weight": 0.5,
+      "contribution": 0.0,
+      "note": ""
+     }
+    ]
+   },
+   "baseline_fitness": 1.0727308094450578,
+   "baseline_comparison": [
+    {
+     "family": "time_series",
+     "quantity": "cells",
+     "candidate_error": 1.0,
+     "baseline_error": 1.5239759464258746,
+     "delta": -0.5239759464258746,
+     "regressed": false
+    },
+    {
+     "family": "time_series",
+     "quantity": "food_mass",
+     "candidate_error": 1.1695489637412464,
+     "baseline_error": 1.1695828863386706,
+     "delta": -3.392259742418524e-05,
+     "regressed": false
+    },
+    {
+     "family": "time_series",
+     "quantity": "age_hours",
+     "candidate_error": 1.1700952144607442,
+     "baseline_error": 1.1700952144607442,
+     "delta": 0.0,
+     "regressed": false
+    },
+    {
+     "family": "final_state",
+     "quantity": "cells",
+     "candidate_error": null,
+     "baseline_error": null,
+     "delta": null,
+     "regressed": false
+    },
+    {
+     "family": "final_state",
+     "quantity": "food_mass",
+     "candidate_error": null,
+     "baseline_error": null,
+     "delta": null,
+     "regressed": false
+    },
+    {
+     "family": "event_timing",
+     "quantity": "first_births",
+     "candidate_error": null,
+     "baseline_error": null,
+     "delta": null,
+     "regressed": false
+    },
+    {
+     "family": "event_timing",
+     "quantity": "first_deaths",
+     "candidate_error": null,
+     "baseline_error": 1.0,
+     "delta": null,
+     "regressed": false
+    },
+    {
+     "family": "categorical",
+     "quantity": "food_present_ever",
+     "candidate_error": 1.0,
+     "baseline_error": 1.0,
+     "delta": 0.0,
+     "regressed": false
+    },
+    {
+     "family": "categorical",
+     "quantity": "survived_to_end",
+     "candidate_error": 1.0,
+     "baseline_error": 0.0,
+     "delta": 1.0,
+     "regressed": true
+    },
+    {
+     "family": "categorical",
+     "quantity": "trend",
+     "candidate_error": 0.0,
+     "baseline_error": 1.0,
+     "delta": -1.0,
+     "regressed": false
+    }
+   ],
+   "improved_over_baseline": true,
+   "label": "best of run",
+   "retained": false,
+   "discarded": false,
+   "imported_at": "2026-12-15T20:10:19+00:00",
+   "validation_status": {
+    "validated": true
+   },
+   "last_validation": {
+    "at": "2026-12-15T20:10:24+00:00",
+    "validated": true,
+    "aggregate_fitness": 0.9659293680161647,
+    "baseline_aggregate": 1.0572938802481613,
+    "aggregate_improved": true,
+    "regressions": [],
+    "record": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\us020-candidates\\runs\\wf-live2\\validation\\best-20261215-211024.json"
+   }
+  },
+  "gen1": {
+   "candidate_id": "gen1",
+   "origin": "generation 1",
+   "fitness": 0.9643653729337758,
+   "parameters": {
+    "viscosity": 1.3267023221617071,
+    "salinity": 0.6914479104099687
+   },
+   "fitness_components": [
+    {
+     "family": "time_series",
+     "quantity": "cells",
+     "status": "compared",
+     "error": 1.0,
+     "weight": 1.0,
+     "contribution": 0.2222222222222222,
+     "note": ""
+    },
+    {
+     "family": "time_series",
+     "quantity": "food_mass",
+     "status": "compared",
+     "error": 1.1695489637412464,
+     "weight": 1.0,
+     "contribution": 0.25989976972027695,
+     "note": ""
+    },
+    {
+     "family": "time_series",
+     "quantity": "age_hours",
+     "status": "compared",
+     "error": 1.1700952144607442,
+     "weight": 1.0,
+     "contribution": 0.26002115876905424,
+     "note": ""
+    },
+    {
+     "family": "final_state",
+     "quantity": "cells",
+     "status": "unavailable",
+     "error": null,
+     "weight": 1.0,
+     "contribution": 0.0,
+     "note": "final value absent on one side"
+    },
+    {
+     "family": "final_state",
+     "quantity": "food_mass",
+     "status": "unavailable",
+     "error": null,
+     "weight": 1.0,
+     "contribution": 0.0,
+     "note": "final value absent on one side"
+    },
+    {
+     "family": "event_timing",
+     "quantity": "first_births",
+     "status": "unavailable",
+     "error": null,
+     "weight": 0.5,
+     "contribution": 0.0,
+     "note": "neither side shows the event \u2014 not rewarded as agreement"
+    },
+    {
+     "family": "event_timing",
+     "quantity": "first_deaths",
+     "status": "unavailable",
+     "error": null,
+     "weight": 0.5,
+     "contribution": 0.0,
+     "note": "neither side shows the event \u2014 not rewarded as agreement"
+    },
+    {
+     "family": "categorical",
+     "quantity": "food_present_ever",
+     "status": "compared",
+     "error": 1.0,
+     "weight": 0.5,
+     "contribution": 0.1111111111111111,
+     "note": "candidate=True target=False"
+    },
+    {
+     "family": "categorical",
+     "quantity": "survived_to_end",
+     "status": "compared",
+     "error": 1.0,
+     "weight": 0.5,
+     "contribution": 0.1111111111111111,
+     "note": "candidate=True target=False"
+    },
+    {
+     "family": "categorical",
+     "quantity": "trend",
+     "status": "compared",
+     "error": 0.0,
+     "weight": 0.5,
+     "contribution": 0.0,
+     "note": ""
+    }
+   ],
+   "severe_hits": [
+    "categorical:food_present_ever",
+    "categorical:survived_to_end"
+   ],
+   "n_invalid": 0,
+   "label": "generation 1 best",
+   "retained": false,
+   "discarded": false,
+   "imported_at": "2026-12-15T20:10:19+00:00"
+  },
+  "gen2": {
+   "candidate_id": "gen2",
+   "origin": "generation 2",
+   "fitness": 1.0491395227234752,
+   "parameters": {
+    "viscosity": 1.3079160339231848,
+    "salinity": 0.37151425167232305
+   },
+   "fitness_components": [
+    {
+     "family": "time_series",
+     "quantity": "cells",
+     "status": "compared",
+     "error": 1.4056102345881476,
+     "weight": 1.0,
+     "contribution": 0.28112204691762954,
+     "note": ""
+    },
+    {
+     "family": "time_series",
+     "quantity": "food_mass",
+     "status": "compared",
+     "error": 1.1699921645684848,
+     "weight": 1.0,
+     "contribution": 0.23399843291369696,
+     "note": ""
+    },
+    {
+     "family": "time_series",
+     "quantity": "age_hours",
+     "status": "compared",
+     "error": 1.1700952144607442,
+     "weight": 1.0,
+     "contribution": 0.23401904289214884,
+     "note": ""
+    },
+    {
+     "family": "final_state",
+     "quantity": "cells",
+     "status": "unavailable",
+     "error": null,
+     "weight": 1.0,
+     "contribution": 0.0,
+     "note": "final value absent on one side"
+    },
+    {
+     "family": "final_state",
+     "quantity": "food_mass",
+     "status": "unavailable",
+     "error": null,
+     "weight": 1.0,
+     "contribution": 0.0,
+     "note": "final value absent on one side"
+    },
+    {
+     "family": "event_timing",
+     "quantity": "first_births",
+     "status": "unavailable",
+     "error": null,
+     "weight": 0.5,
+     "contribution": 0.0,
+     "note": "neither side shows the event \u2014 not rewarded as agreement"
+    },
+    {
+     "family": "event_timing",
+     "quantity": "first_deaths",
+     "status": "compared",
+     "error": 1.0,
+     "weight": 0.5,
+     "contribution": 0.1,
+     "note": "present only on candidate"
+    },
+    {
+     "family": "categorical",
+     "quantity": "food_present_ever",
+     "status": "compared",
+     "error": 1.0,
+     "weight": 0.5,
+     "contribution": 0.1,
+     "note": "candidate=True target=False"
+    },
+    {
+     "family": "categorical",
+     "quantity": "survived_to_end",
+     "status": "compared",
+     "error": 0.0,
+     "weight": 0.5,
+     "contribution": 0.0,
+     "note": ""
+    },
+    {
+     "family": "categorical",
+     "quantity": "trend",
+     "status": "compared",
+     "error": 1.0,
+     "weight": 0.5,
+     "contribution": 0.1,
+     "note": "candidate=declining target=flat"
+    }
+   ],
+   "severe_hits": [
+    "categorical:food_present_ever",
+    "categorical:trend"
+   ],
+   "n_invalid": 0,
+   "label": "generation 2 best",
+   "retained": false,
+   "discarded": false,
+   "imported_at": "2026-12-15T20:10:19+00:00"
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "feed-burst-500",
+  "name": "Feed bolus 500: uptake dynamics",
+  "objective": "Measure uptake and storage after a discrete 500-unit food bolus.",
+  "description": "Measure uptake and storage after a discrete 500-unit food bolus. One feeder plus a large instantaneous food grant; the food-mass drop and cell mass gain trace uptake rate, and excess beyond saturation shows storage limits.",
+  "category": "process",
+  "manipulates": [
+    "feed"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 180,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "feeding"
+  ],
+  "feed": 500
+}

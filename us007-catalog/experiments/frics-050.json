@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "frics-050",
+  "name": "Static friction 0.5: grip threshold",
+  "objective": "Measure the grip needed to hold position under static friction 0.5.",
+  "description": "Measure the grip needed to hold position under static friction 0.5. Static friction sets the force needed to start motion; combined with the dynamic counterparts this maps the stick-slip regime.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "static_friction"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "static_friction": 0.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "locomotion"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "int-static-lump-100",
+  "name": "Static clusters as foraging grounds",
+  "objective": "Static clusters as foraging grounds",
+  "description": "Static clusters as foraging grounds Clustered but static supply: fixed patches \u2014 contrast with the mobile cluster run isolates the mobility term. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "nutrient_lumpiness"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "nutrient_lumpiness": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

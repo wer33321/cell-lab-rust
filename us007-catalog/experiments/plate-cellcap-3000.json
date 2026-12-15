@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "plate-cellcap-3000",
+  "name": "Cell cap 3000: unlimited headroom",
+  "objective": "Establish the uncapped demographic ceiling.",
+  "description": "Establish the uncapped demographic ceiling. A cap far above any plausible population; contrasts with the tight-cap boundary case to show where the cap actually binds.",
+  "category": "isolation-plate",
+  "manipulates": [
+    "plate.cell_limit"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "cell_limit": 3000
+  },
+  "measure_final": true,
+  "tags": [
+    "cap"
+  ]
+}

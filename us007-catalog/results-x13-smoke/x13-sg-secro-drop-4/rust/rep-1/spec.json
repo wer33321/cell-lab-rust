@@ -1,0 +1,16 @@
+{
+ "substrate": {},
+ "spawn": [
+  {
+   "kind": "secrocyte",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "count": 4
+  }
+ ],
+ "ticks": 9000,
+ "sample_every": 360,
+ "inspect_after": true
+}

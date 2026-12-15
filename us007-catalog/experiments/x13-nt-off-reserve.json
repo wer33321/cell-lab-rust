@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "x13-nt-off-reserve",
+  "name": "Nitrates ledger disabled with reserve set",
+  "objective": "Verify the ledger stays inert when nitrates are disabled.",
+  "description": "Verify the ledger stays inert when nitrates are disabled. Same reserve value as x13-nt-reserve-240 but the checkbox off: reserve must not be consumed, isolating the checkbox gate.",
+  "category": "isolation-checkbox",
+  "manipulates": [
+    "nitrates_enabled"
+  ],
+  "measures": [
+    "cells",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {
+    "nitrates_enabled": false
+  },
+  "entities": [],
+  "plate": {
+    "initial_nitrates": 240.0
+  },
+  "measure_final": true,
+  "tags": [
+    "nitrates",
+    "control"
+  ]
+}

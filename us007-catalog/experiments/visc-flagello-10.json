@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "visc-flagello-10",
+  "name": "Viscosity 1.0: mid-drag motility",
+  "objective": "Bridge the locomotion curve between the min and max viscosity points.",
+  "description": "Bridge the locomotion curve between the min and max viscosity points. Swimmer at mid drag; together with the 0.2 and 3.0 points this maps the speed-vs-drag relation of flagellocyte motility.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "viscosity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "viscosity": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "flagellocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "locomotion"
+  ]
+}

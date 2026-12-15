@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "chk-contamination-few-residents",
+  "name": "Contamination into an occupied dish",
+  "objective": "Measure random-cell establishment pressure on a resident colony.",
+  "description": "Measure random-cell establishment pressure on a resident colony. One resident feeder plus contamination seeding; the resident curve versus the empty-dish contamination baseline shows competition pressure.",
+  "category": "isolation-checkbox",
+  "manipulates": [
+    "contamination"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {
+    "contamination": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "community"
+  ]
+}

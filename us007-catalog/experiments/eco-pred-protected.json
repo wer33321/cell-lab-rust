@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "eco-pred-protected",
+  "name": "Predation versus bonded shield",
+  "objective": "Test whether an adjacent keratinocyte shields a photocyte from a predator.",
+  "description": "Test whether an adjacent keratinocyte shields a photocyte from a predator. Shield placed touching the prey cell under controlled low supply and a population cap (founding density dominates the window); the prey survival versus the unprotected control measures the protection rule.",
+  "category": "ecology",
+  "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 240,
+  "measure_every_s": 5,
+  "parameters": {
+    "nutrient_rate": 0.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "devorocyte",
+      "position": [
+        0.5,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "keratinocyte",
+      "position": [
+        0.06,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "cell_limit": 300
+  },
+  "measure_final": true,
+  "tags": [
+    "predation",
+    "protection"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "x13-eb-cap-contam",
+  "name": "Cell cap plus contamination burst",
+  "objective": "Stress the population cap with contamination seeding near full.",
+  "description": "Stress the population cap with contamination seeding near full. Contamination with a 20-cell limit pre-filled to 19: spawns must be rejected cleanly without overflow or crash.",
+  "category": "boundary",
+  "manipulates": [
+    "contamination",
+    "plate.cell_limit"
+  ],
+  "measures": [
+    "cells",
+    "spawn_rejected"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {
+    "contamination": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 19
+    }
+  ],
+  "plate": {
+    "cell_limit": 20
+  },
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "capacity"
+  ]
+}

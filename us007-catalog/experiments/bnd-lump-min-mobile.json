@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "bnd-lump-min-mobile",
+  "name": "Single-particle mobile dust",
+  "objective": "Boundary case: finest granularity combined with full mobility.",
+  "description": "Boundary case: finest granularity combined with full mobility. Lump size 1 with mobile food: every particle drifts independently \u2014 maximum diffusion granularity.",
+  "category": "boundary",
+  "manipulates": [
+    "nutrient_lump_size",
+    "mobile_food"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "nutrient_lump_size": 1
+  },
+  "checkboxes": {
+    "mobile_food": true
+  },
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "food"
+  ]
+}

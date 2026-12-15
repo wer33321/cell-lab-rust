@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "traj-predation-sequence",
+  "name": "Single-predator kill sequence, densely sampled",
+  "objective": "Time-resolve one predator hunting four prey.",
+  "description": "Time-resolve one predator hunting four prey. One devorocyte against four phagocytes at 2 s sampling under controlled low supply and a population cap (founding density dominates the window); kill events and prey flight build the full hunting sequence.",
+  "category": "trajectory",
+  "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 300,
+  "measure_every_s": 2,
+  "parameters": {
+    "nutrient_rate": 0.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "devorocyte",
+      "position": [
+        0.5,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 4
+    }
+  ],
+  "plate": {
+    "cell_limit": 300
+  },
+  "measure_final": true,
+  "tags": [
+    "predation",
+    "long-horizon"
+  ]
+}

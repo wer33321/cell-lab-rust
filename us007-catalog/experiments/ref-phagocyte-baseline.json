@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "ref-phagocyte-baseline",
+  "name": "Baseline: single phagocyte, default dish",
+  "objective": "Establish the reference trajectory against which every manipulated-variable experiment is compared.",
+  "description": "Establish the reference trajectory against which every manipulated-variable experiment is compared. One user cell in the default dish; records the full time series of cell count, food mass and age so drift between backends/runs is visible.",
+  "category": "reference",
+  "manipulates": [
+    "<nothing \u2014 defaults>"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "control"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "light-rot-025-photocyte",
+  "name": "Light rotation 0.25: one-sided illumination",
+  "objective": "Measure directional illumination effect at rotation 0.25.",
+  "description": "Measure directional illumination effect at rotation 0.25. Light rotation swings the beam direction; asymmetric illumination tests whether local light gradients influence growth placement.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "light_rotation"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "light_amount": 1.0,
+    "light_rotation": 0.25
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "light"
+  ]
+}

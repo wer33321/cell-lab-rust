@@ -1,0 +1,14 @@
+{
+ "experiment_id": "eco-pred-unprotected",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\eco-pred-unprotected.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 6.022,
+   "samples": 49
+  }
+ ]
+}

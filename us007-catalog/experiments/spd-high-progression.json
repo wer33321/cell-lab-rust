@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "spd-high-progression",
+  "name": "Speed high: accelerated progression",
+  "objective": "Verify high speed compresses the same dynamics into less wall time.",
+  "description": "Verify high speed compresses the same dynamics into less wall time. Identical baseline at high speed; per-sim-time behaviour must match the low/normal references \u2014 only the wall-clock stretch differs.",
+  "category": "reference",
+  "manipulates": [
+    "speed"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 60,
+  "measure_every_s": 3,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "speed"
+  ],
+  "speed": "high"
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "nutri-lumpsize-50",
+  "name": "Lump size 50: coarse lumps within original range",
+  "objective": "Measure coarse-lump supply inside the original's representable range.",
+  "description": "Measure coarse-lump supply inside the original's representable range. Mid-granularity lumps; the original maps this to its continuous law (~0.10), so both backends see genuinely coarse clusters.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "nutrient_lump_size"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "nutrient_lump_size": 50
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "food"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+ "name": "full-coverage",
+ "started_wall": 1797280060.54895,
+ "status": "completed",
+ "pid": 7949,
+ "seeded": true,
+ "applied_variables": [
+  {
+   "ok": true,
+   "checkbox": "mobile_food",
+   "before": "false",
+   "after": "true"
+  },
+  {
+   "ok": true,
+   "slider": "fricd",
+   "requested": 0.5,
+   "progress_target": 62,
+   "progress_realized": 63,
+   "value_realized": 0.504,
+   "value_from_target": 0.496
+  },
+  {
+   "ok": true,
+   "slider": "salinity",
+   "requested": 0.6,
+   "progress_target": 600,
+   "progress_realized": 600,
+   "value_realized": 0.6,
+   "value_from_target": 0.6
+  },
+  {
+   "ok": true,
+   "slider": "light",
+   "requested": 1.2,
+   "progress_target": 600,
+   "progress_realized": 600,
+   "value_realized": 1.2,
+   "value_from_target": 1.2
+  },
+  {
+   "ok": true,
+   "slider": "grav",
+   "requested": 0.3,
+   "progress_target": 300,
+   "progress_realized": 300,
+   "value_realized": 0.3,
+   "value_from_target": 0.3
+  }
+ ],
+ "microscope": [
+  {
+   "ok": true,
+   "speed": "high"
+  },
+  {
+   "ok": true,
+   "tool": "info"
+  }
+ ],
+ "readout": {
+  "ok": true,
+  "readout": []
+ },
+ "verdict": "ok",
+ "ended_wall": 1797280156.6824417,
+ "samples": 6
+}

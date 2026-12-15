@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "kind-phagocyte-feast",
+  "name": "phagocyte feast",
+  "objective": "Test feeder intake capacity with clustered supply.",
+  "description": "Test feeder intake capacity with clustered supply. Feeder with maximum lumpiness over an extended window: patch feeding concentrates consumption versus the uniform baseline.",
+  "category": "organism",
+  "manipulates": [
+    "entities",
+    "nutrient_lumpiness"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 180,
+  "measure_every_s": 5,
+  "parameters": {
+    "nutrient_lumpiness": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "phagocyte",
+    "feast"
+  ]
+}

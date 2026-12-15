@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "visc-max-30-flagellocyte",
+  "name": "Viscosity 3.0: near-immobility",
+  "objective": "Find the drag level at which flagellocyte motility effectively stops.",
+  "description": "Find the drag level at which flagellocyte motility effectively stops. Swimmer in the thickest substrate; boundary case for locomotion \u2014 position drift near zero marks immobility.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "viscosity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "viscosity": 3.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "flagellocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "locomotion",
+    "boundary"
+  ]
+}

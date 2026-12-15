@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "grad-100-dens-pos-max",
+  "name": "Gradient max + dense medium: stacking extremes",
+  "objective": "Test whether combined maximum density and gradient saturates settling.",
+  "description": "Test whether combined maximum density and gradient saturates settling. Both settling drivers at their extremes; cells should consolidate into a tight layer \u2014 the boundary of the density model.",
+  "category": "interaction",
+  "manipulates": [
+    "density_gradient",
+    "density"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "density_gradient": 1.0,
+    "density": 3.3
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "settling",
+    "boundary",
+    "interaction"
+  ]
+}

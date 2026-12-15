@@ -1,0 +1,11 @@
+{
+ "weights": {
+  "time_series": 1,
+  "final_state": 1,
+  "event_timing": 0.5,
+  "categorical": 0.5
+ },
+ "severe_threshold": 2.0,
+ "severe_weight": 4.0,
+ "updated": "2026-12-15T21:54:13"
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "traj-starvation-decline",
+  "name": "Population starvation decline curve",
+  "objective": "Record the population-scale decline under zero supply.",
+  "description": "Record the population-scale decline under zero supply. Eight feeders with rate 0 over 400 s: the count curve shows staggered extinction (mass reserves differ), the population-level complement of the single-cell starvation run.",
+  "category": "trajectory",
+  "manipulates": [
+    "nutrient_rate",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 400,
+  "measure_every_s": 5,
+  "parameters": {
+    "nutrient_rate": 0.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 8
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "starvation",
+    "long-horizon"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "experiment_id": "salt-050-mid-salinity",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\salt-050-mid-salinity.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 0.258,
+   "samples": 31
+  }
+ ]
+}

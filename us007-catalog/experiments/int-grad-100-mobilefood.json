@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "int-grad-100-mobilefood",
+  "name": "Stratified mobile supply",
+  "objective": "Stratified mobile supply",
+  "description": "Stratified mobile supply Gradient stratification with drifting food: stacking and diffusion interact on the same particles. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "density_gradient",
+    "mobile_food"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "density_gradient": 1.0
+  },
+  "checkboxes": {
+    "mobile_food": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

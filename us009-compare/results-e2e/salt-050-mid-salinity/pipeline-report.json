@@ -1,0 +1,93 @@
+{
+ "experiment_id": "salt-050-mid-salinity",
+ "definition": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\us007-catalog\\experiments\\salt-050-mid-salinity.json",
+ "out": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\us009-compare\\results-e2e",
+ "started_iso": "2026-12-15T01:28:59+00:00",
+ "stages": [
+  {
+   "stage": "preflight",
+   "status": "ok"
+  },
+  {
+   "stage": "rust-validate",
+   "cmd": "C:\\Program Files\\Python313\\python.exe C:\\Users\\lenny\\Desktop\\Cell lab rust\\us006-framework\\runner.py --dirs C:\\Users\\lenny\\Desktop\\Cell lab rust\\us007-catalog\\experiments validate salt-050-mid-salinity",
+   "started_iso": "2026-12-15T01:28:59+00:00",
+   "status": "ok",
+   "exit_code": 0,
+   "output_tail": [
+    "OK   salt-050-mid-salinity"
+   ],
+   "seconds": 0.1
+  },
+  {
+   "stage": "rust",
+   "cmd": "C:\\Program Files\\Python313\\python.exe C:\\Users\\lenny\\Desktop\\Cell lab rust\\us006-framework\\runner.py --dirs C:\\Users\\lenny\\Desktop\\Cell lab rust\\us007-catalog\\experiments run salt-050-mid-salinity --out C:\\Users\\lenny\\Desktop\\Cell lab rust\\us009-compare\\results-e2e --backend rust",
+   "started_iso": "2026-12-15T01:28:59+00:00",
+   "status": "ok",
+   "exit_code": 0,
+   "output_tail": [
+    "[salt-050-mid-salinity/rust] rep 1/1 starting...",
+    "[salt-050-mid-salinity/rust] rep 1: PASS",
+    "",
+    "done: 0 non-ok repetition(s)"
+   ],
+   "seconds": 0.4
+  },
+  {
+   "stage": "original",
+   "cmd": "C:\\Program Files\\Python313\\python.exe C:\\Users\\lenny\\Desktop\\Cell lab rust\\us006-framework\\runner.py --dirs C:\\Users\\lenny\\Desktop\\Cell lab rust\\us007-catalog\\experiments run salt-050-mid-salinity --out C:\\Users\\lenny\\Desktop\\Cell lab rust\\us009-compare\\results-e2e",
+   "started_iso": "2026-12-15T01:28:59+00:00",
+   "status": "ok",
+   "exit_code": 0,
+   "output_tail": [
+    "tap 809,378",
+    "tap 919,378",
+    "tap 1839,379",
+    "tap 1280,614",
+    "tap 1280,739",
+    "tap 1839,379",
+    "tap 1280,873",
+    "tap 1279,738",
+    "stopped",
+    "[salt-050-mid-salinity/original] rep 1: PASS",
+    "",
+    "done: 0 non-ok repetition(s)"
+   ],
+   "seconds": 168.4
+  },
+  {
+   "stage": "compare",
+   "cmd": "C:\\Program Files\\Python313\\python.exe C:\\Users\\lenny\\Desktop\\Cell lab rust\\us009-compare\\compare.py",
+   "started_iso": "2026-12-15T01:31:48+00:00",
+   "status": "ok",
+   "exit_code": 0,
+   "output_tail": [
+    "[flagellocyte-roam] unpaired \u2014 only backend(s) present: ['rust'] \u2014 a comparison requires both implementations",
+    "[nutri-rate-025] complete",
+    "[ref-contaminated-default] complete",
+    "[ref-phagocyte-baseline] complete",
+    "[salinity-stress] complete",
+    "[salt-050-mid-salinity] complete",
+    "[salt-090-high-osmotic-load] complete",
+    "",
+    "wrote C:\\Users\\lenny\\Desktop\\Cell lab rust\\us009-compare\\report\\comparison-report.json",
+    "wrote C:\\Users\\lenny\\Desktop\\Cell lab rust\\us009-compare\\report\\COMPARISON.md"
+   ],
+   "seconds": 0.7
+  },
+  {
+   "stage": "dashboard",
+   "cmd": "C:\\Program Files\\Python313\\python.exe C:\\Users\\lenny\\Desktop\\Cell lab rust\\us010-dashboard\\build_dashboard.py",
+   "started_iso": "2026-12-15T01:31:48+00:00",
+   "status": "ok",
+   "exit_code": 0,
+   "output_tail": [
+    "dashboard built at C:\\Users\\lenny\\Desktop\\Cell lab rust\\us010-dashboard\\site\\index.html",
+    "  payload: 372 KB, 209 definitions, 38 runs, 55 variables, 25 mechanics, 7 comparison pairs"
+   ],
+   "seconds": 0.9
+  }
+ ],
+ "workflow": "pass",
+ "finished_iso": "2026-12-15T01:31:49+00:00"
+}

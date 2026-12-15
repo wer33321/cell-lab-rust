@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "kind-senseocyte-baseline",
+  "name": "Kind baseline: senseocyte (sensing cell)",
+  "objective": "Characterise the baseline behaviour of a lone senseocyte.",
+  "description": "Characterise the baseline behaviour of a lone senseocyte. A single senseocyte (sensing cell) in the default dish with supply available; the trajectory establishes this kind's maintenance pattern and which measures actually move for it.",
+  "category": "organism",
+  "manipulates": [
+    "<kind selection>",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "senseocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "senseocyte"
+  ]
+}

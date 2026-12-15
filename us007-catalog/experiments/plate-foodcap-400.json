@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "plate-foodcap-400",
+  "name": "Food cap 400: scarcity ceiling",
+  "objective": "Measure supply throttled by a low food cap.",
+  "description": "Measure supply throttled by a low food cap. Rate 3 supply against a 400-unit ceiling: the food mass pins at the cap and excess spawns are dropped \u2014 the cap's enforcement point.",
+  "category": "isolation-plate",
+  "manipulates": [
+    "plate.food_limit",
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "nutrient_rate": 3.0
+  },
+  "checkboxes": {},
+  "entities": [],
+  "plate": {
+    "food_limit": 400
+  },
+  "measure_final": true,
+  "tags": [
+    "cap",
+    "food"
+  ]
+}

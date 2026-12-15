@@ -1,0 +1,149 @@
+{
+ "backend": "original",
+ "experiment_id": "spd-low-progression",
+ "definition_hash": "5379bfe9e93654370bd4b54103b2ac61f152b49275dd2172149d2e597de3862a",
+ "repetition": 1,
+ "status": "ok",
+ "error": null,
+ "started_wall": 1797295863.4491634,
+ "ended_wall": 1797296006.019799,
+ "duration_wall": 142.571,
+ "initial_conditions": {
+  "parameters": {},
+  "checkboxes": {},
+  "plate": {},
+  "entities": [
+   {
+    "kind": "phagocyte",
+    "position": [
+     0.0,
+     0.0
+    ],
+    "count": 1
+   }
+  ],
+  "feed": null,
+  "duration_s": 60.0,
+  "measure_every_s": 3.0
+ },
+ "samples": [
+  {
+   "t_wall": 1797295881.5553315,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295886.5176463,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295891.4883208,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295896.4538603,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295901.4141707,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295906.3796756,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295911.3393664,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295916.2952726,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295921.2587233,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295926.2296028,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295931.1888313,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295936.144313,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797295941.0989625,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  }
+ ],
+ "final": null,
+ "readouts": [
+  "Age: 0,10 h&#10;Mass: 2,88 ng&#10;Diameter: 26,8 \u03bcm&#10;Nitrogen reserve: 100%&#10;Toxins: 0,00 \u03bcmol/L&#10;",
+  "Active mode: M1&#10;Type: Phagocyte&#10;Mirrored: False&#10;Tag: User cell&#10;Mutations: 0&#10;"
+ ],
+ "native": {
+  "view_center": [
+   1280,
+   739
+  ],
+  "view_radius_px": 250,
+  "pid": 21708,
+  "applied_variables": [],
+  "feed_supported": true,
+  "spawned": [
+   {
+    "ok": true,
+    "spawned_at": [
+     1280,
+     739
+    ]
+   }
+  ],
+  "entity_note": "entity spawns happen after the sampling window in the original (substrate screen cannot host scope entities; see README)",
+  "final_inspect": {
+   "ok": true,
+   "hit_at": [
+    1279,
+    738
+   ],
+   "via": "pixel"
+  },
+  "speed": {
+   "ok": true,
+   "speed": "low"
+  },
+  "reproducibility": "deterministic for fixed entity positions; contamination and nutrient spawning are stochastic in the original (AC 8)"
+ },
+ "started_iso": "2026-12-15T00:51:03+00:00",
+ "finished_iso": "2026-12-15T00:53:26+00:00"
+}

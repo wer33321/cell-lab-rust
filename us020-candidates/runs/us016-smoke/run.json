@@ -1,0 +1,112 @@
+{
+ "run_id": "us016-smoke",
+ "source_dir": "us015-optimise\\runs\\us016-smoke",
+ "job": null,
+ "imported_at": "2026-12-15T20:06:38+00:00",
+ "dataset": "salt-050-mid-salinity",
+ "objective": "reference-dataset",
+ "optimiser_settings": {
+  "seed": 20261215,
+  "space": [
+   {
+    "id": "param.substrate.viscosity",
+    "name": "viscosity",
+    "lo": 0.2,
+    "hi": 3.0,
+    "default": 1.0
+   },
+   {
+    "id": "param.substrate.salinity",
+    "name": "salinity",
+    "lo": 0.0,
+    "hi": 1.0,
+    "default": 0.3
+   }
+  ],
+  "exclusions": {
+   "param.substrate.nutrient_lump_size": "integer/quantized: handled by rounding, not continuous CMA-ES",
+   "param.substrate.contamination": "boolean: discrete, not CMA-ES suitable",
+   "param.substrate.kill_at_edge": "boolean: discrete, not CMA-ES suitable",
+   "param.substrate.point_mutations_only": "boolean: discrete, not CMA-ES suitable",
+   "param.substrate.cell_aging": "boolean: discrete, not CMA-ES suitable",
+   "param.substrate.mobile_food": "boolean: discrete, not CMA-ES suitable",
+   "param.substrate.nitrates_enabled": "boolean: discrete, not CMA-ES suitable",
+   "param.substrate.cell_limit": "integer/quantized: handled by rounding, not continuous CMA-ES",
+   "param.substrate.food_limit": "integer/quantized: handled by rounding, not continuous CMA-ES",
+   "param.cell_tuning.global_upkeep": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.division_force": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.division_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.division_min_age": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.division_nitrate_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.cytoskeleton_upkeep": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.mass_storage": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.lipocyte_storage": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.starvation_mass": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.brownian_motion": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.photosynthesis": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.photocyte_shading": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.digestion": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.phagocyte_reach": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.flagellum_thrust": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.flagellum_steering": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.flagellum_swim_upkeep": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.cilia_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.cilia_thrust": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.cilia_reach": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.buoyancy_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.predation": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.predation_efficiency": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.keratin_protection": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.infection_chance": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.infection_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.virocyte_energy": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.nitrate_fixation": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.sensing": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.sensing_range": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.signal_decay": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.signal_diffusion": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.muscle_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.muscle_frequency": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.bond_stiffness": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.bond_break_stretch": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.nutrient_transfer": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.lipocyte_transfer": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.glue_stiffness": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.toxin_damage": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.lipase_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.secretion_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.plume_radius": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.plume_lifetime": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.stemocyte_energy": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+   "param.cell_tuning.stemocyte_timer": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)"
+  },
+  "fitness_config": {
+   "weights": null,
+   "severe_threshold": 2.0,
+   "severe_weight": 4.0
+  },
+  "config_note": "dataset reference; NOTE the frozen-sandbox caveat may dominate the original-side reference (knowledge/findings.json)"
+ },
+ "parameter_bounds": {
+  "viscosity": [
+   0.2,
+   3.0
+  ],
+  "salinity": [
+   0.0,
+   1.0
+  ]
+ },
+ "software_version": {
+  "git": {
+   "commit": "ca767b4675be1369c54ac1fe1f7bf21fb1354651",
+   "dirty": true
+  },
+  "rust_binary": {
+   "path": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\target\\debug\\cell-lab-rust.exe",
+   "sha256": "d4e389633188b48614d903f3f531b587718bdad7883e7ed9a411df3eed14d202"
+  },
+  "python": "3.13.3"
+ },
+ "reproduce_hint": "python us015-optimise/optimise.py run --dataset calibration-ref v1 --experiment salt-050-mid-salinity --seed 20261215 (plus --include of the space names)"
+}

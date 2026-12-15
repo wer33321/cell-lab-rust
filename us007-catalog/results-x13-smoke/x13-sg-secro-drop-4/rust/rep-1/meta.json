@@ -1,0 +1,380 @@
+{
+ "backend": "rust",
+ "experiment_id": "x13-sg-secro-drop-4",
+ "definition_hash": "f983450118a437d2eef6587ba2f515b2bf87bb87ee91e2503cb00b5aa530b44a",
+ "repetition": 1,
+ "status": "ok",
+ "error": null,
+ "started_wall": 1797363513.259539,
+ "ended_wall": 1797363513.8088913,
+ "duration_wall": 0.549,
+ "initial_conditions": {
+  "parameters": {},
+  "checkboxes": {},
+  "plate": {},
+  "entities": [
+   {
+    "kind": "secrocyte",
+    "position": [
+     0.0,
+     0.0
+    ],
+    "count": 4
+   }
+  ],
+  "feed": null,
+  "duration_s": 150.0,
+  "measure_every_s": 6.0
+ },
+ "samples": [
+  {
+   "t_wall": 0.000102,
+   "sim_seconds": 0.0,
+   "age_hours": 0.0,
+   "cells": 4,
+   "food_mass": 0.0,
+   "food_particles": 0,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0060357,
+   "sim_seconds": 6.000000476837158,
+   "age_hours": 0.20000001788139343,
+   "cells": 4,
+   "food_mass": 34.873626708984375,
+   "food_particles": 87,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0128472,
+   "sim_seconds": 12.000000953674316,
+   "age_hours": 0.40000003576278687,
+   "cells": 4,
+   "food_mass": 70.17790985107422,
+   "food_particles": 175,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0206771,
+   "sim_seconds": 18.0,
+   "age_hours": 0.6000000238418579,
+   "cells": 4,
+   "food_mass": 106.03800964355469,
+   "food_particles": 263,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0294252,
+   "sim_seconds": 24.000001907348633,
+   "age_hours": 0.8000000715255737,
+   "cells": 0,
+   "food_mass": 141.48374938964844,
+   "food_particles": 350,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.0389269,
+   "sim_seconds": 30.000001907348633,
+   "age_hours": 1.0000001192092896,
+   "cells": 0,
+   "food_mass": 177.36376953125,
+   "food_particles": 438,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.0486091,
+   "sim_seconds": 36.0,
+   "age_hours": 1.2000000476837158,
+   "cells": 0,
+   "food_mass": 213.423828125,
+   "food_particles": 526,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.0616488,
+   "sim_seconds": 42.000003814697266,
+   "age_hours": 1.4000000953674316,
+   "cells": 0,
+   "food_mass": 248.27622985839844,
+   "food_particles": 613,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.0787573,
+   "sim_seconds": 48.000003814697266,
+   "age_hours": 1.6000001430511475,
+   "cells": 0,
+   "food_mass": 284.16107177734375,
+   "food_particles": 701,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.0957698,
+   "sim_seconds": 54.000003814697266,
+   "age_hours": 1.8000000715255737,
+   "cells": 0,
+   "food_mass": 319.7300109863281,
+   "food_particles": 789,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.1107747,
+   "sim_seconds": 60.000003814697266,
+   "age_hours": 2.000000238418579,
+   "cells": 0,
+   "food_mass": 354.6144104003906,
+   "food_particles": 876,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.1281388,
+   "sim_seconds": 66.0,
+   "age_hours": 2.200000047683716,
+   "cells": 0,
+   "food_mass": 390.186279296875,
+   "food_particles": 964,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.1448157,
+   "sim_seconds": 72.0,
+   "age_hours": 2.4000000953674316,
+   "cells": 0,
+   "food_mass": 425.6231384277344,
+   "food_particles": 1052,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.1631161,
+   "sim_seconds": 78.00000762939453,
+   "age_hours": 2.6000001430511475,
+   "cells": 0,
+   "food_mass": 461.383544921875,
+   "food_particles": 1140,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.1819603,
+   "sim_seconds": 84.00000762939453,
+   "age_hours": 2.8000001907348633,
+   "cells": 0,
+   "food_mass": 496.6148376464844,
+   "food_particles": 1227,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.2024822,
+   "sim_seconds": 90.00000762939453,
+   "age_hours": 3.000000238418579,
+   "cells": 0,
+   "food_mass": 531.815673828125,
+   "food_particles": 1315,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.2238611,
+   "sim_seconds": 96.00000762939453,
+   "age_hours": 3.200000286102295,
+   "cells": 0,
+   "food_mass": 566.7552490234375,
+   "food_particles": 1403,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.2465098,
+   "sim_seconds": 102.00000762939453,
+   "age_hours": 3.4000003337860107,
+   "cells": 0,
+   "food_mass": 601.9842529296875,
+   "food_particles": 1490,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.2708517,
+   "sim_seconds": 108.00000762939453,
+   "age_hours": 3.6000001430511475,
+   "cells": 0,
+   "food_mass": 637.570068359375,
+   "food_particles": 1578,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.2957877,
+   "sim_seconds": 114.00000762939453,
+   "age_hours": 3.8000001907348633,
+   "cells": 0,
+   "food_mass": 672.95849609375,
+   "food_particles": 1666,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.3219073,
+   "sim_seconds": 120.00000762939453,
+   "age_hours": 4.000000476837158,
+   "cells": 0,
+   "food_mass": 708.302734375,
+   "food_particles": 1753,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.3491007,
+   "sim_seconds": 126.00000762939453,
+   "age_hours": 4.200000286102295,
+   "cells": 0,
+   "food_mass": 743.7797241210938,
+   "food_particles": 1841,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.3775311,
+   "sim_seconds": 132.0,
+   "age_hours": 4.400000095367432,
+   "cells": 0,
+   "food_mass": 778.606689453125,
+   "food_particles": 1929,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.4074403,
+   "sim_seconds": 138.0,
+   "age_hours": 4.599999904632568,
+   "cells": 0,
+   "food_mass": 813.8075561523438,
+   "food_particles": 2016,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.4380524,
+   "sim_seconds": 144.0,
+   "age_hours": 4.800000190734863,
+   "cells": 0,
+   "food_mass": 849.3541870117188,
+   "food_particles": 2104,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  },
+  {
+   "t_wall": 0.4691267,
+   "sim_seconds": 150.00001525878906,
+   "age_hours": 5.000000476837158,
+   "cells": 0,
+   "food_mass": 885.217529296875,
+   "food_particles": 2192,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 4
+  }
+ ],
+ "final": {
+  "t_wall": 0.4691267,
+  "sim_seconds": 150.00001525878906,
+  "age_hours": 5.000000476837158,
+  "cells": 0,
+  "food_mass": 885.217529296875,
+  "food_particles": 2192,
+  "bonds": 0,
+  "nitrates": 120.0,
+  "births": 0,
+  "deaths": 4
+ },
+ "readouts": [],
+ "native": {
+  "spec_path": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\us007-catalog\\results-x13-smoke\\x13-sg-secro-drop-4\\rust\\rep-1\\spec.json",
+  "spawned_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "spawn_rejected": 0,
+  "stderr": ""
+ },
+ "started_iso": "2026-12-15T19:38:33+00:00",
+ "provenance": {
+  "git": {
+   "commit": "ca767b4675be1369c54ac1fe1f7bf21fb1354651",
+   "dirty": true
+  },
+  "rust_binary": {
+   "path": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\target\\debug\\cell-lab-rust.exe",
+   "sha256": "d4e389633188b48614d903f3f531b587718bdad7883e7ed9a411df3eed14d202"
+  },
+  "python": "3.13.3"
+ },
+ "finished_iso": "2026-12-15T19:38:33+00:00"
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "eco-pred-prey-balance",
+  "name": "Predator-prey balance",
+  "objective": "Measure the population dynamic between predators and prey.",
+  "description": "Measure the population dynamic between predators and prey. Two devorocytes hunt six phagocytes under controlled low supply and a population cap (so founding density dominates the window); the coupled count oscillation shows whether predation stabilises or cascades.",
+  "category": "ecology",
+  "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 240,
+  "measure_every_s": 5,
+  "parameters": {
+    "nutrient_rate": 0.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "devorocyte",
+      "position": [
+        -0.4,
+        0.0
+      ],
+      "count": 2
+    },
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.3,
+        0.0
+      ],
+      "count": 6
+    }
+  ],
+  "plate": {
+    "cell_limit": 300
+  },
+  "measure_final": true,
+  "tags": [
+    "predation"
+  ]
+}

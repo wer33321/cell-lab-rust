@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "spenv-keratinocyte-shield-settling",
+  "name": "keratinocyte: shield under settling",
+  "objective": "Measure keratinocyte behaviour in shield under settling.",
+  "description": "Measure keratinocyte behaviour in shield under settling. Shield cell durability under full gravity.",
+  "category": "organism",
+  "manipulates": [
+    "entities",
+    "gravity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "gravity": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "keratinocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "keratinocyte",
+    "environment"
+  ]
+}

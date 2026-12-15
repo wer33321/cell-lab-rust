@@ -1,0 +1,19 @@
+{
+ "substrate": {
+  "cell_aging": true,
+  "radiation": 0.09
+ },
+ "spawn": [
+  {
+   "kind": "phagocyte",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "count": 3
+  }
+ ],
+ "ticks": 7200,
+ "sample_every": 240,
+ "inspect_after": true
+}

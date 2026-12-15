@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "bnd-spawn-burst-40",
+  "name": "Forty-cell spawn burst distribution",
+  "objective": "Measure placement spread of a large simultaneous spawn burst.",
+  "description": "Measure placement spread of a large simultaneous spawn burst. Forty cells at the center point test spawn batching and immediate pressure response under default conditions.",
+  "category": "boundary",
+  "manipulates": [
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 40
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "burst"
+  ]
+}

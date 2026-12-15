@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "light-zero-photocyte-starvation",
+  "name": "Light 0: photosynthetic starvation",
+  "objective": "Measure the energy decline of a photocyte in total darkness.",
+  "description": "Measure the energy decline of a photocyte in total darkness. Failure condition for photosynthesis: with no illumination the photocyte falls back on stored reserves; mass decline times the starvation onset.",
+  "category": "boundary",
+  "manipulates": [
+    "light_amount"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "light_amount": 0.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "light",
+    "starvation",
+    "boundary"
+  ]
+}

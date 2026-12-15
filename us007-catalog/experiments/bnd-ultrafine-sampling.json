@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "bnd-ultrafine-sampling",
+  "name": "Ultra-fine sampling (0.05 s)",
+  "objective": "Stress the sampler at 20 Hz measurement intervals.",
+  "description": "Stress the sampler at 20 Hz measurement intervals. Thirty seconds at 0.05 s: probes the sampling floor of the framework and reveals per-sample overhead in the rust backend.",
+  "category": "boundary",
+  "manipulates": [
+    "measure_every_s"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 30,
+  "measure_every_s": 0.05,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "sampling"
+  ]
+}

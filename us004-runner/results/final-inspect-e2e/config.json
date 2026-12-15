@@ -1,0 +1,20 @@
+{
+ "plate": {
+  "cells": null,
+  "food": null,
+  "radius": null
+ },
+ "seed_contamination": true,
+ "variables": {
+  "salinity": 0.6
+ },
+ "speed": "high",
+ "tool": null,
+ "inspect": {
+  "x": 1280,
+  "y": 700,
+  "spawn": true
+ },
+ "duration_s": 40.0,
+ "sample_s": 4.0
+}

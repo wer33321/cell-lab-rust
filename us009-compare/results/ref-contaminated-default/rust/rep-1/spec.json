@@ -1,0 +1,8 @@
+{
+ "substrate": {
+  "contamination": true
+ },
+ "ticks": 5400,
+ "sample_every": 180,
+ "inspect_after": true
+}

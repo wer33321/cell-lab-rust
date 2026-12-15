@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "int-light-100-species-contrast",
+  "name": "Photocyte versus phagocyte under standard light",
+  "objective": "Photocyte versus phagocyte under standard light",
+  "description": "Photocyte versus phagocyte under standard light Both species side by side under identical light and supply; the count/mass split shows which strategy wins the shared dish. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "light_amount"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "light_amount": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        -0.2,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.2,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

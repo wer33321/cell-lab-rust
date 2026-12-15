@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "x13-fp-dgrad-0p25",
+  "name": "Density gradient 0.25 at neutral density",
+  "objective": "Measure passive drift under gradient 0.25 alone.",
+  "description": "Measure passive drift under gradient 0.25 alone. Neutral-density control isolates the gradient term from density itself (previous sweeps varied density with default gradient).",
+  "category": "isolation-slider",
+  "manipulates": [
+    "density_gradient"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "density": 0.0,
+    "density_gradient": 0.25
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "buoyocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "settling",
+    "isolation"
+  ]
+}

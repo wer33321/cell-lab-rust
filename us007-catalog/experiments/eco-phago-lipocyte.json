@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "eco-phago-lipocyte",
+  "name": "Feeder and storage co-culture",
+  "objective": "Compare consumption strategy between intake and storage specialists.",
+  "description": "Compare consumption strategy between intake and storage specialists. Phagocyte and lipocyte side by side under identical supply; mass curves contrast fast turnover against slow storage.",
+  "category": "ecology",
+  "manipulates": [
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 240,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        -0.2,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "lipocyte",
+      "position": [
+        0.2,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "community"
+  ]
+}

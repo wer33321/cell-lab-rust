@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "plate-nitrates-300",
+  "name": "Nitrate reserve 300 (rust-only)",
+  "objective": "Measure growth from an oversized nitrogen reserve.",
+  "description": "Measure growth from an oversized nitrogen reserve. Reserve at 300 versus the default 120; nitrogen drawdown pace shows reserve consumption without touching food supply.",
+  "category": "isolation-plate",
+  "manipulates": [
+    "plate.initial_nitrates"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "initial_nitrates": 300.0
+  },
+  "measure_final": true,
+  "tags": [
+    "nitrogen"
+  ]
+}

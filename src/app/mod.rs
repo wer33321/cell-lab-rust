@@ -84,16 +84,76 @@ pub struct LabApp {
     started: Instant,
 }
 
+/// US-024: apply a saved configuration JSON to a substrate. Accepts a
+/// flat map of keys or a `{"substrate": {...}}` spec object (same shape
+/// as the --test-cli run spec). Sliders are validated by set_slider;
+/// plate keys and checkboxes are applied directly.
+fn apply_config_text(
+    substrate: &mut Substrate,
+    text: &str,
+) -> Result<(), String> {
+    let parsed: serde_json::Value = serde_json::from_str(
+        text.trim_start_matches('\u{feff}'),
+    )
+    .map_err(|e| format!("invalid config JSON: {e}"))?;
+    let entries = parsed
+        .get("substrate")
+        .filter(|v| v.is_object())
+        .unwrap_or(&parsed);
+    let obj = entries
+        .as_object()
+        .ok_or("config must be a JSON object of substrate keys")?;
+    for (key, value) in obj {
+        if value.is_boolean() {
+            let want = value.as_bool().unwrap();
+            let current = match key.as_str() {
+                "cell_aging" => substrate.cell_aging,
+                "contamination" => substrate.contamination,
+                "kill_at_edge" => substrate.kill_at_edge,
+                "mobile_food" => substrate.mobile_food,
+                "point_mutations_only" => substrate.point_mutations_only,
+                "nitrates_enabled" => substrate.nitrates_enabled,
+                _ => return Err(format!("unknown checkbox {key:?}")),
+            };
+            if current != want {
+                cell_lab_rust::sim::testing::set_checkbox(substrate, key)?;
+            }
+            continue;
+        }
+        let name = key.as_str();
+        let numeric = value.as_f64().unwrap_or(f64::NAN) as f32;
+        match name {
+            "dish_diameter" => substrate.dish_diameter = numeric,
+            "cell_limit" => substrate.cell_limit = numeric as usize,
+            "food_limit" => substrate.food_limit = numeric as usize,
+            "initial_nitrates" => substrate.initial_nitrates = numeric,
+            "name" => {
+                substrate.name = value.as_str().unwrap_or("config").to_string()
+            }
+            _ => {
+                cell_lab_rust::sim::testing::set_slider(substrate, name, numeric)?;
+            }
+        }
+    }
+    Ok(())
+}
+
 impl LabApp {
     pub fn new(
         cc: &eframe::CreationContext<'_>,
         ui_smoke: bool,
         rendered: Arc<AtomicBool>,
+        apply_config: Option<String>,
     ) -> Self {
-        Self::with_context(&cc.egui_ctx, ui_smoke, rendered)
+        Self::with_context(&cc.egui_ctx, ui_smoke, rendered, apply_config)
     }
 
-    fn with_context(ctx: &egui::Context, ui_smoke: bool, rendered: Arc<AtomicBool>) -> Self {
+    fn with_context(
+        ctx: &egui::Context,
+        ui_smoke: bool,
+        rendered: Arc<AtomicBool>,
+        apply_config: Option<String>,
+    ) -> Self {
         apply_theme(ctx);
         let settings_file = data_dir().join("settings.json");
         let (settings, settings_error) = match if ui_smoke {
@@ -125,6 +185,11 @@ impl LabApp {
 
         // Start on MainMenu normally; jump straight into a lively Plate for the automated UI smoke test
         let mut world = World::default();
+        // US-024: preload a saved configuration (--apply-config). Applied
+        // to the starting world AND the advanced new-plate draft so the
+        // player's next plate inherits it.
+        let config_error = apply_config.as_deref()
+            .and_then(|text| apply_config_text(&mut world.substrate, text).err());
         let mut genome = Genome::preset(0);
         let screen = if ui_smoke {
             genome = Genome::preset(3);
@@ -138,7 +203,12 @@ impl LabApp {
             Screen::MainMenu
         };
 
-        Self {
+        let mut draft = AdvancedPlateDraft::default();
+        if config_error.is_none() {
+            // the draft plate inherits the applied configuration
+            draft.substrate = world.substrate.clone();
+        }
+        let mut app = Self {
             screen,
             menu_tab: MenuTab::Challenges,
             plate_tab: PlateTab::Microscope,
@@ -146,7 +216,7 @@ impl LabApp {
             profile_file,
             plates_folder,
             saved_plates,
-            advanced_draft: AdvancedPlateDraft::default(),
+            advanced_draft: draft,
             world,
             genome,
             genome_editor: GenomeEditorState::default(),
@@ -181,7 +251,18 @@ impl LabApp {
             smoke_captures: 0,
             rendered,
             started: Instant::now(),
+        };
+        if let Some(err) = config_error {
+            app.message(format!("Config not applied: {err}"), true);
+        } else if apply_config.is_some() {
+            app.message(
+                "Applied --apply-config: starting world and new-plate \
+                 draft now use the saved configuration."
+                    .to_string(),
+                false,
+            );
         }
+        app
     }
 
     fn message(&mut self, msg: impl Into<String>, error: bool) {
@@ -1239,11 +1320,46 @@ fn dump_ppm(path: &std::path::Path, image: &egui::ColorImage) -> std::io::Result
 mod tests {
     use super::*;
 
+    #[test]
+    fn apply_config_text_handles_flat_and_spec_shapes() {
+        let mut s = Substrate::default();
+        // flat map shape
+        apply_config_text(
+            &mut s,
+            r#"{"salinity": 0.9, "contamination": true, "food_limit": 100,
+                "name": "cfg-test"}"#,
+        )
+        .unwrap();
+        assert!((s.salinity - 0.9).abs() < 1e-4);
+        assert!(s.contamination);
+        assert_eq!(s.food_limit, 100);
+        assert_eq!(s.name, "cfg-test");
+        // {"substrate": {...}} spec shape
+        let mut s2 = Substrate::default();
+        apply_config_text(
+            &mut s2,
+            r#"{"substrate": {"viscosity": 1.4, "cell_aging": false}}"#,
+        )
+        .unwrap();
+        assert!((s2.viscosity - 1.4).abs() < 1e-4);
+        // invalid slider name and out-of-range values are rejected
+        let mut s3 = Substrate::default();
+        assert!(apply_config_text(&mut s3, r#"{"nope": 1}"#).is_err());
+        assert!(apply_config_text(
+            &mut s3,
+            r#"{"salinity": 99}"#, // outside the registry bound
+        )
+        .is_err());
+        // garbage json is rejected without panicking
+        assert!(apply_config_text(&mut s3, "not json").is_err());
+    }
+
     fn test_app() -> LabApp {
         let mut app = LabApp::with_context(
             &egui::Context::default(),
             false,
             Arc::new(AtomicBool::new(false)),
+            None,
         );
         // Isolate test profile writes inside temp dir
         app.profile_file = std::env::temp_dir().join(format!(

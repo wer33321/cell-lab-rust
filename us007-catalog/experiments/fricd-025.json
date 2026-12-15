@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "fricd-025",
+  "name": "Dynamic friction 0.25: sliding resistance",
+  "objective": "Measure locomotion/position persistence under dynamic friction 0.25.",
+  "description": "Measure locomotion/position persistence under dynamic friction 0.25. Dynamic friction resists sliding motion; cells displaced (by division or pressure) show how fast momentum dies at each level.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "dynamic_friction"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "dynamic_friction": 0.25
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "locomotion"
+  ]
+}

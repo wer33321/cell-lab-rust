@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "spenv-phagocyte-feeding-drag",
+  "name": "phagocyte: feeding under maximum drag",
+  "objective": "Measure phagocyte behaviour in feeding under maximum drag.",
+  "description": "Measure phagocyte behaviour in feeding under maximum drag. Feeder mobility collapses at max viscosity; food reach decays to contact.",
+  "category": "organism",
+  "manipulates": [
+    "entities",
+    "viscosity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "viscosity": 3.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "phagocyte",
+    "environment"
+  ]
+}

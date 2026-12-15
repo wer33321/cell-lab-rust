@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "flagellocyte-roam",
+  "name": "Flagellocyte Roam",
+  "description": "Single flagellocyte swimming in a low-friction dish with light: baseline motility and foraging observation.",
+  "backends": ["rust"],
+  "repetitions": 1,
+  "duration_s": 30,
+  "measure_every_s": 2,
+  "parameters": {
+    "light_amount": 1.0,
+    "viscosity": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    { "kind": "flagellocyte", "position": [0.0, 0.0], "count": 1 }
+  ],
+  "feed": 20,
+  "plate": {},
+  "measure_final": true
+}

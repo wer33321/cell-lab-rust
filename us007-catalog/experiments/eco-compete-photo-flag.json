@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "eco-compete-photo-flag",
+  "name": "Resource race: photocytes versus swimmers",
+  "objective": "Measure competition between a photosynthesizer and a forager.",
+  "description": "Measure competition between a photosynthesizer and a forager. One photocyte and one flagellocyte under standard light and supply; growth split shows autotrophy versus motile foraging under equal terms.",
+  "category": "ecology",
+  "manipulates": [
+    "entities",
+    "light_amount",
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 240,
+  "measure_every_s": 5,
+  "parameters": {
+    "light_amount": 1.0,
+    "nutrient_rate": 1.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        -0.2,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "flagellocyte",
+      "position": [
+        0.2,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "competition"
+  ]
+}

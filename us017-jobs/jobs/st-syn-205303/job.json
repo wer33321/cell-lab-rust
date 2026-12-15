@@ -1,0 +1,22 @@
+{
+ "kind": "infrastructure-test",
+ "synthetic": "quadratic",
+ "dataset": "calibration-ref",
+ "experiment": null,
+ "target": "original",
+ "include": null,
+ "popsize": 4,
+ "generations": 2,
+ "sigma": 0.3,
+ "seed": 20261215,
+ "tolfun": 0.0,
+ "stagnation": null,
+ "eval_timeout": 240.0,
+ "weights_file": null,
+ "severe_threshold": 2.0,
+ "severe_weight": 4.0,
+ "baseline": false,
+ "priority": null,
+ "threads": 1,
+ "note": "selftest"
+}

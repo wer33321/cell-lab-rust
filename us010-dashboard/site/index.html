@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cell Lab — Correctness Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="data.js"></script>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #171e2e; --panel2: #1e2740; --line: #2a3550;
+    --text: #dfe6f3; --muted: #8b98b5; --accent: #5ab0ff;
+    --ok: #3dd68c; --warn: #f5c04e; --bad: #f26d6d; --gray: #6b7690;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { padding: 14px 22px; background: var(--panel);
+           border-bottom: 1px solid var(--line);
+           display: flex; align-items: baseline; gap: 18px; }
+  header h1 { font-size: 18px; margin: 0; }
+  header .meta { color: var(--muted); font-size: 12px; }
+  nav { display: flex; gap: 4px; padding: 8px 18px 0; }
+  nav button { background: none; border: none; color: var(--muted);
+               padding: 8px 14px; cursor: pointer; font-size: 14px;
+               border-bottom: 2px solid transparent; }
+  nav button.active { color: var(--text); border-bottom-color: var(--accent); }
+  main { padding: 16px 22px 60px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit,
+           minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line);
+          border-radius: 8px; padding: 12px 14px; }
+  .card .num { font-size: 26px; font-weight: 600; }
+  .card .lbl { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  h2 { font-size: 15px; margin: 20px 0 8px; color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; background: var(--panel);
+          border: 1px solid var(--line); border-radius: 8px; }
+  th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid
+           var(--line); font-size: 13px; }
+  th { color: var(--muted); cursor: pointer; user-select: none;
+       position: sticky; top: 0; background: var(--panel2); }
+  th:hover { color: var(--text); }
+  tr.clickable:hover td { background: var(--panel2); cursor: pointer; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px;
+           font-size: 11px; border: 1px solid var(--line); }
+  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  .badge.warn { color: var(--warn); border-color: var(--warn); }
+  .badge.bad { color: var(--bad); border-color: var(--bad); }
+  .badge.gray { color: var(--gray); border-color: var(--gray); }
+  .controls { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+  .controls input, .controls select {
+      background: var(--panel2); color: var(--text);
+      border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55);
+              display: none; align-items: flex-start; justify-content: center;
+              padding: 40px 20px; overflow: auto; }
+  .modal-bg.show { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--line);
+           border-radius: 10px; max-width: 980px; width: 100%;
+           padding: 18px 22px; }
+  .modal h3 { margin-top: 0; }
+  .close { float: right; background: none; border: none; color: var(--muted);
+           font-size: 20px; cursor: pointer; }
+  .kv { color: var(--muted); }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+  .chartbox { background: var(--panel2); border: 1px solid var(--line);
+              border-radius: 8px; padding: 10px; }
+  .chartbox h4 { margin: 0 0 6px; font-size: 13px; }
+  .legend { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .orig-c { stroke: #f5c04e; } .rust-c { stroke: #5ab0ff; }
+  .grid-line { stroke: var(--line); stroke-width: 1; }
+  .note { background: #2a2438; border: 1px solid #574a72; border-radius: 8px;
+          padding: 10px 12px; margin: 8px 0; color: #cfc6e8; font-size: 13px; }
+  .muted { color: var(--muted); }
+  .num-cell { font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .pillrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+  .pill { background: var(--panel2); border: 1px solid var(--line);
+          border-radius: 10px; padding: 1px 8px; font-size: 11px;
+          color: var(--muted); }
+  /* US-024: live control surface */
+  .btn { background: var(--accent); color: #08101f; border: none;
+         border-radius: 6px; padding: 7px 14px; font-weight: 600;
+         cursor: pointer; font-size: 13px; }
+  .btn:disabled { background: var(--gray); cursor: default; }
+  .btn.small { padding: 3px 10px; font-size: 12px; font-weight: 500; }
+  .btn.ghost { background: none; color: var(--accent);
+               border: 1px solid var(--accent); }
+  .btn.danger { background: var(--bad); color: #fff; }
+  #toasts { position: fixed; right: 16px; bottom: 16px; display: flex;
+            flex-direction: column; gap: 8px; z-index: 50; max-width: 380px; }
+  .toast { background: var(--panel2); border: 1px solid var(--line);
+           border-left: 4px solid var(--accent); border-radius: 8px;
+           padding: 10px 14px; font-size: 13px;
+           box-shadow: 0 4px 18px rgba(0,0,0,.4); animation: pop .18s; }
+  .toast.ok { border-left-color: var(--ok); }
+  .toast.bad { border-left-color: var(--bad); }
+  @keyframes pop { from { transform: translateY(6px); opacity: 0; } }
+  .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+              background: var(--gray); margin-right: 5px; }
+  .live-dot.on { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .prow { display: grid; grid-template-columns: 190px 1fr 74px 74px;
+          gap: 8px; align-items: center; margin: 5px 0; }
+  .prow input[type=range] { width: 100%; accent-color: var(--accent); }
+  .prow input[type=number] { background: var(--panel2); color: var(--text);
+          border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px;
+          width: 100%; }
+  pre.logbox { background: #0b101c; border: 1px solid var(--line);
+               border-radius: 8px; padding: 10px; font-size: 12px;
+               max-height: 340px; overflow: auto; white-space: pre-wrap; }
+
+  /* ---------- Option A: Lab control surface ---------- */
+  #adv-nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 10px; }
+  #adv-nav.hidden { display: none; }
+  .hidden { display: none !important; }
+  #adv-nav button { background: none; border: 1px solid var(--line);
+    color: var(--muted); border-radius: 999px; padding: 5px 12px;
+    font-size: 12.5px; cursor: pointer; }
+  #adv-nav button:hover { color: var(--text); border-color: var(--accent); }
+  #adv-nav button.active { color: var(--text); border-color: var(--accent); }
+  .lab-card { background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+  .lab-card h3 { margin: 0 0 10px; font-size: 15px; }
+  .lab-toolbar { display: flex; gap: 10px; align-items: center;
+    flex-wrap: wrap; margin-bottom: 10px; }
+  .lab-search { flex: 1; min-width: 240px; padding: 10px 14px;
+    font-size: 15px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg2); color: var(--text); }
+  .lab-list { max-height: 380px; overflow: auto; border: 1px solid var(--line);
+    border-radius: 8px; }
+  .lab-list table { width: 100%; border-collapse: collapse; }
+  .lab-list td, .lab-list th { padding: 7px 10px; text-align: left;
+    border-bottom: 1px solid var(--line); font-size: 13px; }
+  .lab-list tr:hover { background: rgba(255,255,255,0.03); }
+  .lab-actionbar { display: flex; gap: 10px; align-items: center;
+    margin-top: 12px; flex-wrap: wrap; }
+  .flex-spacer { flex: 1; }
+  .btn.lab-go { font-size: 16px; padding: 10px 26px; }
+  .btn.big-danger { font-size: 15px; padding: 9px 20px; }
+  .lab-run-row { padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  .lab-prog { height: 6px; border-radius: 3px; background: var(--bg2);
+    overflow: hidden; margin-top: 6px; }
+  .lab-prog > div { height: 100%; background: var(--accent);
+    transition: width 0.4s; }
+  .lab-sliders { max-height: 320px; overflow: auto; border: 1px solid
+    var(--line); border-radius: 8px; padding: 6px 10px; }
+  .lab-sliders .prow { display: flex; gap: 10px; align-items: center;
+    padding: 4px 0; }
+  .lab-sliders .prow code { width: 180px; font-size: 12.5px; }
+  .lab-sliders input[type=range] { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cell Lab — Correctness Dashboard</h1>
+  <span class="meta" id="gen-meta"></span>
+</header>
+<nav id="nav">
+  <button data-view="lab" class="active">🧪 Lab</button>
+  <button id="adv-toggle" class="ghost" aria-expanded="false">Advanced ▾</button>
+</nav>
+<nav id="adv-nav" class="hidden" aria-label="advanced views">
+  <button data-view="overview">Overview</button>
+  <button data-view="variables">Variables</button>
+  <button data-view="mechanics">Mechanics</button>
+  <button data-view="experiments">Experiments</button>
+  <button data-view="comparison">Comparison</button>
+  <button data-view="knowledge">Knowledge</button>
+  <button data-view="calibration">Calibration</button>
+  <button data-view="run">Run (full)</button>
+  <button data-view="configs">Configs</button>
+  <button data-view="fitness">Fitness</button>
+</nav>
+<main id="main"></main>
+<div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
+<div id="toasts"></div>
+
+<script>
+const D = window.DATA;
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s ?? "").replace(/[&<>"]/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (v, d=3) => (v == null || !isFinite(v)) ? "—"
+  : (typeof v === "number" ? (Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0)
+      ? v.toExponential(2) : +v.toFixed(d)).toString() : String(v));
+
+function badge(status, kind) {
+  const map = {
+    ok: "ok", compared: "ok", complete: "ok", confirmed: "ok",
+    degraded: "warn", caveated: "warn", inferred: "warn",
+    incomplete: "warn", "incomplete-run": "warn", attention: "warn",
+    unpaired: "gray", unavailable: "gray", unverified: "gray",
+    unknown: "gray", "no-experiment-evidence": "gray",
+    "coverage-only": "gray",
+    failed: "bad", incompatible: "bad",
+  };
+  const cls = map[status] || "gray";
+  return `<span class="badge ${cls}">${esc(status ?? "?")}</span>`;
+}
+
+/* ---------- generic sortable table (returns an HTML string) ---------- */
+/* onRow receives the SORTED row object. Events are wired later via
+   bindTables(container) — call it after assigning innerHTML. */
+const TBL = {};
+let tblSeq = 0;
+function sortRows(st) {
+  const sorted = [...st.rows];
+  if (!st.sortKey) return sorted;
+  const col = st.cols.find(c => c.key === st.sortKey);
+  sorted.sort((a, b) => {
+    let x = col && col.val ? col.val(a) : a[st.sortKey],
+        y = col && col.val ? col.val(b) : b[st.sortKey];
+    if (x == null) return 1; if (y == null) return -1;
+    if (typeof x === "string" || typeof x === "boolean")
+      return String(x).localeCompare(String(y)) * st.sortDir;
+    return (x - y) * st.sortDir;
+  });
+  return sorted;
+}
+function sortedTable(cols, rows, onRow) {
+  const id = ++tblSeq;
+  const st = { cols, rows, onRow, sortKey: null, sortDir: 1 };
+  st.render = () => {
+    const sorted = sortRows(st);
+    return "<table><thead><tr>" +
+      cols.map(c =>
+        `<th data-k="${c.key}">${esc(c.label)}${
+          st.sortKey === c.key ? (st.sortDir > 0 ? " ▲" : " ▼") : ""}</th>`
+      ).join("") +
+      "</tr></thead><tbody>" +
+      sorted.map((r, i) =>
+        `<tr class="${onRow ? "clickable" : ""}" data-i="${i}">` +
+        cols.map(c => `<td class="${c.num ? "num-cell" : ""}">${c.render(r)}</td>`).join("") +
+        "</tr>"
+      ).join("") +
+      "</tbody></table>";
+  };
+  TBL[id] = st;
+  return `<div data-tbl="${id}">${st.render()}</div>`;
+}
+/* ---------- US-024: live control surface ---------- */
+const LIVE = { server: false };
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  let j = null;
+  try { j = await r.json(); } catch { /* non-json */ }
+  if (!r.ok) throw new Error((j && j.error) || ("HTTP " + r.status));
+  return j;
+}
+
+function toast(msg, kind) {
+  const box = document.createElement("div");
+  box.className = "toast " + (kind || "");
+  box.textContent = msg;
+  document.getElementById("toasts").appendChild(box);
+  setTimeout(() => box.remove(), 6000);
+}
+
+const GEN_META_STATIC =
+  "generated " + D.generated + " · payload " +
+  D.overview.total_definitions + " definitions · " +
+  D.overview.runs_total + " runs";
+
+async function probeLive() {
+  try {
+    const h = await api("/api/health");
+    LIVE.server = !!h.server;
+  } catch { LIVE.server = false; }
+  const meta = document.getElementById("gen-meta");
+  if (meta) meta.innerHTML =
+    `<span class="live-dot ${LIVE.server ? "on" : ""}"></span>` +
+    (LIVE.server ? "LIVE — control server connected, actions enabled"
+                 : "static mode — run us024-control/control_server.py "
+                   + "to enable one-click actions") +
+    " · " + esc(GEN_META_STATIC);
+}
+
+const J = o => JSON.stringify(o);
+
+function bindTables(root) {
+  root.querySelectorAll("[data-tbl]").forEach(el => {
+    if (el.dataset.bound) return;
+    el.dataset.bound = "1";
+    const st = TBL[el.dataset.tbl];
+    if (!st) return;
+    el.addEventListener("click", ev => {
+      const th = el.contains(ev.target) && ev.target.closest("th");
+      if (th) {
+        const k = th.dataset.k;
+        if (st.sortKey === k) st.sortDir *= -1;
+        else { st.sortKey = k; st.sortDir = 1; }
+        el.innerHTML = st.render();
+        return;
+      }
+      if (st.onRow && !ev.target.closest("button,input,select")) {
+        const tr = ev.target.closest("tr[data-i]");
+        if (tr) st.onRow(sortRows(st)[+tr.dataset.i]);
+      }
+    });
+  });
+}
+
+/* ---------- SVG line chart ---------- */
+function chart(series, w = 440, h = 170) {
+  // series: [{name, cls, points:[{x,y}]}]
+  const pts = series.flatMap(s => s.points);
+  if (!pts.length) return "<div class='muted'>no data</div>";
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs) || 1;
+  const ymin = Math.min(...ys, 0), ymax = Math.max(...ys) || 1;
+  const legend = series.some(s => s.name);
+  const pad = { l: 34, r: 6, t: legend ? 20 : 6, b: 18 };
+  const sx = x => pad.l + (x - xmin) / ((xmax - xmin) || 1) *
+    (w - pad.l - pad.r);
+  const sy = y => h - pad.b - (y - ymin) / ((ymax - ymin) || 1) *
+    (h - pad.t - pad.b);
+  let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+  if (legend) {
+    let lx = pad.l;
+    for (const s of series) {
+      svg += `<line class="${s.cls}" x1="${lx}" y1="10" x2="${
+        lx + 16}" y2="10" stroke-width="2.5"/>`;
+      svg += `<text x="${lx + 20}" y="13" font-size="10"
+        fill="#c8d2ea">${esc(s.name)}</text>`;
+      lx += 34 + String(s.name).length * 6;
+    }
+  }
+  for (let i = 0; i <= 4; i++) {
+    const gy = pad.t + i * (h - pad.t - pad.b) / 4;
+    const val = ymax - i * (ymax - ymin) / 4;
+    svg += `<line class="grid-line" x1="${pad.l}" y1="${gy}" x2="${
+      w - pad.r}" y2="${gy}"/>`;
+    svg += `<text x="2" y="${gy + 4}" font-size="9"
+      fill="#8b98b5">${fmt(val, 1)}</text>`;
+  }
+  for (const s of series) {
+    const path = s.points.map((p, i) =>
+      `${i ? "L" : "M"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ");
+    svg += `<path class="${s.cls}" d="${path}" fill="none" stroke-width="2"/>`;
+  }
+  svg += `<text x="${pad.l}" y="${h - 4}" font-size="9"
+    fill="#8b98b5">sample →</text></svg>`;
+  return svg;
+}
+
+function seriesFor(expId, backend) {
+  // newest matching series entry wins (object insertion order = roots order)
+  let out = null;
+  for (const [k, v] of Object.entries(D.series)) {
+    if (k.startsWith(expId + "/" + backend)) out = v;
+  }
+  return out || [];
+}
+
+/* ---------- modal ---------- */
+function showModal(html) {
+  $("#modal").innerHTML =
+    `<button class="close" onclick="hideModal()">✕</button>` + html;
+  $("#modal-bg").classList.add("show");
+}
+function hideModal() { $("#modal-bg").classList.remove("show"); }
+$("#modal-bg").onclick = e => { if (e.target.id === "modal-bg") hideModal(); };
+
+/* ---------- views ---------- */
+function viewOverview() {
+  const o = D.overview;
+  const topDisc = [...D.experiments]
+    .filter(e => e.worst_rel_error != null)
+    .sort((a, b) => b.worst_rel_error - a.worst_rel_error).slice(0, 8);
+  const thin = [...D.variables]
+    .filter(v => v.evidence !== "compared" || v.status !== "confirmed")
+    .slice(0, 40);
+  const recent = [...D.runs].sort((a, b) =>
+    String(b.finished_iso || "").localeCompare(String(a.finished_iso || "")))
+    .slice(0, 15);
+  const main = $("#main");
+  main.innerHTML = `
+    <div class="cards">
+      <div class="card"><div class="num">${o.total_definitions}</div>
+        <div class="lbl">experiment definitions</div></div>
+      <div class="card"><div class="num">${o.executed_experiments}</div>
+        <div class="lbl">executed on ≥1 backend</div></div>
+      <div class="card"><div class="num" style="color:var(--ok)">
+        ${o.ok_runs}</div><div class="lbl">ok runs</div></div>
+      <div class="card"><div class="num" style="color:var(--bad)">
+        ${o.non_ok_runs}</div><div class="lbl">failed / incomplete runs</div>
+        </div>
+      <div class="card"><div class="num">${o.awaiting_execution}</div>
+        <div class="lbl">awaiting execution</div></div>
+      <div class="card"><div class="num">${
+        D.comparisons.pairs.filter(p => p.status === "complete").length}</div>
+        <div class="lbl">cross-backend pairs compared</div></div>
+    </div>
+    ${o.failures.length ? `<h2>Failed / incomplete runs</h2>` +
+      sortedTable([
+        {key: "experiment_id", label: "experiment",
+         render: r => esc(r.experiment_id)},
+        {key: "backend", label: "backend", render: r => esc(r.backend)},
+        {key: "rep", label: "rep", render: r => esc(r.rep)},
+        {key: "status", label: "status",
+         render: r => badge(r.status)},
+        {key: "error", label: "error",
+         render: r => `<span class="muted">${esc(r.error || "")}</span>`},
+      ], o.failures) : ""}
+    <h2>Largest discrepancies (AC 12)</h2>
+    ${sortedTable([
+      {key: "id", label: "experiment", render: e => esc(e.id)},
+      {key: "category", label: "category", render: e => esc(e.category)},
+      {key: "worst_rel_error", label: "worst rel err", num: true,
+       render: e => fmt(e.worst_rel_error)},
+      {key: "n_mismatches", label: "outcome mismatches", num: true,
+       render: e => e.n_mismatches || 0},
+      {key: "frozen_caveat", label: "caveat",
+       render: e => e.frozen_caveat ? badge("caveated") : ""},
+      {key: "compared", label: "compared",
+       render: e => badge(e.comparison_status || "unpaired")},
+    ], topDisc, e => showExperiment(e.id))}
+    <h2>Insufficient evidence (AC 9 / AC 12)</h2>
+    <p class="muted">Variables that are unconfirmed, never compared
+    cross-backend, or lack experiment coverage:</p>
+    ${sortedTable([
+      {key: "id", label: "variable", render: v => `<code>${esc(v.id)}</code>`},
+      {key: "status", label: "status", render: v => badge(v.status)},
+      {key: "evidence", label: "evidence",
+       render: v => badge(v.evidence)},
+      {key: "n_manipulating", label: "manipulated by", num: true,
+       render: v => v.n_manipulating},
+      {key: "n_measuring", label: "measured by", num: true,
+       render: v => v.n_measuring},
+    ], thin, v => showVariable(v.id))}
+    <h2>Recent execution history (AC 10)</h2>
+    ${sortedTable([
+      {key: "finished_iso", label: "finished",
+       render: r => `<span class="muted">${esc((r.finished_iso || "?")
+         .slice(0, 19))}</span>`},
+      {key: "experiment_id", label: "experiment",
+       render: r => esc(r.experiment_id)},
+      {key: "backend", label: "backend", render: r => esc(r.backend)},
+      {key: "rep", label: "rep", render: r => esc(r.rep)},
+      {key: "status", label: "status", render: r => badge(r.status)},
+      {key: "root", label: "result dir",
+       render: r => `<span class="muted">${esc(r.root)}</span>`},
+    ], recent, r => showExperiment(r.experiment_id))}`;
+  bindTables(main);
+}
+
+function viewVariables() {
+  const main = $("#main");
+  main.innerHTML = `<div class="controls">
+    <input id="f-var-q" placeholder="filter id/name…">
+    <select id="f-var-status"><option value="">all statuses</option>
+      <option>confirmed</option><option>inferred</option>
+      <option>unknown</option></select>
+    <select id="f-var-evidence"><option value="">all evidence</option>
+      <option>compared</option><option>coverage-only</option>
+      <option>no-experiment-evidence</option></select>
+  </div><div id="var-table"></div>`;
+  const rows = [...D.variables];
+  function redraw() {
+    const q = $("#f-var-q").value.toLowerCase();
+    const st = $("#f-var-status").value;
+    const ev = $("#f-var-evidence").value;
+    const filtered = rows.filter(v =>
+      (!q || (v.id + " " + v.name).toLowerCase().includes(q)) &&
+      (!st || v.status === st) && (!ev || v.evidence === ev));
+    $("#var-table").innerHTML = sortedTable([
+      {key: "id", label: "variable",
+       render: v => `<code>${esc(v.id)}</code>`},
+      {key: "name", label: "name", render: v => esc(v.name)},
+      {key: "status", label: "status", render: v => badge(v.status)},
+      {key: "access", label: "access (orig / rust)",
+       render: v => {
+         const o = v.access?.original, r = v.access?.rust;
+         return `<span class="muted">${o ? o.read + "/" + o.write : "?"}
+           / ${r ? r.read + "/" + r.write : "?"}</span>`; }},
+      {key: "n_manipulating", label: "manip. exps", num: true,
+       render: v => v.n_manipulating},
+      {key: "n_measuring", label: "meas. exps", num: true,
+       render: v => v.n_measuring},
+      {key: "mean_rel_error", label: "mean rel err", num: true,
+       render: v => fmt(v.mean_rel_error)},
+      {key: "max_rel_error", label: "max rel err", num: true,
+       render: v => fmt(v.max_rel_error)},
+      {key: "evidence", label: "evidence",
+       render: v => badge(v.evidence)},
+    ], filtered, v => showVariable(v.id));
+    bindTables($("#var-table"));
+  }
+  ["#f-var-q", "#f-var-status", "#f-var-evidence"].forEach(s =>
+    $(s).oninput = redraw);
+  redraw();
+}
+
+function showVariable(id) {
+  const v = D.variables.find(x => x.id === id);
+  if (!v) return;
+  const o = v.access?.original || {}, r = v.access?.rust || {};
+  showModal(`<h3><code>${esc(v.id)}</code> ${badge(v.status)}</h3>
+    <p>${esc(v.description)}</p>
+    ${v.uncertainty ? `<div class="note">${esc(v.uncertainty)}</div>` : ""}
+    <p class="kv">original access: ${esc(o.read)}/${esc(o.write)} —
+      ${esc(o.note || "")}<br>rust access: ${esc(r.read)}/${esc(r.write)} —
+      ${esc(r.note || "")}</p>
+    <p class="kv">evidence: ${badge(v.evidence)} · manipulated by
+      ${v.n_manipulating} experiment(s), measured by ${v.n_measuring}</p>
+    ${v.comparison_rows.length ? `<h3>Cross-backend comparisons</h3>
+      <table><thead><tr><th>experiment</th><th>intended</th>
+      <th>original</th><th>rust</th><th>status</th><th>rel err</th></tr></thead>
+      <tbody>${v.comparison_rows.map(c => `<tr><td>${esc(c.experiment_id)}</td>
+        <td>${fmt(c.intended)}</td><td>${fmt(c.original_realized)}</td>
+        <td>${fmt(c.rust_set)}</td><td>${badge(c.status)}</td>
+        <td>${fmt(c.rel_error)}</td></tr>`).join("")}</tbody></table>` : ""}
+    <h3>Experiments manipulating it</h3>
+    <div class="pillrow">${v.manipulating_sample.map(e =>
+      `<span class="pill" style="cursor:pointer"
+        onclick="hideModal();showExperiment('${esc(e)}')">${esc(e)}</span>`
+      ).join("") || "<span class='muted'>none</span>"}</div>`);
+}
+
+function viewMechanics() {
+  const main = $("#main");
+  main.innerHTML = `<div class="controls">
+    <input id="f-mec-q" placeholder="filter id/name…">
+    <select id="f-mec-status"><option value="">all statuses</option>
+      <option>confirmed</option><option>inferred</option></select>
+  </div><div id="mec-table"></div>`;
+  const rows = [...D.mechanics];
+  function redraw() {
+    const q = $("#f-mec-q").value.toLowerCase();
+    const st = $("#f-mec-status").value;
+    const filtered = rows.filter(m =>
+      (!q || (m.id + " " + m.name).toLowerCase().includes(q)) &&
+      (!st || m.status === st));
+    $("#mec-table").innerHTML = sortedTable([
+      {key: "id", label: "mechanic", render: m => `<code>${esc(m.id)}</code>`},
+      {key: "name", label: "name", render: m => esc(m.name)},
+      {key: "status", label: "status", render: m => badge(m.status)},
+      {key: "variables", label: "variables", num: true,
+       render: m => m.variables.length},
+      {key: "n_experiments", label: "experiments", num: true,
+       render: m => m.n_experiments},
+      {key: "worst_var_rel_error", label: "worst var rel err", num: true,
+       render: m => fmt(m.worst_var_rel_error)},
+    ], filtered, m => showMechanic(m.id));
+    bindTables($("#mec-table"));
+  }
+  ["#f-mec-q", "#f-mec-status"].forEach(s => $(s).oninput = redraw);
+  redraw();
+}
+
+function showMechanic(id) {
+  const m = D.mechanics.find(x => x.id === id);
+  if (!m) return;
+  showModal(`<h3><code>${esc(m.id)}</code> ${badge(m.status)}</h3>
+    <p>${esc(m.description)}</p>
+    ${m.notes ? `<div class="note">${esc(m.notes)}</div>` : ""}
+    <p class="kv">evidence: ${esc(m.evidence)}</p>
+    <h3>Associated variables</h3>
+    <div class="pillrow">${m.variables.map(v =>
+      `<span class="pill" style="cursor:pointer"
+        onclick="hideModal();showVariable('${esc(v)}')">${esc(v)}</span>`
+      ).join("") || "<span class='muted'>none</span>"}</div>
+    <h3>Supporting experiments (${m.n_experiments})</h3>
+    <div class="pillrow">${m.experiments_sample.map(e =>
+      `<span class="pill" style="cursor:pointer"
+        onclick="hideModal();showExperiment('${esc(e)}')">${esc(e)}</span>`
+      ).join("") || "<span class='muted'>none</span>"}</div>`);
+}
+
+function viewExperiments() {
+  const main = $("#main");
+  const cats = [...new Set(D.experiments.map(e => e.category)
+    .filter(Boolean))].sort();
+  main.innerHTML = `<div class="controls">
+    <input id="f-exp-q" placeholder="filter id/name/objective…">
+    <select id="f-exp-cat"><option value="">all categories</option>${
+      cats.map(c => `<option>${esc(c)}</option>`).join("")}</select>
+    <select id="f-exp-status"><option value="">any status</option>
+      <option value="ok">executed ok</option>
+      <option value="none">never executed</option>
+      <option value="fail">has failed run</option>
+      <option value="compared">compared</option>
+      <option value="unpaired">unpaired</option></select>
+  </div><div id="exp-table"></div>`;
+  function redraw() {
+    const q = $("#f-exp-q").value.toLowerCase();
+    const cat = $("#f-exp-cat").value;
+    const st = $("#f-exp-status").value;
+    const filtered = D.experiments.filter(e => {
+      const statuses = Object.values(e.run_statuses || {});
+      const hasOk = statuses.includes("ok");
+      const hasFail = statuses.some(s => s && s !== "ok");
+      return (!q || (e.id + " " + e.name + " " + (e.objective || ""))
+        .toLowerCase().includes(q)) &&
+        (!cat || e.category === cat) &&
+        (!st || (st === "ok" && hasOk) || (st === "none" && !statuses.length)
+        || (st === "fail" && hasFail)
+        || (st === "compared" && e.comparison_status === "complete")
+        || (st === "unpaired" && !e.compared));
+    });
+    $("#exp-table").innerHTML = sortedTable([
+      {key: "id", label: "experiment", render: e => esc(e.id)},
+      {key: "category", label: "category", render: e => esc(e.category)},
+      {key: "backends", label: "backends",
+       render: e => `<span class="muted">${esc((e.backends || [])
+         .join(","))}</span>`},
+      {key: "run_statuses", label: "runs",
+       render: e => Object.entries(e.run_statuses || {}).map(([b, s]) =>
+         `${esc(b)}:${badge(s)}`).join(" ") ||
+         `<span class="muted">not executed</span>`},
+      {key: "comparison_status", label: "comparison",
+       render: e => badge(e.comparison_status || "unpaired")},
+      {key: "worst_rel_error", label: "worst rel err", num: true,
+       render: e => fmt(e.worst_rel_error)},
+      {key: "tags", label: "tags",
+       render: e => `<span class="muted">${esc((e.tags || [])
+         .slice(0, 4).join(" "))}</span>`},
+    ], filtered, e => showExperiment(e.id));
+    bindTables($("#exp-table"));
+  }
+  ["#f-exp-q", "#f-exp-cat", "#f-exp-status"].forEach(s =>
+    $(s).oninput = redraw);
+  redraw();
+}
+
+function showExperiment(id) {
+  const e = D.experiments.find(x => x.id === id);
+  if (!e) return;
+  const runs = D.runs.filter(r => r.experiment_id === id)
+    .sort((a, b) => String(a.finished_iso || "")
+      .localeCompare(String(b.finished_iso || "")));
+  const pair = D.comparisons.pairs.find(p => p.experiment_id === id);
+  let chartsHtml = "";
+  if (pair && pair.status !== "unpaired") {
+    const vars = ["cells", "food_mass", "age_hours"];
+    chartsHtml = `<h3>Original vs Rust time series (AC 7)</h3><div class="charts">` +
+      vars.map(v => {
+        const orig = seriesFor(id, "original")
+          .map((s, i) => ({x: i, y: s[v] ?? 0}))
+          .filter(p => isFinite(p.y));
+        const rust = seriesFor(id, "rust")
+          .map((s, i) => ({x: i, y: s[v] ?? 0}))
+          .filter(p => isFinite(p.y));
+        return `<div class="chartbox"><h4>${esc(v)}</h4>${
+          chart([{name: "original", cls: "orig-c", points: orig},
+                 {name: "rust", cls: "rust-c", points: rust}])}
+          <div class="legend"><span style="color:#f5c04e">— original</span>
+          &nbsp;<span style="color:#5ab0ff">— rust</span></div></div>`;
+      }).join("") + `</div>`;
+  }
+  showModal(`<h3>${esc(e.name)} <span class="muted">${esc(e.id)}</span></h3>
+    <div class="pillrow">${(e.tags || []).map(t =>
+      `<span class="pill">${esc(t)}</span>`).join("")}</div>
+    <p>${esc(e.objective || "")}</p>
+    <p class="kv">category: ${esc(e.category || "—")} · backends:
+      ${esc((e.backends || []).join(", "))} · manipulates:
+      ${esc((e.manipulates || []).join(", ") || "defaults")}</p>
+    <h3>Run history (AC 10)</h3>
+    <table><thead><tr><th>finished</th><th>backend</th><th>rep</th>
+      <th>status</th><th>result dir</th><th>hash</th></tr></thead><tbody>
+      ${runs.map(r => `<tr><td class="muted">${esc((r.finished_iso || "?")
+        .slice(0, 19))}</td><td>${esc(r.backend)}</td><td>${esc(r.rep)}</td>
+        <td>${badge(r.status)}</td><td class="muted">${esc(r.root)}</td>
+        <td class="muted">${esc(r.definition_hash || "")}</td></tr>`).join("")
+        || `<tr><td colspan="6" class="muted">never executed</td></tr>`}
+    </tbody></table>
+    ${pair ? `
+    <h3>Cross-backend comparison ${badge(pair.status)}</h3>
+    ${pair.reason ? `<div class="note">${esc(pair.reason)}</div>` : ""}
+    ${(pair.notes || []).map(n => `<div class="note">${esc(n)}</div>`).join("")}
+    ${chartsHtml}
+    ${pair.variable_comparison && Object.keys(pair.variable_comparison).length
+      ? `<h4>Realized initial conditions</h4><table><thead><tr><th>var</th>
+        <th>intended</th><th>original</th><th>rust</th><th>status</th>
+        <th>rel err</th></tr></thead><tbody>${Object.entries(
+          pair.variable_comparison).map(([k, c]) =>
+          `<tr><td>${esc(k)}</td><td>${fmt(c.intended)}</td>
+          <td>${fmt(c.original_realized)}</td><td>${fmt(c.rust_set)}</td>
+          <td>${badge(c.status)}</td><td>${fmt(c.rel_error)}</td></tr>`).join(
+          "")}</tbody></table>` : ""}
+    ${pair.discrete_outcomes && pair.discrete_outcomes.mismatches ?
+      `<h4>Outcome mismatches (AC 6)</h4><table><thead><tr><th>outcome</th>
+      <th>original</th><th>rust</th></tr></thead><tbody>${
+        pair.discrete_outcomes.mismatches.map(m =>
+        `<tr><td>${esc(m.outcome)}</td><td>${esc(JSON.stringify(m.original))}</td>
+        <td>${esc(JSON.stringify(m.rust))}</td></tr>`).join("")}</tbody></table>`
+      : ""}
+    ${pair.event_timing ? `<h4>Event timing (AC 5)</h4>
+      <p class="kv">${badge(pair.event_timing.status)} —
+      ${esc(pair.event_timing.reason || JSON.stringify(pair.event_timing))}</p>`
+      : ""}
+    ` : `<p class="muted">No cross-backend comparison yet for this
+      experiment.</p>`}`);
+}
+
+function viewComparison() {
+  const main = $("#main");
+  const pairs = D.comparisons.pairs;
+  const rank = D.comparisons.ranking || {};
+  main.innerHTML = `
+    <h2>Pairs (${badge("compared")})</h2>
+    ${sortedTable([
+      {key: "experiment_id", label: "experiment",
+       render: p => esc(p.experiment_id)},
+      {key: "status", label: "status", render: p => badge(p.status)},
+      {key: "reason", label: "reason / notes",
+       render: p => `<span class="muted">${esc(p.reason ||
+         (p.notes || [])[0] || "")}</span>`},
+      {key: "sample_counts", label: "samples (o/r)",
+       render: p => p.sample_counts ?
+         `${p.sample_counts.original} / ${p.sample_counts.rust}` : "—"},
+    ], pairs, p => showExperiment(p.experiment_id))}
+    <h2>Variable discrepancy ranking (AC 9/10)</h2>
+    ${sortedTable([
+      {key: "quantity", label: "quantity",
+       render: r => `<code>${esc(r.quantity)}</code>`},
+      {key: "experiments", label: "experiments", num: true,
+       render: r => r.experiments},
+      {key: "mean_rel_error", label: "mean rel err", num: true,
+       render: r => fmt(r.mean_rel_error)},
+      {key: "max_rel_error", label: "max rel err", num: true,
+       render: r => fmt(r.max_rel_error)},
+    ], rank.variable_ranking || [])}
+    <h2>Mechanic contribution ranking</h2>
+    <p class="muted">${esc(rank.note || "")}</p>
+    ${sortedTable([
+      {key: "mechanic", label: "mechanic",
+       render: r => `<code>${esc(r.mechanic)}</code>`},
+      {key: "attribution_score", label: "score", num: true,
+       render: r => fmt(r.attribution_score)},
+    ], rank.mechanic_ranking || [])}`;
+  bindTables(main);
+}
+
+/* ---------- knowledge (US-011: RE findings + change history) ---------- */
+function viewKnowledge() {
+  const main = $("#main");
+  const k = D.knowledge || { findings: [], changelog: [] };
+  const statusBadge = s => badge(
+    s === "confirmed" ? "confirmed" :
+    s === "resolved" ? "compared" :
+    s === "documented-difference" ? "caveated" :
+    s === "superseded" ? "unknown" : "inferred");
+  main.innerHTML = `
+    <h2>Reverse-engineering findings (${k.findings.length})</h2>
+    <p class="muted">Persistent knowledge store (knowledge/findings.json):
+      every confirmed discovery with its evidence pointers, so findings
+      are never re-derived.</p>
+    ${sortedTable([
+      {key: "id", label: "id", render: f => `<code>${esc(f.id)}</code>`},
+      {key: "title", label: "finding", render: f => esc(f.title)},
+      {key: "status", label: "status", render: f => statusBadge(f.status)},
+      {key: "discovered", label: "discovered",
+       render: f => `<span class="muted">${esc(f.discovered || "?")}</span>`},
+      {key: "n_surfaces", label: "evidence files", num: true,
+       render: f => (f.surfaces || []).length},
+      {key: "n_variables", label: "variables", num: true,
+       render: f => (f.variables || []).length},
+    ], k.findings, f => showFinding(f.id))}
+    <h2>Change history (${k.changelog.length})</h2>
+    <p class="muted">Append-only log of knowledge changes
+      (knowledge/changelog.jsonl), newest first.</p>
+    ${sortedTable([
+      {key: "ts", label: "when",
+       render: e => `<span class="muted">${esc((e.ts || "?")
+         .slice(0, 19))}</span>`},
+      {key: "kind", label: "kind", render: e => esc(e.kind)},
+      {key: "target", label: "target",
+       render: e => `<code>${esc(e.target || "snapshot")}</code>`},
+      {key: "note", label: "note",
+       render: e => `<span class="muted">${esc(e.note || "")}</span>`},
+      {key: "actor", label: "actor", render: e => esc(e.actor || "")},
+    ], k.changelog)}
+    <h2>Provenance of latest runs</h2>
+    <p class="muted">Recorded per run since US-011 (git commit / dirty /
+      rust binary hash in meta.json):</p>
+    ${sortedTable([
+      {key: "experiment_id", label: "experiment",
+       render: r => esc(r.experiment_id)},
+      {key: "backend", label: "backend", render: r => esc(r.backend)},
+      {key: "finished_iso", label: "finished",
+       render: r => `<span class="muted">${esc((r.finished_iso || "?")
+         .slice(0, 19))}</span>`},
+      {key: "commit", label: "git commit",
+       render: r => r.commit
+         ? `<code>${esc(r.commit)}${r.dirty ? " (dirty)" : ""}</code>`
+         : `<span class="muted">not recorded</span>`},
+    ], [...D.runs].filter(r => r.commit).sort((a, b) =>
+      String(b.finished_iso || "").localeCompare(
+        String(a.finished_iso || ""))).slice(0, 20))}`;
+  bindTables(main);
+}
+
+function showFinding(id) {
+  const f = (D.knowledge?.findings || []).find(x => x.id === id);
+  if (!f) return;
+  showModal(`<h3><code>${esc(f.id)}</code></h3>
+    <p><strong>${esc(f.title)}</strong></p>
+    <p>${badge(f.status)} · discovered ${esc(f.discovered || "?")}</p>
+    <p>${esc(f.summary)}</p>
+    <h3>Evidence</h3>
+    <div class="pillrow">${(f.surfaces || []).map(s =>
+      `<span class="pill">${esc(s)}</span>`).join("")
+      || "<span class='muted'>none recorded</span>"}</div>
+    <h3>Related variables</h3>
+    <div class="pillrow">${(f.variables || []).map(v =>
+      `<span class="pill" style="cursor:pointer"
+        onclick="hideModal();showVariable('${esc(v)}')">${esc(v)}</span>`
+      ).join("") || "<span class='muted'>none</span>"}</div>`);
+}
+
+/* ---------- US-019: calibration view ---------- */
+const CAL_SEL = new Set();   // selected parameter names (session only)
+
+function calBadge(status) {
+  const map = { completed: "ok", running: "warn", paused: "warn",
+                failed: "bad", cancelled: "gray", created: "gray",
+                validated: "ok", "weak-influence": "gray",
+                "non-identifiable": "bad", identifiable: "ok",
+                retained: "ok", discarded: "gray" };
+  return badge(status, map[status] || "gray");
+}
+
+function copyCmd(btn, cmd) {
+  navigator.clipboard?.writeText(cmd);
+  btn.textContent = "copied";
+  setTimeout(() => { btn.textContent = "copy"; }, 1200);
+}
+
+function cmdBlock(cmds) {
+  // commands are informational: the dashboard is read-only (AC 4/10/11)
+  return cmds.map(c =>
+    `<div class="note" style="display:flex;gap:10px;align-items:center">
+      <code style="flex:1">${esc(c)}</code>
+      <button class="pill" style="cursor:pointer"
+        onclick="copyCmd(this, ${JSON.stringify(c).replace(/"/g, "&quot;")})"
+        >copy</button>
+    </div>`).join("");
+}
+
+function viewCalibration() {
+  const C = D.calibration || {};
+  const jobs = C.jobs || [], runs = C.candidate_runs || [];
+  const main = $("#main");
+  const running = jobs.filter(j => j.status === "running").length;
+  main.innerHTML = `
+    <div class="note">Read-only view of recorded calibration state.
+      Candidates are <strong>experimental</strong>: nothing here is
+      applied to the active Rust game configuration, and no job is
+      launched from the dashboard — actions use the documented CLIs
+      (AC 4/10/11). All numbers are actual recorded values; nothing is
+      estimated or invented (AC 12).</div>
+    <div class="cards">
+      <div class="card"><div class="num">${jobs.length}</div>
+        <div class="lbl">jobs (${running} running)</div></div>
+      <div class="card"><div class="num">${runs.length}</div>
+        <div class="lbl">candidate runs</div></div>
+      <div class="card"><div class="num">${(C.exports || []).length}</div>
+        <div class="lbl">exported configs</div></div>
+      <div class="card"><div class="num">${(C.sensitivity || []).length}</div>
+        <div class="lbl">sensitivity analyses</div></div>
+      <div class="card"><div class="num">${(C.parameters || []).filter(p => p.enabled).length}</div>
+        <div class="lbl">calibratable parameters</div></div>
+    </div>
+
+    <h2>Tunable parameters (AC 1/2)</h2>
+    <p class="muted">Select parameters to build a
+      <code>calmgr create</code> command; bounds come from the US-013
+      registry (edit bounds only via the registry tooling, never here).
+      Held-out experiments are refused for calibration.</p>
+    <div class="controls">
+      <input id="f-cal-q" placeholder="filter parameters...">
+      <select id="f-cal-type"><option value="">all types</option>
+        <option>continuous</option><option>integer</option>
+        <option>boolean</option></select>
+      <select id="f-cal-cal"><option value="">all</option>
+        <option value="yes">calibratable</option>
+        <option value="no">excluded</option></select>
+    </div>
+    <div id="cal-param-table"></div>
+    <div id="cal-cmd"></div>
+
+    <h2>Reference datasets (AC 3)</h2>
+    ${sortedTable([
+      {key: "name", label: "dataset", render: d => `<code>${esc(d.name)}</code>`},
+      {key: "version", label: "version", render: d => "v" + esc(d.version)},
+      {key: "sha256", label: "sha256", render: d => `<code>${esc(d.sha256)}</code>`},
+      {key: "entries", label: "entries", render: d => fmt(d.entries, 0)},
+      {key: "experiments", label: "experiments", render: d =>
+        `<span class="muted">${(d.experiments || []).join(", ")}</span>`},
+    ], C.datasets || [])}
+
+    <h2>Calibration jobs (AC 4/5)</h2>
+    <p class="muted">Start/pause/resume/cancel happen through
+      <code>calmgr</code> (commands on each job row are copyable).
+      Progress and fitness history below are the recorded state values,
+      not live estimates.</p>
+    <div id="cal-job-table"></div>
+
+    <h2>Candidates &amp; validation (AC 6/7/9)</h2>
+    <div id="cal-cand-table"></div>
+
+    <h2>Exported configurations (AC 9/11)</h2>
+    ${sortedTable([
+      {key: "name", label: "export", render: e => `<code>${esc(e.name)}</code>`},
+      {key: "run_id", label: "run", render: e => esc(e.run_id || "?")},
+      {key: "candidate_id", label: "candidate", render: e => esc(e.candidate_id || "?")},
+      {key: "n_params", label: "params", render: e => fmt(e.n_params, 0)},
+      {key: "fitness", label: "fitness", render: e => fmt(e.fitness)},
+      {key: "exported_at", label: "exported", render: e =>
+        `<span class="muted">${esc((e.exported_at || "?").slice(0, 19))}</span>`},
+    ], C.exports || [])}
+
+    <h2>Sensitivity &amp; identifiability (AC 8)</h2>
+    <div id="cal-sens"></div>`;
+
+  // parameter table with selection
+  const paramCols = [
+    {key: "_sel", label: "sel", render: p =>
+      `<input type="checkbox" data-cal-sel="${esc(p.name)}" ${
+        CAL_SEL.has(p.name) ? "checked" : ""}>`},
+    {key: "name", label: "parameter", render: p =>
+      `<code>${esc(p.name)}</code>`},
+    {key: "family", label: "family", render: p => esc(p.family || "")},
+    {key: "type", label: "type", render: p => esc(p.type || "")},
+    {key: "unit", label: "unit", render: p => esc(p.unit || "")},
+    {key: "lo", label: "bound lo", render: p => fmt(p.lo, 4)},
+    {key: "hi", label: "bound hi", render: p => fmt(p.hi, 4)},
+    {key: "default", label: "default", render: p => fmt(p.default, 4)},
+    {key: "status", label: "semantics", render: p =>
+      badge(p.status, p.status === "confirmed" ? "ok" : "gray")},
+    {key: "enabled", label: "calibratable", render: p => p.enabled
+      ? badge("yes", "ok")
+      : `<span class="muted" title="${esc(p.excluded_reason || "")}">excluded</span>`},
+  ];
+  function redrawParams() {
+    const q = $("#f-cal-q").value.toLowerCase();
+    const ty = $("#f-cal-type").value;
+    const cal = $("#f-cal-cal").value;
+    const rows = (C.parameters || []).filter(p =>
+      (!q || p.name.toLowerCase().includes(q) ||
+       p.id.toLowerCase().includes(q)) &&
+      (!ty || p.type === ty) &&
+      (!cal || (cal === "yes") === p.enabled));
+    $("#cal-param-table").innerHTML =
+      sortedTable(paramCols, rows);
+    const sel = [...CAL_SEL];
+    $("#cal-cmd").innerHTML = sel.length ? `
+      <div class="note">selected: ${sel.map(esc).join(", ")} — start a
+      bounded job with:
+      ${cmdBlock([`python us017-jobs/calmgr.py create myjob --dataset calibration-ref --experiment <id> --include ${sel.join(",")} --popsize 6 --generations 3`,
+                  `python us017-jobs/calmgr.py run myjob`])}
+      </div>` : "";
+    bindTables(main);
+    main.querySelectorAll("[data-cal-sel]").forEach(cb => {
+      cb.onchange = () => {
+        const n = cb.dataset.calSel;
+        cb.checked ? CAL_SEL.add(n) : CAL_SEL.delete(n);
+        redrawParams();
+      };
+    });
+  }
+  ["f-cal-q", "f-cal-type", "f-cal-cal"].forEach(id => {
+    const el = $("#" + id);
+    if (el) el.oninput = redrawParams;
+  });
+  redrawParams();
+
+  // job table
+  $("#cal-job-table").innerHTML = sortedTable([
+    {key: "id", label: "job", render: j => `<code>${esc(j.id)}</code>`},
+    {key: "kind", label: "kind", render: j => esc(j.kind || "")},
+    {key: "objective", label: "objective", render: j => esc(j.objective || "")},
+    {key: "status", label: "status", render: j => calBadge(j.status)},
+    {key: "current_generation", label: "progress", render: j => {
+      if (!j.generations_budget) return "—";
+      const done = j.generations_done || 0;
+      const pct = Math.round(100 * done / j.generations_budget);
+      return `${done}/${j.generations_budget} (${pct}%)`;
+    }},
+    {key: "evaluations_total", label: "evaluations", render: j =>
+      fmt(j.evaluations_total, 0)},
+    {key: "evaluations_invalid", label: "invalid", render: j =>
+      fmt(j.evaluations_invalid, 0)},
+    {key: "best_fitness", label: "best fitness", render: j =>
+      fmt(j.best_fitness)},
+    {key: "control_signals", label: "signals", render: j =>
+      (j.control_signals || []).length
+        ? j.control_signals.map(esc).join(", ")
+        : "<span class='muted'>—</span>"},
+    {key: "_act", label: LIVE.server ? "actions" : "", render: j =>
+      LIVE.server ? ["run", "pause", "resume", "cancel"].map(a =>
+        `<button class="btn small ${a === "cancel" ? "danger" : "ghost"}"
+          style="margin-right:4px"
+          onclick="jobAction('${esc(j.id)}','${a}')">${a}</button>`).join("")
+        : ""},
+  ], [...jobs].sort((a, b) =>
+    String(b.updated_at || "").localeCompare(String(a.updated_at || ""))),
+    j => showJob(j.id));
+
+  // candidate runs
+  const candRows = [];
+  for (const r of runs) {
+    for (const c of (r.candidates || [])) {
+      candRows.push({...c, run_id: r.run_id, dataset: r.dataset,
+                     seed: r.seed});
+    }
+  }
+  $("#cal-cand-table").innerHTML = sortedTable([
+    {key: "run_id", label: "run", render: c => `<code>${esc(c.run_id)}</code>`},
+    {key: "dataset", label: "calibrated on", render: c => esc(c.dataset || "?")},
+    {key: "candidate_id", label: "candidate", render: c => esc(c.candidate_id)},
+    {key: "fitness", label: "fitness", render: c => fmt(c.fitness)},
+    {key: "label", label: "label", render: c => esc(c.label || "")},
+    {key: "flags", label: "state", render: c =>
+      (c.retained ? badge("retained", "ok") : "") +
+      (c.discarded ? " " + badge("discarded", "gray") : "") +
+      (!c.retained && !c.discarded ?
+        "<span class='muted'>unlabeled</span>" : "")},
+    {key: "validation_status", label: "validation", render: c => {
+      const vs = c.validation_status;
+      if (!vs) return "<span class='muted'>never validated</span>";
+      return vs.validated ? badge("validated", "ok")
+        : badge("not validated", "bad") +
+          `<div class="muted">${esc(vs.reason || "")}</div>`;
+    }},
+    {key: "_open", label: "", render: c =>
+      `<button class="pill" style="cursor:pointer"
+        onclick="showCandidate('${esc(c.run_id)}','${esc(c.candidate_id)}')">inspect</button>`},
+  ], candRows.sort((a, b) =>
+    String(b.run_id).localeCompare(String(a.run_id))));
+
+  // sensitivity
+  const sens = C.sensitivity || [];
+  $("#cal-sens").innerHTML = sens.length ? sens.map(a => `
+    <div class="chartbox" style="margin-bottom:12px">
+      <h4>${esc(a.name)} <span class="muted">(${esc(a.dataset || "?")} ·
+        ${fmt(a.run_count, 0)} runs · ${esc((a.created_at || "?").slice(0, 19))})</span></h4>
+      ${sortedTable([
+        {key: "param", label: "parameter", render: r => `<code>${esc(r.param)}</code>`},
+        {key: "sensitivity", label: "sensitivity", render: r => fmt(r.sensitivity)},
+        {key: "cls", label: "classification", render: r =>
+          calBadge(r.cls)},
+        {key: "why", label: "reason", render: r =>
+          `<span class="muted">${esc(r.why)}</span>`},
+      ], Object.entries(a.parameters_summary || {}).map(([param, s]) =>
+        ({param, sensitivity: s.sensitivity, cls: s.classification,
+          why: s.classification_reason})))}
+      ${(a.correlated_pairs || []).length ? `
+        <div class="note" style="margin-top:6px">correlated pairs:
+          ${a.correlated_pairs.map(p =>
+            `<code>${esc(p.parameters.join(" ~ "))}</code> corr=${fmt(p.correlation, 3)}`).join("; ")}
+        </div>` : ""}
+      <div class="legend">${esc(a.disclaimer || "")}</div>
+    </div>`).join("") :
+    `<p class="muted">no sensitivity analyses stored yet — run
+      <code>python us018-sensitivity/sensitivity.py run</code></p>`;
+
+  bindTables(main);
+}
+
+function showJob(id) {
+  const j = (D.calibration.jobs || []).find(x => x.id === id);
+  if (!j) return;
+  const hist = (j.fitness_history || []).filter(g =>
+    typeof g.best_f === "number");
+  const chartHtml = hist.length ? chart(
+    [{name: "best_f", cls: "rust-c",
+      points: hist.map(g => ({x: g.generation || 0, y: g.best_f}))}])
+    : "<div class='muted'>no fitness history recorded</div>";
+  const base = `python us017-jobs/calmgr.py`;
+  showModal(`<h3><code>${esc(j.id)}</code> ${calBadge(j.status)}</h3>
+    <p class="kv">kind=${esc(j.kind || "?")} · objective=${esc(j.objective || "?")} ·
+      include=${esc(j.include || "all default surface")} · seed=${esc(j.seed ?? "?")} ·
+      popsize=${esc(j.popsize ?? "?")} · priority=${esc(j.priority || "default")}</p>
+    <p class="kv">generation ${j.generations_done || 0}/${j.generations_budget || "?"} ·
+      evaluations ${j.evaluations_total || 0} (invalid: ${j.evaluations_invalid || 0}) ·
+      best fitness ${fmt(j.best_fitness)} · updated ${esc((j.updated_at || "?").slice(0, 19))}</p>
+    <h3>Fitness history (recorded)</h3>
+    <div class="chartbox">${chartHtml}</div>
+    <h3>Job control (AC 4 — manual, via CLI)</h3>
+    ${cmdBlock([`${base} run ${j.id}`, `${base} pause ${j.id}`,
+                `${base} resume ${j.id}`, `${base} cancel ${j.id}`,
+                `${base} status ${j.id}`])}
+    <p class="muted">The dashboard cannot start/stop jobs; run these
+      commands yourself. Checkpoint/resume and pause are supported by
+      the job manager (US-017).</p>`);
+}
+
+function showCandidate(runId, candId) {
+  const r = (D.calibration.candidate_runs || [])
+    .find(x => x.run_id === runId);
+  const c = (r?.candidates || []).find(x => x.candidate_id === candId);
+  if (!c) return;
+  const comps = c.fitness_breakdown?.components || c.fitness_components
+    || [];
+  const compTable = comps.length ? sortedTable([
+    {key: "family", label: "family", render: x => esc(x.family)},
+    {key: "quantity", label: "quantity", render: x => esc(x.quantity)},
+    {key: "status", label: "status", render: x =>
+      badge(x.status, x.status === "compared" ? "ok" : "gray")},
+    {key: "error", label: "normalised error", render: x => fmt(x.error)},
+    {key: "weight", label: "weight", render: x => fmt(x.weight)},
+    {key: "contribution", label: "contribution", render: x =>
+      fmt(x.contribution)},
+    {key: "note", label: "note", render: x =>
+      `<span class="muted">${esc(x.note || "")}</span>`},
+  ], comps) : "<div class='muted'>no component breakdown recorded</div>";
+  showModal(`<h3><code>${esc(runId)}</code> : <code>${esc(candId)}</code></h3>
+    <p class="kv">fitness ${fmt(c.fitness)} · origin ${esc(c.origin || "?")} ·
+      ${c.retained ? badge("retained", "ok") : ""}
+      ${c.discarded ? badge("discarded", "gray") : ""}</p>
+    <h3>Parameters (experimental — not applied to the game, AC 10/11)</h3>
+    ${c.parameters && Object.keys(c.parameters).length
+      ? `<div class="pillrow">${Object.entries(c.parameters).map(([k, v]) =>
+          `<span class="pill">${esc(k)} = ${fmt(v, 5)}</span>`).join("")}</div>`
+      : `<div class="muted">no parameter set recorded for this candidate</div>`}
+    <h3>Per-measurement error breakdown (AC 6)</h3>
+    ${compTable}
+    <h3>Validation (AC 7)</h3>
+    ${c.last_validation ? `
+      <p class="kv">last attempt: ${c.validation_status?.validated
+        ? badge("validated", "ok") : badge("not validated", "bad")} ·
+        aggregate ${fmt(c.last_validation.aggregate_fitness)} vs baseline
+        ${fmt(c.last_validation.baseline_aggregate)} ·
+        regressions: ${(c.last_validation.regressions || []).join(", ") || "none"}</p>
+      <p class="muted">record: <code>${esc(c.last_validation.record || "?")}</code></p>`
+      : `<p class="muted">never validated — validate with:
+        ${cmdBlock([`python us023-workflow/workflow.py validate ${runId} ${candId}`])}</p>`}
+    <h3>Export (AC 9 — inert until you apply it)</h3>
+    ${cmdBlock([`python us020-candidates/candidates.py export ${runId} ${candId} myname`] )}
+    ${r?.reproduce_hint ? `<p class="kv">reproduce: <code>${esc(r.reproduce_hint)}</code></p>` : ""}`);
+  bindTables($("#modal"));
+}
+
+/* ---------- US-024: Run tests view ---------- */
+const RUN_SEL = new Set();
+let runPoll = null, logPoll = null;
+
+function liveNote(what) {
+  return LIVE.server ? "" :
+    `<div class="note">Static mode: ${esc(what)} needs the control
+      server — start <code>python us024-control/control_server.py</code>
+      and reload. Everything else on this page still works.</div>`;
+}
+
+function viewRun() {
+  const main = $("#main");
+  main.innerHTML = `
+    <h2>Run experiments</h2>
+    ${liveNote("starting runs, streaming logs and comparing here")}
+    <div class="controls">
+      <input id="f-run-q" placeholder="search experiments...">
+      <select id="f-run-cat"><option value="">all categories</option></select>
+      <select id="f-run-backend">
+        <option value="">experiment's own backends</option>
+        <option value="rust">rust only</option>
+        <option value="original">original (Android) only</option>
+      </select>
+      <input id="f-run-reps" type="number" min="1" max="10" value="1"
+             title="repetitions" style="width:70px">
+      <button class="btn ghost" id="b-run-all"
+              title="select or deselect every experiment shown by the current filters">select all</button>
+      <button class="btn" id="b-run-go">Run selected</button>
+      <span class="muted" id="run-sel-count"></span>
+    </div>
+    <div id="run-table"></div>
+    <h2>Run history <span class="muted">(server + framework runs)</span></h2>
+    <div id="run-history"></div>
+    <h2>Compare two runs</h2>
+    <div class="controls">
+      <select id="cmp-a"></select>
+      <select id="cmp-b"></select>
+      <button class="btn ghost" id="cmp-go">Compare A vs B</button>
+    </div>
+    <p class="muted">Compares the newest stored samples of each
+      experiment (A default: original side, B default: rust side).</p>`;
+
+  async function loadExps() {
+    let exps;
+    if (LIVE.server) {
+      try { exps = await api("/api/experiments"); }
+      catch { exps = D.experiments || []; }
+    } else exps = D.experiments || [];
+    const cats = [...new Set(exps.map(e => e.category).filter(Boolean))]
+      .sort();
+    $("#f-run-cat").innerHTML =
+      `<option value="">all categories</option>` +
+      cats.map(c => `<option>${esc(c)}</option>`).join("");
+    window._EXPS = exps;
+    const opts = exps.map(e =>
+      `<option value="${esc(e.id)}">${esc(e.id)}</option>`).join("");
+    $("#cmp-a").innerHTML = opts;
+    $("#cmp-b").innerHTML = opts;
+    if (exps.length) { $("#cmp-b").value = exps[0].id; }
+    redraw();
+  }
+  function redraw() {
+    const q = $("#f-run-q").value.toLowerCase();
+    const cat = $("#f-run-cat").value;
+    const rows = (window._EXPS || []).filter(e =>
+      (!q || e.id.toLowerCase().includes(q) ||
+       (e.name || "").toLowerCase().includes(q)) &&
+      (!cat || e.category === cat));
+    window._RUN_ROWS = rows;
+    const allShown = rows.length && rows.every(e => RUN_SEL.has(e.id));
+    $("#b-run-all").textContent = allShown ? "deselect all" : "select all";
+    $("#run-sel-count").textContent =
+      RUN_SEL.size ? `${RUN_SEL.size} selected` : "";
+    $("#run-table").innerHTML = sortedTable([
+      {key: "_sel", label: "", render: e =>
+        `<input type="checkbox" data-run-sel="${esc(e.id)}" ${
+          RUN_SEL.has(e.id) ? "checked" : ""}>`},
+      {key: "id", label: "experiment", render: e =>
+        `<code>${esc(e.id)}</code>`},
+      {key: "name", label: "name", render: e => esc(e.name || "")},
+      {key: "category", label: "category", render: e => esc(e.category)},
+      {key: "backends", label: "backends", render: e =>
+        (e.backends || []).map(b => badge(b, b === "rust" ? "ok" : "gray"))
+          .join(" ")},
+      {key: "duration_s", label: "duration", render: e =>
+        `${fmt(e.duration_s, 0)}s`},
+      {key: "repetitions", label: "reps", render: e => fmt(e.repetitions, 0)},
+      {key: "entities", label: "entities", render: e => fmt(e.entities, 0)},
+    ], rows);
+    bindTables(main);
+    main.querySelectorAll("[data-run-sel]").forEach(cb => {
+      cb.onchange = () => {
+        const id = cb.dataset.runSel;
+        cb.checked ? RUN_SEL.add(id) : RUN_SEL.delete(id);
+        const rows = window._RUN_ROWS || [];
+        $("#b-run-all").textContent =
+          rows.length && rows.every(e => RUN_SEL.has(e.id))
+            ? "deselect all" : "select all";
+        $("#run-sel-count").textContent =
+          RUN_SEL.size ? `${RUN_SEL.size} selected` : "";
+      };
+    });
+  }
+  $("#b-run-all").onclick = () => {
+    const rows = window._RUN_ROWS || [];
+    const allShown = rows.length && rows.every(e => RUN_SEL.has(e.id));
+    for (const e of rows) {
+      if (allShown) RUN_SEL.delete(e.id); else RUN_SEL.add(e.id);
+    }
+    redraw();
+  };
+  ["f-run-q", "f-run-cat"].forEach(id => {
+    $("#" + id).oninput = redraw;
+  });
+
+  async function refreshHistory() {
+    if (!LIVE.server) {
+      $("#run-history").innerHTML =
+        `<p class="muted">run history needs the control server</p>`;
+      return;
+    }
+    let runs = [];
+    try { runs = await api("/api/runs"); } catch { /* shown below */ }
+    $("#run-history").innerHTML = sortedTable([
+      {key: "id", label: "run", render: r => `<code>${esc(r.id)}</code>`},
+      {key: "ids", label: "experiments", render: r =>
+        `<span class="muted">${(r.ids || []).join(", ")}</span>`},
+      {key: "backend", label: "backend", render: r => esc(r.backend || "own")},
+      {key: "status", label: "status", render: r =>
+        badge(r.status, r.status === "running" ? "warn"
+              : String(r.status).startsWith("completed") ? "ok" : "bad")},
+      {key: "started", label: "started", render: r =>
+        `<span class="muted">${esc(r.started || "?")}</span>`},
+      {key: "log", label: "", render: r => r.log
+        ? `<button class="btn small ghost"
+             onclick="showRunLog('${esc(r.id)}')">log</button>` : ""},
+    ], runs.slice().reverse());
+    const running = runs.some(r => r.status === "running");
+    if (running && !runPoll) {
+      runPoll = setInterval(async () => {
+        try {
+          const rr = await api("/api/runs");
+          if (!rr.some(r => r.status === "running")) {
+            clearInterval(runPoll); runPoll = null;
+            toast("All runs finished", "ok");
+          }
+          if ($("#run-history")) { await refreshHistory(); }
+        } catch { clearInterval(runPoll); runPoll = null; }
+      }, 3000);
+    }
+    if (!running && runPoll) { clearInterval(runPoll); runPoll = null; }
+  }
+
+  $("#b-run-go").onclick = async () => {
+    if (!LIVE.server) return toast("Start the control server first",
+                                   "bad");
+    if (!RUN_SEL.size) return toast("Select experiments first", "bad");
+    try {
+      const r = await api("/api/runs", { method: "POST", body: J({
+        ids: [...RUN_SEL],
+        backend: $("#f-run-backend").value || null,
+        reps: +$("#f-run-reps").value || 1 }) });
+      toast(`Run ${r.id} started (${RUN_SEL.size} experiment(s))`, "ok");
+      RUN_SEL.clear();
+      await refreshHistory();
+      redraw();
+    } catch { /* toast already shown */ }
+  };
+  $("#cmp-go").onclick = async () => {
+    if (!LIVE.server) return toast("Start the control server first",
+                                   "bad");
+    try {
+      const c = await api("/api/compare", { method: "POST", body: J({
+        experiment_a: $("#cmp-a").value, backend_a: "original",
+        experiment_b: $("#cmp-b").value, backend_b: "rust" }) });
+      showCompare(c);
+    } catch { /* toast */ }
+  };
+
+  loadExps();
+  refreshHistory();
+}
+
+window.showRunLog = async function (rid) {
+  showModal(`<h3><code>${esc(rid)}</code> — live log</h3>
+    <pre class="logbox" id="run-log-box">loading...</pre>
+    <p class="muted">auto-refreshes every 2s while open</p>`);
+  async function tick() {
+    try {
+      const r = await api(`/api/runs/${encodeURIComponent(rid)}/log?tail=120`);
+      const box = document.getElementById("run-log-box");
+      if (!box) { clearInterval(logPoll); return; }
+      box.textContent = r.log;
+      box.scrollTop = box.scrollHeight;
+    } catch { /* server gone */ }
+  }
+  clearInterval(logPoll);
+  await tick();
+  logPoll = setInterval(tick, 2000);
+};
+
+function showCompare(c) {
+  const chan = Object.entries(c.channels).map(([k, v]) =>
+    `<tr><td>${esc(k)}</td><td class="num-cell">${fmt(v.rmse)}</td>
+      <td class="num-cell">${fmt(v.a_mean)}</td>
+      <td class="num-cell">${fmt(v.b_mean)}</td>
+      <td class="num-cell">${v.n_a}/${v.n_b}</td></tr>`).join("");
+  const mk = (series, cls) => chart(
+    [{ name: series.name, cls, points: series.rows.map((r, i) =>
+        ({ x: i, y: r })) }], 460, 150);
+  const rowsOf = (key) => (c["series_" + key] || [])
+    .map(r => typeof r[key] === "number" ? r[key] : 0);
+  showModal(`<h3>${esc(c.experiment_a)} <span class="muted">(${esc(c.backend_a)},
+      ${esc(c.root_a)})</span> vs ${esc(c.experiment_b)}
+      <span class="muted">(${esc(c.backend_b)}, ${esc(c.root_b)})</span></h3>
+    <table><thead><tr><th>channel</th><th>rel RMSE</th>
+      <th>A mean</th><th>B mean</th><th>samples A/B</th></tr></thead>
+      <tbody>${chan}</tbody></table>
+    <div class="charts" style="margin-top:12px">
+      ${["cells", "food_mass", "age_hours"].map(ch => `
+        <div class="chartbox"><h4>${esc(ch)}</h4>
+          ${mk({ name: ch + "a", rows: rowsOf("a") }, "orig-c")}
+          ${mk({ name: ch + "b", rows: rowsOf("b") }, "rust-c")}
+          <div class="legend">
+            <span style="color:#f5c04e">A</span> vs
+            <span style="color:#5ab0ff">B</span></div>
+        </div>`).join("")}
+    </div>`);
+}
+
+/* ---------- US-024: Configs view ---------- */
+const CAL_PARAMS = ((D.calibration || {}).parameters) || [];
+
+function viewConfigs() {
+  const main = $("#main");
+  main.innerHTML = `
+    <h2>Saved configurations</h2>
+    ${liveNote("editing configs, launching the game, and plate snapshots")}
+    <p class="muted">Configs are parameter sets stored under
+      <code>us024-control/configs/</code>. Launching writes them to a
+      temp file and starts the game with <code>--apply-config</code>.
+      Candidates from calibration live separately in
+      <code>us020-candidates</code> — applying one is always a manual,
+      deliberate step.</p>
+    <div class="controls">
+      <input id="cfg-new-name" placeholder="new config name...">
+      <button class="btn" id="cfg-new">New config</button>
+      <button class="btn ghost" id="cfg-refresh">Refresh</button>
+      <select id="cfg-diff-a"><option value="">diff A...</option></select>
+      <select id="cfg-diff-b"><option value="">diff B...</option></select>
+      <button class="btn ghost" id="cfg-diff-go">Diff</button>
+    </div>
+    <div id="cfg-table"></div>
+    <h2>Saved game plates</h2>
+    <div class="controls">
+      <select id="cfg-plate"></select>
+      <input id="cfg-plate-name" placeholder="config name for snapshot...">
+      <button class="btn ghost" id="cfg-plate-go">Snapshot to config</button>
+    </div>
+    <h2>Game process</h2>
+    <div id="cfg-game" class="note">checking...</div>`;
+
+  async function refresh() {
+    if (!LIVE.server) {
+      $("#cfg-table").innerHTML =
+        `<p class="muted">needs the control server</p>`;
+      $("#cfg-game").textContent = "static mode";
+      return;
+    }
+    let cfgs = [];
+    try { cfgs = await api("/api/configs"); } catch { }
+    const dopts = cfgs.map(c =>
+      `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
+    $("#cfg-diff-a").innerHTML =
+      `<option value="">diff A...</option>` + dopts;
+    $("#cfg-diff-b").innerHTML =
+      `<option value="">diff B...</option>` + dopts;
+    $("#cfg-table").innerHTML = sortedTable([
+      {key: "name", label: "config", render: c => `<code>${esc(c.name)}</code>`},
+      {key: "_params", label: "parameters", render: c =>
+        Object.keys(c.parameters || {}).length},
+      {key: "_sample", label: "values", render: c => {
+        const e = Object.entries(c.parameters || {}).slice(0, 4)
+          .map(([k, v]) => `${esc(k)}=${fmt(v, 3)}`).join(", ");
+        return `<span class="muted">${e}${
+          Object.keys(c.parameters || {}).length > 4 ? ", ..." : ""}</span>`;
+      }},
+      {key: "updated", label: "updated", render: c =>
+        `<span class="muted">${esc((c.updated || "?").slice(0, 19))}</span>`},
+      {key: "_act", label: "", render: c => `
+        <button class="btn small" onclick="launchConfig('${esc(c.name)}')">launch</button>
+        <button class="btn small ghost" onclick="showConfigEditor('${esc(c.name)}')">edit</button>
+        <button class="btn small danger" onclick="deleteConfig('${esc(c.name)}')">delete</button>`},
+    ], cfgs);
+    bindTables(main);
+    let plates = [];
+    try { plates = await api("/api/plates"); } catch { }
+    $("#cfg-plate").innerHTML = plates.length
+      ? plates.map(p => `<option>${esc(p)}</option>`).join("")
+      : `<option value="">(no saved plates found)</option>`;
+    try {
+      const g = await api("/api/game");
+      $("#cfg-game").innerHTML = g.alive
+        ? `Game running (PID ${esc(g.pid)}, config:
+            <code>${esc(g.config || "?")}</code>)
+            <button class="btn small danger"
+              onclick="stopGame()" style="margin-left:10px">Stop game</button>`
+        : `No game launched from this server.
+            <button class="btn" onclick="launchConfig()"
+              style="margin-left:10px">Launch default (no config)</button>`;
+    } catch { $("#cfg-game").textContent = "server unreachable"; }
+  }
+
+  window.launchConfig = async function (name) {
+    try {
+      const g = await api(`/api/configs/${encodeURIComponent(name || "")}/launch`,
+                          { method: "POST", body: name ? undefined : J({}) });
+      toast(`Game launched with ${name || "spec"} (PID ${g.pid})`, "ok");
+      refresh();
+    } catch { }
+  };
+  window.stopGame = async function () {
+    try { await api("/api/game/stop", { method: "POST" });
+      toast("Game stopped", "ok"); refresh(); } catch { }
+  };
+  window.deleteConfig = async function (name) {
+    if (!confirm(`Delete config '${name}'?`)) return;
+    try { await fetch(`/api/configs/${encodeURIComponent(name)}`,
+                      { method: "DELETE" });
+      toast(`Deleted '${name}'`, "ok"); refresh(); } catch { }
+  };
+  $("#cfg-new").onclick = () => {
+    const n = $("#cfg-new-name").value.trim();
+    if (!n) return toast("Enter a name first", "bad");
+    showConfigEditor(n);
+  };
+  $("#cfg-refresh").onclick = refresh;
+  $("#cfg-diff-go").onclick = () => {
+    const a = $("#cfg-diff-a").value, b = $("#cfg-diff-b").value;
+    if (!a || !b || a === b) return toast("Pick two different configs",
+                                          "bad");
+    showConfigDiff(a, b);
+  };
+  $("#cfg-plate-go").onclick = async () => {
+    const plate = $("#cfg-plate").value;
+    if (!plate) return toast("No plate selected", "bad");
+    try {
+      const c = await api(
+        `/api/plates/${encodeURIComponent(plate)}/snapshot`,
+        { method: "POST", body: J({ name: $("#cfg-plate-name").value.trim() || undefined }) });
+      toast(`Plate snapshot saved as '${c.name}'`, "ok"); refresh();
+    } catch { }
+  };
+  refresh();
+}
+
+window.showConfigEditor = function (name) {
+  const existing = ((D.calibration || {}).parameters) && null; // bounds come from registry
+  const reg = CAL_PARAMS.filter(p =>
+    p.type === "continuous" || p.type === "integer");
+  let vals = {};
+  const preload = () => {
+    fetch("/api/configs").then(r => r.json()).then(list => {
+      const c = list.find(x => x.name === name);
+      vals = c ? { ...c.parameters } : {};
+      draw();
+    }).catch(() => draw());
+  };
+  function draw() {
+    const rows = reg.map(p => {
+      const has = Object.prototype.hasOwnProperty.call(vals, p.name);
+      const v = has ? vals[p.name] : p.default;
+      return `<div class="prow" data-prow="${esc(p.name)}">
+        <label><input type="checkbox" data-prow-cb="${esc(p.name)}" ${has ? "checked" : ""}>
+          <code>${esc(p.name)}</code></label>
+        <input type="range" min="${p.lo}" max="${p.hi}" step="any"
+               value="${v}" data-prow-sl="${esc(p.name)}">
+        <input type="number" step="any" value="${v}"
+               data-prow-num="${esc(p.name)}">
+        <span class="muted">${esc(p.type)}</span>
+      </div>`;
+    }).join("");
+    showModal(`<h3>Edit config <code>${esc(name)}</code></h3>
+      <p class="muted">Check parameters to include them; sliders are
+        bounded by the US-013 registry. Checkbox parameters can be set
+        below the sliders.</p>
+      <input id="cfg-ed-q" placeholder="filter...">
+      <div id="cfg-ed-rows" style="max-height:52vh;overflow:auto">${rows}</div>
+      <div class="controls" style="margin-top:10px">
+        <button class="btn" id="cfg-ed-save">Save</button>
+        <button class="btn ghost" onclick="hideModal()">Cancel</button>
+      </div>`);
+    const bindRows = () => {
+      document.querySelectorAll("[data-prow-sl]").forEach(sl => {
+        sl.oninput = () => {
+          const n = sl.dataset.prowSl;
+          document.querySelector(`[data-prow-num="${n}"]`).value = sl.value;
+        };
+      });
+      document.querySelectorAll("[data-prow-num]").forEach(num => {
+        num.oninput = () => {
+          const n = num.dataset.prowNum;
+          const p = reg.find(x => x.name === n);
+          if (p && (+num.value < p.lo || +num.value > p.hi)) {
+            num.style.borderColor = "var(--bad)";
+          } else num.style.borderColor = "";
+          document.querySelector(`[data-prow-sl="${n}"]`).value = num.value;
+        };
+      });
+    };
+    bindRows();
+    document.getElementById("cfg-ed-q").oninput = ev => {
+      const q = ev.target.value.toLowerCase();
+      document.querySelectorAll("[data-prow]").forEach(r => {
+        r.style.display = r.dataset.prow.toLowerCase().includes(q)
+          ? "" : "none";
+      });
+    };
+    document.getElementById("cfg-ed-save").onclick = async () => {
+      const params = {};
+      document.querySelectorAll("[data-prow-cb]:checked").forEach(cb => {
+        const n = cb.dataset.prowCb;
+        params[n] = +document.querySelector(`[data-prow-num="${n}"]`).value;
+      });
+      try {
+        await api("/api/configs", { method: "POST",
+          body: J({ name, parameters: params }) });
+        toast(`Saved '${name}' (${Object.keys(params).length} params)`,
+              "ok");
+        hideModal();
+        if (typeof viewConfigs === "function") viewConfigs();
+      } catch { }
+    };
+  }
+  preload();
+};
+
+window.showConfigDiff = async function (a, b) {
+  try {
+    const rows = await api(`/api/configs/${encodeURIComponent(a)}/diff?with=${encodeURIComponent(b)}`);
+    showModal(`<h3>Diff <code>${esc(a)}</code> → <code>${esc(b)}</code></h3>
+      <table><thead><tr><th>parameter</th><th>${esc(a)}</th>
+        <th>${esc(b)}</th><th>delta</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><code>${esc(r.parameter)}</code></td>
+          <td class="num-cell">${fmt(r.a, 4)}</td>
+          <td class="num-cell">${fmt(r.b, 4)}</td>
+          <td class="num-cell">${fmt(r.delta, 4)}</td></tr>`).join("")
+          || `<tr><td colspan=4 class="muted">configs are identical</td></tr>`}
+      </tbody></table>`);
+  } catch { }
+};
+
+/* ---------- US-024: Fitness studio view ---------- */
+let fitCache = null;
+
+function viewFitness() {
+  const main = $("#main");
+  main.innerHTML = `
+    <h2>Fitness studio</h2>
+    ${liveNote("saving weights and previewing scores")}
+    <p class="muted">Weights feed the US-016 objective used by every
+      calibration. Saved to
+      <code>us024-control/fitness-weights.json</code>; pass it to a job
+      with <code>--weights-file</code>. The severe penalty (threshold ×
+      excess) is additive and cannot be tuned away — lowering family
+      weights only changes relative importance, never the guard rail.</p>
+    <div id="fit-sliders"></div>
+    <div class="controls">
+      <label>severe threshold <input id="fit-thr" type="number" step="0.1"
+        style="width:80px"></label>
+      <label>severe weight <input id="fit-sw" type="number" step="0.1"
+        style="width:80px"></label>
+      <button class="btn" id="fit-save">Save weights</button>
+      <button class="btn ghost" id="fit-reset">Reset to defaults</button>
+      <span class="muted" id="fit-state"></span>
+    </div>
+    <h2>Preview: score a saved run pair</h2>
+    <div class="controls">
+      <select id="fit-exp"></select>
+      <span class="muted">A side:</span>
+      <select id="fit-ba"><option>original</option><option>rust</option></select>
+      <span class="muted">B side:</span>
+      <select id="fit-bb"><option>rust</option><option>original</option></select>
+      <button class="btn ghost" id="fit-preview">Score pair</button>
+    </div>
+    <div id="fit-preview-out"></div>`;
+
+  async function load() {
+    let f;
+    try { f = await api("/api/fitness"); } catch { f = null; }
+    if (!f) { $("#fit-sliders").innerHTML =
+      `<p class="muted">needs the control server</p>`; return; }
+    fitCache = f;
+    const rows = Object.entries(f.weights).map(([k, v]) => `
+      <div class="prow">
+        <label><code>${esc(k)}</code></label>
+        <input type="range" min="0" max="4" step="0.05" value="${v}"
+               data-fit-w="${esc(k)}">
+        <input type="number" min="0" step="0.05" value="${v}"
+               data-fit-n="${esc(k)}">
+        <span></span>
+      </div>`).join("");
+    $("#fit-sliders").innerHTML = rows;
+    $("#fit-thr").value = f.severe_threshold;
+    $("#fit-sw").value = f.severe_weight;
+    $("#fit-state").textContent = f.saved
+      ? `saved ${esc(f.file)}` : "using defaults (nothing saved yet)";
+    document.querySelectorAll("[data-fit-w]").forEach(sl => {
+      sl.oninput = () => {
+        document.querySelector(`[data-fit-n="${sl.dataset.fitW}"]`)
+          .value = sl.value;
+      };
+    });
+    document.querySelectorAll("[data-fit-n]").forEach(n => {
+      n.oninput = () => {
+        document.querySelector(`[data-fit-w="${n.dataset.fitN}"]`)
+          .value = n.value;
+      };
+    });
+  }
+  $("#fit-save").onclick = async () => {
+    const weights = {};
+    document.querySelectorAll("[data-fit-n]").forEach(n => {
+      weights[n.dataset.fitN] = +n.value;
+    });
+    try {
+      await api("/api/fitness", { method: "POST", body: J({
+        weights, severe_threshold: +$("#fit-thr").value,
+        severe_weight: +$("#fit-sw").value }) });
+      toast("Fitness weights saved — new jobs can use this file", "ok");
+      load();
+    } catch { }
+  };
+  $("#fit-reset").onclick = async () => {
+    try {
+      await api("/api/fitness", { method: "POST", body: J({
+        weights: { time_series: 1, final_state: 1, event_timing: 0.5,
+                   categorical: 0.5 },
+        severe_threshold: 2, severe_weight: 4 }) });
+      toast("Defaults restored", "ok"); load();
+    } catch { }
+  };
+  $("#fit-preview").onclick = async () => {
+    try {
+      const r = await api("/api/fitness/preview", { method: "POST",
+        body: J({ experiment_a: $("#fit-exp").value,
+                  backend_a: $("#fit-ba").value,
+                  experiment_b: $("#fit-exp").value,
+                  backend_b: $("#fit-bb").value }) });
+      const comps = r.components.map(c =>
+        `<tr><td>${esc(c.family)}</td><td>${esc(c.quantity)}</td>
+          <td>${badge(c.status, c.status === "compared" ? "ok" : "gray")}</td>
+          <td class="num-cell">${fmt(c.error)}</td>
+          <td class="num-cell">${fmt(c.contribution)}</td></tr>`).join("");
+      $("#fit-preview-out").innerHTML = `
+        <div class="note">total = <strong>${fmt(r.total)}</strong> ·
+          severe hits: ${(r.severe_hits || []).join(", ") || "none"} ·
+          A: ${esc(r.a.experiment)} (${esc(r.a.backend)}, ${esc(r.a.root)}) ·
+          B: ${esc(r.b.experiment)} (${esc(r.b.backend)}, ${esc(r.b.root)})</div>
+        <table><thead><tr><th>family</th><th>quantity</th><th>status</th>
+          <th>error</th><th>contribution</th></tr></thead>
+          <tbody>${comps}</tbody></table>`;
+    } catch { }
+  };
+  // experiment options from the catalogue already in DATA
+  const opts = (D.experiments || []).map(e =>
+    `<option value="${esc(e.id)}">${esc(e.id)}</option>`).join("");
+  $("#fit-exp").innerHTML = opts;
+  load();
+}
+
+/* ---------- Option A: the Lab (home view) ---------- */
+const LAB = { sel: new Set(), poll: null, gamePoll: null, exps: null };
+
+async function labLoadExps() {
+  if (LIVE.server) {
+    try { LAB.exps = await api("/api/experiments"); return; } catch { }
+  }
+  LAB.exps = D.definitions || D.experiments || [];
+}
+
+async function viewLab() {
+  const main = $("#main");
+  main.innerHTML = `
+    <div class="lab-card">
+      <h3>Run a test</h3>
+      ${liveNote("running tests from here")}
+      <div class="lab-toolbar">
+        <input class="lab-search" id="lab-q"
+               placeholder="search ${(D.definitions || D.experiments || []).length} experiments — try 'salt' or 'phagocyte'…">
+        <select id="lab-cat"><option value="">all categories</option></select>
+        <select id="lab-backend">
+          <option value="">the experiment's own backends</option>
+          <option value="rust">rust only (fast)</option>
+          <option value="original">original Android game</option>
+        </select>
+        <label class="muted">reps <input id="lab-reps" type="number" min="1"
+          max="10" value="1" style="width:60px"></label>
+      </div>
+      <div class="lab-list" id="lab-list"></div>
+      <div class="lab-actionbar">
+        <button class="btn ghost" id="lab-all">select all</button>
+        <span class="muted" id="lab-count"></span>
+        <span class="flex-spacer"></span>
+        <button class="btn lab-go" id="lab-go">▶ RUN</button>
+        <button class="btn big-danger hidden" id="lab-stop">■ STOP runs</button>
+      </div>
+    </div>
+    <div class="lab-card">
+      <h3>Tests <span class="muted" id="lab-runs-sub"></span></h3>
+      <div id="lab-runs"></div>
+    </div>
+    <div class="lab-card">
+      <h3>Play with the game</h3>
+      <div class="lab-toolbar">
+        <input class="lab-search" id="lab-pq" placeholder="filter parameters…" style="max-width:300px">
+        <span class="flex-spacer"></span>
+        <span id="lab-game-state" class="muted">checking game…</span>
+        <button class="btn big-danger hidden" id="lab-game-stop">■ STOP game</button>
+      </div>
+      <div class="lab-sliders" id="lab-sliders"></div>
+      <div class="lab-actionbar">
+        <label>config name <input id="lab-cfg-name" placeholder="my-setup"
+          style="width:160px"></label>
+        <span class="muted">checked sliders are saved to this config</span>
+        <span class="flex-spacer"></span>
+        <button class="btn" id="lab-launch">▶ START GAME with these sliders</button>
+      </div>
+    </div>`;
+
+  await labLoadExps();
+  const cats = [...new Set((LAB.exps || []).map(e => e.category)
+    .filter(Boolean))].sort();
+  $("#lab-cat").innerHTML =
+    `<option value="">all categories</option>` +
+    cats.map(c => `<option>${esc(c)}</option>`).join("");
+
+  function labRedraw() {
+    const q = $("#lab-q").value.trim().toLowerCase();
+    const cat = $("#lab-cat").value;
+    const rows = (LAB.exps || []).filter(e =>
+      (!q || e.id.toLowerCase().includes(q) ||
+       (e.name || "").toLowerCase().includes(q)) &&
+      (!cat || e.category === cat)).slice(0, 300);
+    $("#lab-count").textContent =
+      LAB.sel.size ? `${LAB.sel.size} selected` : "";
+    const allShown = rows.length && rows.every(e => LAB.sel.has(e.id));
+    $("#lab-all").textContent = allShown ? "deselect all" : "select all";
+    $("#lab-list").innerHTML = rows.length ? `
+      <table><thead><tr><th></th><th>experiment</th><th>name</th>
+        <th>category</th><th>backends</th><th>duration</th></tr></thead>
+      <tbody>${rows.map(e => `
+        <tr><td><input type="checkbox" data-lab-sel="${esc(e.id)}"
+          ${LAB.sel.has(e.id) ? "checked" : ""}></td>
+          <td><code>${esc(e.id)}</code></td>
+          <td>${esc(e.name || "")}</td>
+          <td>${esc(e.category || "")}</td>
+          <td>${(e.backends || []).map(b => badge(b, b === "rust" ? "ok" : "gray")).join(" ")}</td>
+          <td>${e.duration_s != null ? fmt(e.duration_s, 0) + "s" : "—"}</td></tr>`).join("")}
+      </tbody></table>${rows.length >= 300 ?
+      `<div class="muted" style="padding:8px">showing first 300 — keep typing to narrow down</div>` : ""}` :
+      `<div class="muted" style="padding:14px">no experiments match</div>`;
+    $("#lab-list").querySelectorAll("[data-lab-sel]").forEach(cb => {
+      cb.onchange = () => {
+        const id = cb.dataset.labSel;
+        cb.checked ? LAB.sel.add(id) : LAB.sel.delete(id);
+        labRedraw();
+      };
+    });
+    $("#lab-all").onclick = () => {
+      const shown = (LAB.exps || []).filter(e =>
+        (!q || e.id.toLowerCase().includes(q) ||
+         (e.name || "").toLowerCase().includes(q)) &&
+        (!cat || e.category === cat));
+      const every = shown.length && shown.every(e => LAB.sel.has(e.id));
+      for (const e of shown) every ? LAB.sel.delete(e.id) : LAB.sel.add(e.id);
+      labRedraw();
+    };
+  }
+  $("#lab-q").oninput = labRedraw;
+  $("#lab-cat").onchange = labRedraw;
+  labRedraw();
+
+  $("#lab-go").onclick = async () => {
+    if (!LIVE.server) return toast("Start the control server first", "bad");
+    if (!LAB.sel.size) return toast("Tick at least one experiment above", "bad");
+    try {
+      const r = await api("/api/runs", { method: "POST", body: J({
+        ids: [...LAB.sel],
+        backend: $("#lab-backend").value || null,
+        reps: +$("#lab-reps").value || 1 }) });
+      toast(`Run started — ${LAB.sel.size} experiment(s)`, "ok");
+      LAB.sel.clear();
+      labRedraw();
+      labStartPoll();
+    } catch { }
+  };
+  $("#lab-stop").onclick = async () => {
+    const running = (D._labRuns || []).filter(r => r.status === "running");
+    if (!running.length) return;
+    for (const r of running) {
+      try { await api(`/api/runs/${encodeURIComponent(r.id)}/stop`,
+                      { method: "POST" }); } catch { }
+    }
+    toast("Stop signal sent", "ok");
+    labRefreshRuns();
+  };
+
+  labStartPoll();
+  labSliders();
+  labGamePoll();
+}
+
+function labStartPoll() {
+  if (LAB.poll) return;
+  labRefreshRuns();
+  LAB.poll = setInterval(labRefreshRuns, 1500);
+}
+
+async function labRefreshRuns() {
+  if (!document.querySelector('#nav button.active[data-view="lab"]') &&
+      !document.querySelector('#adv-nav button.active[data-view="lab"]')) {
+    clearInterval(LAB.poll); LAB.poll = null; return;
+  }
+  let runs = [];
+  try { runs = await api("/api/runs"); } catch {
+    if (!LAB.poll) return;
+    return; // server offline; leave whatever is shown
+  }
+  D._labRuns = runs;
+  const running = runs.filter(r => r.status === "running");
+  const recent = runs.filter(r => r.status !== "running")
+    .sort((a, b) => String(b.started || b.id)
+      .localeCompare(String(a.started || a.id))).slice(0, 12);
+  $("#lab-stop").classList.toggle("hidden", !running.length);
+  $("#lab-runs-sub").textContent = running.length
+    ? `· ${running.length} running` : "";
+  const rowHtml = r => {
+    const badges = { running: `<span class="badge ok">running</span>`,
+      completed: `<span class="badge ok">done</span>`,
+      failed: `<span class="badge bad">failed</span>`,
+      cancelled: `<span class="badge warn">cancelled</span>` };
+    const prog = r.status === "running" && r.progress && r.progress.total
+      ? `<div class="lab-prog"><div style="width:${
+          Math.round(100 * r.progress.done / r.progress.total)}%"></div></div>` : "";
+    return `<div class="lab-run-row"><code>${esc(r.id)}</code>
+      ${badges[r.status] || badge(r.status)}
+      <span class="muted">${esc((r.ids || []).join(", "))}</span>
+      ${r.status === "running" && r.progress && r.progress.total
+        ? ` <span class="muted">${r.progress.done}/${r.progress.total} done</span>`
+        : ""}
+      ${r.error || r.status === "failed" ? "" : ""}
+      <button class="btn small ghost" onclick="labShowRun('${esc(r.id)}')">details</button>
+      ${r.status === "running"
+        ? ` <button class="btn small danger" onclick="labStopRun('${esc(r.id)}')">stop</button>` : ""}
+      ${prog}</div>`;
+  };
+  const html =
+    (running.length ? running.map(rowHtml).join("") : "") +
+    (recent.length ? recent.map(rowHtml).join("")
+      : `<div class="muted">nothing run yet — pick tests above and hit ▶ RUN</div>`);
+  // only touch the DOM when the content actually changed, so buttons
+  // never get detached under the user's cursor mid-click
+  if ($("#lab-runs").dataset.html !== html) {
+    $("#lab-runs").dataset.html = html;
+    $("#lab-runs").innerHTML = html;
+  }
+}
+
+window.labStopRun = async function (id) {
+  try { await api(`/api/runs/${encodeURIComponent(id)}/stop`,
+                  { method: "POST" });
+    toast("Stop signal sent", "ok"); } catch { }
+  labRefreshRuns();
+};
+
+window.labShowRun = async function (id) {
+  const r = (D._labRuns || []).find(x => x.id === id) || {};
+  showModal(`<h3><code>${esc(id)}</code> — run details</h3>
+    <p class="muted">${esc((r.ids || []).join(", "))} · ${esc(r.backend || "own backends")}</p>
+    <div id="lab-run-detail">loading…</div>`);
+  async function fill() {
+    const box = document.getElementById("lab-run-detail");
+    if (!box) return;
+    let log = "";
+    try { const lr = await api(`/api/runs/${encodeURIComponent(id)}/log?tail=200`);
+      log = lr.log || ""; } catch { }
+    let charts = "";
+    try {
+      const sr = await api(`/api/runs/${encodeURIComponent(id)}/series`);
+      const keys = Object.keys(sr.series || {});
+      if (keys.length) {
+        for (const k of keys.slice(0, 4)) {
+          const rows = sr.series[k] || [];
+          const pts = rows.map(s => ({
+            x: s.sim_seconds ?? s.t_wall, y: s.cells ?? 0 }));
+          const food = rows.map(s => ({
+            x: s.sim_seconds ?? s.t_wall, y: s.food_mass ?? 0 }));
+          charts += `<div class="note" style="margin-top:12px">
+            <strong>${esc(k.replace(/\/rust$/, " · rust").replace("/original", " · original"))}</strong>
+            <span class="muted">— over the simulated run: how many cells are
+            alive (blue) and how much food mass is in the dish (gold),
+            in game-seconds along the bottom</span>
+            ${chart([{ name: "cells alive", cls: "rust-c", points: pts },
+                     { name: "food mass", cls: "orig-c", points: food }], 560, 170)}
+            </div>`;
+        }
+      }
+    } catch { /* run may not have results yet */ }
+    box.innerHTML =
+      `<h4 style="margin:14px 0 4px">Live log</h4>
+       <pre class="logbox">${esc(log) || "(no log)"}</pre>
+       <h4 style="margin:14px 0 4px">What the simulation did</h4>${
+       charts || `<div class="muted">no stored samples for this run</div>`}`;
+  }
+  await fill();
+  const cur = (D._labRuns || []).find(x => x.id === id);
+  if (cur && cur.status === "running") {
+    const t = setInterval(async () => {
+      if (!document.getElementById("lab-run-detail")) { clearInterval(t); return; }
+      const fresh = (D._labRuns || []).find(x => x.id === id);
+      await fill();
+      if (fresh && fresh.status !== "running") clearInterval(t);
+    }, 2000);
+  }
+};
+
+function labSliders() {
+  const reg = CAL_PARAMS.filter(p =>
+    p.type === "continuous" || p.type === "integer");
+  const stored = {};
+  fetch("/api/configs").then(r => r.json()).then(list => {
+    const newest = (list || []).slice(-1)[0];
+    Object.assign(stored, (newest && newest.parameters) || {});
+    labSlidersDraw(reg, stored);
+  }).catch(() => labSlidersDraw(reg, {}));
+  $("#lab-pq").oninput = () => labSlidersDraw(reg, stored);
+}
+
+function labSlidersDraw(reg, stored) {
+  const q = ($("#lab-pq").value || "").trim().toLowerCase();
+  const rows = reg.filter(p => !q ||
+    String(p.name || p.id).toLowerCase().includes(q));
+  $("#lab-sliders").innerHTML = rows.map(p => {
+    const nm = p.name || String(p.id).split(".").pop();
+    const b = p.bounds || {};
+    const v = stored[nm] ?? p.default ?? b.min ?? 0;
+    const step = p.type === "integer" ? 1 :
+      Math.max(0.001, ((b.max - b.min) || 1) / 400);
+    return `<div class="prow"><input type="checkbox" data-lab-p="${esc(nm)}"
+        ${stored[nm] != null ? "checked" : ""}>
+      <code>${esc(nm)}</code>
+      <input type="range" min="${b.min ?? 0}" max="${b.max ?? 1}"
+        step="${step}" value="${v}" data-lab-r="${esc(nm)}">
+      <input type="number" min="${b.min ?? 0}" max="${b.max ?? 1}"
+        step="${step}" value="${fmt(v)}" style="width:80px"
+        data-lab-n="${esc(nm)}">
+      <span class="muted">${esc(p.type)}</span></div>`;
+  }).join("");
+  $("#lab-sliders").querySelectorAll("[data-lab-r]").forEach(sl => {
+    sl.oninput = () => {
+      const n = sl.dataset.labR;
+      document.querySelector(`[data-lab-n="${n}"]`).value = sl.value;
+      const cb = document.querySelector(`[data-lab-p="${n}"]`);
+      if (cb && !cb.checked) cb.checked = true;
+    };
+  });
+  $("#lab-sliders").querySelectorAll("[data-lab-n]").forEach(nb => {
+    nb.oninput = () => {
+      const n = nb.dataset.labN;
+      document.querySelector(`[data-lab-r="${n}"]`).value = nb.value;
+      const cb = document.querySelector(`[data-lab-p="${n}"]`);
+      if (cb && !cb.checked) cb.checked = true;
+    };
+  });
+}
+
+function labGamePoll() {
+  if (LAB.gamePoll) clearInterval(LAB.gamePoll);
+  const tick = async () => {
+    const el = $("#lab-game-state");
+    if (!el) { clearInterval(LAB.gamePoll); LAB.gamePoll = null; return; }
+    if (!LIVE.server) { el.textContent = ""; return; }
+    try {
+      const g = await api("/api/game");
+      el.innerHTML = g.alive
+        ? `<span class="live-dot on"></span> game running (PID ${esc(g.pid)}${
+            g.config ? ", config " + esc(g.config) : ""})`
+        : "game not running";
+      $("#lab-game-stop").classList.toggle("hidden", !g.alive);
+    } catch { el.textContent = "server unreachable"; }
+  };
+  tick();
+  LAB.gamePoll = setInterval(tick, 3000);
+  $("#lab-game-stop").onclick = async () => {
+    try { await api("/api/game/stop", { method: "POST" });
+      toast("Game stopped", "ok"); } catch { }
+    tick();
+  };
+  $("#lab-launch").onclick = async () => {
+    if (!LIVE.server) return toast("Start the control server first", "bad");
+    const name = ($("#lab-cfg-name").value || "").trim() || "lab-setup";
+    const params = {};
+    document.querySelectorAll("[data-lab-p]").forEach(cb => {
+      if (!cb.checked) return;
+      const n = cb.dataset.labP;
+      const nb = document.querySelector(`[data-lab-n="${CSS.escape(n)}"]`);
+      params[n] = +nb.value;
+    });
+    if (!Object.keys(params).length)
+      return toast("Tick at least one slider to include", "bad");
+    try {
+      await api("/api/configs", { method: "POST",
+        body: J({ name, parameters: params }) });
+      const g = await api(`/api/configs/${encodeURIComponent(name)}/launch`,
+                          { method: "POST" });
+      toast(`Game launched with '${name}' (PID ${g.pid})`, "ok");
+    } catch { }
+  };
+}
+
+/* ---------- routing ---------- */
+const views = { overview: viewOverview, variables: viewVariables,
+                mechanics: viewMechanics, experiments: viewExperiments,
+                comparison: viewComparison, knowledge: viewKnowledge,
+                calibration: viewCalibration, run: viewRun,
+                configs: viewConfigs, fitness: viewFitness,
+                lab: viewLab };
+function activateView(btn) {
+  document.querySelectorAll("#nav button, #adv-nav button")
+    .forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  views[btn.dataset.view]();
+}
+$("#nav").onclick = e => {
+  const btn = e.target.closest("button[data-view]");
+  if (btn) activateView(btn);
+};
+$("#adv-nav").onclick = e => {
+  const btn = e.target.closest("button[data-view]");
+  if (btn) activateView(btn);
+};
+$("#adv-toggle").onclick = () => {
+  const nav = $("#adv-nav");
+  const open = nav.classList.toggle("hidden") === false;
+  $("#adv-toggle").setAttribute("aria-expanded", String(open));
+  $("#adv-toggle").textContent = open ? "Advanced ▴" : "Advanced ▾";
+};
+window.showExperiment = showExperiment;
+window.showVariable = showVariable;
+window.showJob = showJob;
+window.showCandidate = showCandidate;
+
+window.jobAction = async function (id, action) {
+  try {
+    await api(`/api/jobs/${encodeURIComponent(id)}/${action}`,
+              { method: "POST", body: J({}) });
+    toast(`Job '${id}': ${action} sent`, "ok");
+    setTimeout(() => {
+      const btn = document.querySelector(
+        '#nav button.active, #adv-nav button.active');
+      if (btn && btn.dataset.view === "calibration") viewCalibration();
+    }, 800);
+  } catch { /* toast shown by api() */ }
+};
+
+(async () => {
+  await probeLive();
+  viewLab();
+})();
+setInterval(probeLive, 15000);
+</script>
+</body>
+</html>

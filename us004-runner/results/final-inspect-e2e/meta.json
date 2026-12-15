@@ -1,0 +1,39 @@
+{
+ "name": "final-verify6",
+ "started_wall": 1797282815.9450104,
+ "status": "completed",
+ "pid": 18940,
+ "seeded": true,
+ "applied_variables": [
+  {
+   "ok": true,
+   "slider": "salinity",
+   "requested": 0.6,
+   "progress_target": 600,
+   "progress_realized": 600,
+   "value_realized": 0.6,
+   "value_from_target": 0.6
+  }
+ ],
+ "microscope": [
+  {
+   "ok": true,
+   "speed": "high"
+  }
+ ],
+ "readout": {
+  "ok": true,
+  "hit_at": [
+   1278,
+   695
+  ],
+  "via": "spawn+pixel",
+  "readout": [
+   "Age: 0,10 h&#10;Mass: 2,88 ng&#10;Diameter: 26,8 \u03bcm&#10;Nitrogen reserve: 100%&#10;Toxins: 0,00 \u03bcmol/L&#10;",
+   "Active mode: M1&#10;Type: Phagocyte&#10;Mirrored: False&#10;Tag: User cell&#10;Mutations: 0&#10;"
+  ]
+ },
+ "verdict": "ok",
+ "ended_wall": 1797282912.643299,
+ "samples": 6
+}

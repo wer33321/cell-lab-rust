@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "x13-ke-senseocyte-stress",
+  "name": "Senseocyte environment response",
+  "objective": "Quantify how the senseocyte responds to one targeted environment change.",
+  "description": "Quantify how the senseocyte responds to one targeted environment change. Same single-cell setup as the baseline, with steep density gradient; comparing trajectories against the x13 baseline isolates this mechanic's contribution to the senseocyte's behaviour.",
+  "category": "interaction",
+  "manipulates": [
+    "density_gradient"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "density_gradient": 0.8
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "senseocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "environment",
+    "isolation"
+  ]
+}

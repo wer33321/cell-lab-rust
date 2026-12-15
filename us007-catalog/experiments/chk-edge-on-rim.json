@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "chk-edge-on-rim",
+  "name": "Edge kill enabled: rim lethality",
+  "objective": "Measure mortality of cells placed on the lethal rim band.",
+  "description": "Measure mortality of cells placed on the lethal rim band. Cells spawned near the dish boundary die when edge kill is on; the count drop date is the rim-lethality timescale.",
+  "category": "isolation-checkbox",
+  "manipulates": [
+    "kill_at_edge"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {
+    "kill_at_edge": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.85,
+        0.0
+      ],
+      "count": 3
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "edge"
+  ]
+}

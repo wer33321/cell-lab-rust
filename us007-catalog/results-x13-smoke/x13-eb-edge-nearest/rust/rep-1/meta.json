@@ -1,0 +1,269 @@
+{
+ "backend": "rust",
+ "experiment_id": "x13-eb-edge-nearest",
+ "definition_hash": "96529ed2852f601f8fdf4e0e96182abd018dd86e8ee831872556cd8c73b7521f",
+ "repetition": 1,
+ "status": "ok",
+ "error": null,
+ "started_wall": 1797363514.9269736,
+ "ended_wall": 1797363515.1860769,
+ "duration_wall": 0.259,
+ "initial_conditions": {
+  "parameters": {},
+  "checkboxes": {},
+  "plate": {
+   "dish_diameter": 520
+  },
+  "entities": [
+   {
+    "kind": "phagocyte",
+    "position": [
+     0.9653846153846154,
+     0.0
+    ],
+    "count": 1
+   },
+   {
+    "kind": "phagocyte",
+    "position": [
+     0.9807692307692307,
+     0.0
+    ],
+    "count": 1,
+    "on_reject": "continue"
+   }
+  ],
+  "feed": null,
+  "duration_s": 90.0,
+  "measure_every_s": 6.0
+ },
+ "samples": [
+  {
+   "t_wall": 0.0001039,
+   "sim_seconds": 0.0,
+   "age_hours": 0.0,
+   "cells": 2,
+   "food_mass": 0.0,
+   "food_particles": 0,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0048463,
+   "sim_seconds": 6.000000476837158,
+   "age_hours": 0.20000001788139343,
+   "cells": 2,
+   "food_mass": 34.99533462524414,
+   "food_particles": 87,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 0,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0108783,
+   "sim_seconds": 12.000000953674316,
+   "age_hours": 0.40000003576278687,
+   "cells": 3,
+   "food_mass": 68.25617980957031,
+   "food_particles": 170,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0176105,
+   "sim_seconds": 18.0,
+   "age_hours": 0.6000000238418579,
+   "cells": 3,
+   "food_mass": 103.47549438476562,
+   "food_particles": 258,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0260903,
+   "sim_seconds": 24.000001907348633,
+   "age_hours": 0.8000000715255737,
+   "cells": 3,
+   "food_mass": 138.73876953125,
+   "food_particles": 345,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0350896,
+   "sim_seconds": 30.000001907348633,
+   "age_hours": 1.0000001192092896,
+   "cells": 3,
+   "food_mass": 174.42279052734375,
+   "food_particles": 433,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 0
+  },
+  {
+   "t_wall": 0.0452702,
+   "sim_seconds": 36.0,
+   "age_hours": 1.2000000476837158,
+   "cells": 1,
+   "food_mass": 210.5150146484375,
+   "food_particles": 521,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 2
+  },
+  {
+   "t_wall": 0.0559886,
+   "sim_seconds": 42.000003814697266,
+   "age_hours": 1.4000000953674316,
+   "cells": 1,
+   "food_mass": 245.2801513671875,
+   "food_particles": 608,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 2
+  },
+  {
+   "t_wall": 0.0680943,
+   "sim_seconds": 48.000003814697266,
+   "age_hours": 1.6000001430511475,
+   "cells": 1,
+   "food_mass": 281.1103820800781,
+   "food_particles": 696,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 2
+  },
+  {
+   "t_wall": 0.0811878,
+   "sim_seconds": 54.000003814697266,
+   "age_hours": 1.8000000715255737,
+   "cells": 0,
+   "food_mass": 316.7778625488281,
+   "food_particles": 784,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 3
+  },
+  {
+   "t_wall": 0.0951516,
+   "sim_seconds": 60.000003814697266,
+   "age_hours": 2.000000238418579,
+   "cells": 0,
+   "food_mass": 351.6265563964844,
+   "food_particles": 871,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 3
+  },
+  {
+   "t_wall": 0.1104207,
+   "sim_seconds": 66.0,
+   "age_hours": 2.200000047683716,
+   "cells": 0,
+   "food_mass": 387.21771240234375,
+   "food_particles": 959,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 3
+  },
+  {
+   "t_wall": 0.1265588,
+   "sim_seconds": 72.0,
+   "age_hours": 2.4000000953674316,
+   "cells": 0,
+   "food_mass": 422.95562744140625,
+   "food_particles": 1047,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 3
+  },
+  {
+   "t_wall": 0.1434399,
+   "sim_seconds": 78.00000762939453,
+   "age_hours": 2.6000001430511475,
+   "cells": 0,
+   "food_mass": 458.6962585449219,
+   "food_particles": 1135,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 3
+  },
+  {
+   "t_wall": 0.161479,
+   "sim_seconds": 84.00000762939453,
+   "age_hours": 2.8000001907348633,
+   "cells": 0,
+   "food_mass": 493.5930480957031,
+   "food_particles": 1222,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 3
+  },
+  {
+   "t_wall": 0.181049,
+   "sim_seconds": 90.00000762939453,
+   "age_hours": 3.000000238418579,
+   "cells": 0,
+   "food_mass": 528.502197265625,
+   "food_particles": 1310,
+   "bonds": 0,
+   "nitrates": 120.0,
+   "births": 1,
+   "deaths": 3
+  }
+ ],
+ "final": {
+  "t_wall": 0.181049,
+  "sim_seconds": 90.00000762939453,
+  "age_hours": 3.000000238418579,
+  "cells": 0,
+  "food_mass": 528.502197265625,
+  "food_particles": 1310,
+  "bonds": 0,
+  "nitrates": 120.0,
+  "births": 1,
+  "deaths": 3
+ },
+ "readouts": [],
+ "native": {
+  "spec_path": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\us007-catalog\\results-x13-smoke\\x13-eb-edge-nearest\\rust\\rep-1\\spec.json",
+  "spawned_ids": [
+   1,
+   2
+  ],
+  "spawn_rejected": 0,
+  "stderr": ""
+ },
+ "started_iso": "2026-12-15T19:38:34+00:00",
+ "provenance": {
+  "git": {
+   "commit": "ca767b4675be1369c54ac1fe1f7bf21fb1354651",
+   "dirty": true
+  },
+  "rust_binary": {
+   "path": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\target\\debug\\cell-lab-rust.exe",
+   "sha256": "d4e389633188b48614d903f3f531b587718bdad7883e7ed9a411df3eed14d202"
+  },
+  "python": "3.13.3"
+ },
+ "finished_iso": "2026-12-15T19:38:35+00:00"
+}

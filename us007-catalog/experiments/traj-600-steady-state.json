@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "traj-600-steady-state",
+  "name": "Long-horizon steady state (600 s)",
+  "objective": "Record the asymptotic state of the baseline system over a long horizon.",
+  "description": "Record the asymptotic state of the baseline system over a long horizon. Ten-minute run at 10 s sampling; aggregates should settle toward a steady state \u2014 drift here reveals slow systematic effects.",
+  "category": "trajectory",
+  "manipulates": [
+    "duration_s"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 600,
+  "measure_every_s": 10,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "long-horizon"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "int-light-200-rad-009",
+  "name": "Photosynthesis under maximum mutagenesis",
+  "objective": "Photosynthesis under maximum mutagenesis",
+  "description": "Photosynthesis under maximum mutagenesis Photocyte income at max light while mutation pressure saturates; growth versus genetic degradation race. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "light_amount",
+    "radiation"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "light_amount": 2.0,
+    "radiation": 0.09
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

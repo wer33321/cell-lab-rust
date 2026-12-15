@@ -1,0 +1,16 @@
+{
+ "substrate": {},
+ "spawn": [
+  {
+   "kind": "phagocyte",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "count": 1
+  }
+ ],
+ "ticks": 120,
+ "sample_every": 30,
+ "inspect_after": true
+}

@@ -1,0 +1,18 @@
+{
+ "substrate": {
+  "light_amount": 2.0
+ },
+ "spawn": [
+  {
+   "kind": "photocyte",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "count": 1
+  }
+ ],
+ "ticks": 7200,
+ "sample_every": 240,
+ "inspect_after": true
+}

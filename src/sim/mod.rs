@@ -3,6 +3,7 @@ pub mod genome;
 pub mod preview;
 pub mod storage;
 pub mod substrate;
+pub mod testing;
 pub mod world;
 
 pub use challenges::{Challenge, Difficulty};

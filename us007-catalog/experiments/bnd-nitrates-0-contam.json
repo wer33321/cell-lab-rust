@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "bnd-nitrates-0-contam",
+  "name": "Zero nitrogen reserve with contamination",
+  "objective": "Boundary case: random cells founding on an empty nitrogen ledger.",
+  "description": "Boundary case: random cells founding on an empty nitrogen ledger. Contamination with the reserve emptied; nitrogen-dependent kinds must cope from tick zero.",
+  "category": "boundary",
+  "manipulates": [
+    "contamination",
+    "plate.initial_nitrates"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {
+    "contamination": true
+  },
+  "entities": [],
+  "plate": {
+    "initial_nitrates": 0.0
+  },
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "nitrogen"
+  ]
+}

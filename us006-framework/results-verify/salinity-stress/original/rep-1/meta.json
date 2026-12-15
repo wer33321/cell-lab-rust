@@ -1,0 +1,170 @@
+{
+ "backend": "original",
+ "experiment_id": "salinity-stress",
+ "definition_hash": "73affcd0e2f298ab0872d879af5fbc2d107ba1bf6c124b480d697a884e2cb6b9",
+ "repetition": 1,
+ "status": "ok",
+ "error": null,
+ "started_wall": 1797293679.991009,
+ "ended_wall": 1797293879.1695287,
+ "duration_wall": 199.179,
+ "initial_conditions": {
+  "parameters": {
+   "salinity": 0.9,
+   "nutrient_rate": 2.0
+  },
+  "checkboxes": {
+   "cell_aging": true
+  },
+  "plate": {},
+  "entities": [
+   {
+    "kind": "phagocyte",
+    "position": [
+     0.0,
+     0.0
+    ],
+    "count": 3
+   }
+  ],
+  "feed": 10,
+  "duration_s": 45.0,
+  "measure_every_s": 3.0
+ },
+ "samples": [
+  {
+   "t_wall": 1797293713.3752077,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797293718.3352888,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797293723.2980785,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797293728.2587492,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797293733.218928,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797293738.1877239,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797293743.1458151,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797293748.1062205,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797293753.067931,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797293758.0293436,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  }
+ ],
+ "final": null,
+ "readouts": [
+  "Age: 0,10 h&#10;Mass: 2,88 ng&#10;Diameter: 26,8 \u03bcm&#10;Nitrogen reserve: 100%&#10;Toxins: 0,00 \u03bcmol/L&#10;",
+  "Active mode: M1&#10;Type: Phagocyte&#10;Mirrored: False&#10;Tag: User cell&#10;Mutations: 0&#10;"
+ ],
+ "native": {
+  "view_center": [
+   1280,
+   739
+  ],
+  "view_radius_px": 250,
+  "pid": 19390,
+  "applied_variables": [
+   {
+    "ok": true,
+    "slider": "food",
+    "requested": 2.0,
+    "progress_target": 133,
+    "progress_realized": 134,
+    "value_realized": 2.0100000000000002,
+    "value_from_target": 1.995
+   },
+   {
+    "ok": true,
+    "slider": "salinity",
+    "requested": 0.9,
+    "progress_target": 900,
+    "progress_realized": 900,
+    "value_realized": 0.9,
+    "value_from_target": 0.9
+   }
+  ],
+  "feed_supported": false,
+  "feed_note": "nutrient rate slider governs food spawning in the original; discrete feed is rust-only",
+  "spawned": [
+   {
+    "ok": true,
+    "spawned_at": [
+     1280,
+     739
+    ]
+   },
+   {
+    "ok": true,
+    "spawned_at": [
+     1304,
+     739
+    ]
+   },
+   {
+    "ok": true,
+    "spawned_at": [
+     1328,
+     739
+    ]
+   }
+  ],
+  "entity_note": "entity spawns happen after the sampling window in the original (substrate screen cannot host scope entities; see README)",
+  "final_inspect": {
+   "ok": true,
+   "hit_at": [
+    1303,
+    738
+   ],
+   "via": "pixel"
+  },
+  "speed": {
+   "ok": true,
+   "speed": "high"
+  },
+  "reproducibility": "deterministic for fixed entity positions; contamination and nutrient spawning are stochastic in the original (AC 8)"
+ },
+ "started_iso": "2026-12-15T00:14:39+00:00",
+ "finished_iso": "2026-12-15T00:17:59+00:00"
+}

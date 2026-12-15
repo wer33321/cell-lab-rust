@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "proc-feeding-efficiency",
+  "name": "Feeding efficiency: intake vs mass gain",
+  "objective": "Quantify how much ingested food mass becomes cell biomass.",
+  "description": "Quantify how much ingested food mass becomes cell biomass. Feeder plus a fixed 30-unit bolus; the ratio of food-mass loss to cell mass gain measures feeding efficiency directly.",
+  "category": "process",
+  "manipulates": [
+    "feed",
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 180,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "feeding",
+    "efficiency"
+  ],
+  "feed": 30
+}

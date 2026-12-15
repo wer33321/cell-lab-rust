@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "x13-pr-cilia-sweep",
+  "name": "Ciliocyte food sweeping",
+  "objective": "Measure cilia-driven food relocation.",
+  "description": "Measure cilia-driven food relocation. Off-centre ciliocyte with immobile food: displacement of the food centroid tracks the sweeping mechanic.",
+  "category": "process",
+  "manipulates": [
+    "mobile_food",
+    "entities",
+    "feed"
+  ],
+  "measures": [
+    "food_mass",
+    "cells"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 150.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {
+    "mobile_food": false
+  },
+  "entities": [
+    {
+      "kind": "ciliocyte",
+      "position": [
+        0.25,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "process",
+    "food-geometry"
+  ],
+  "feed": 12
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "int-frics-100-grav-100",
+  "name": "Maximum grip against gravity",
+  "objective": "Maximum grip against gravity",
+  "description": "Maximum grip against gravity Static friction maxed against full settling: whether grip holds cells against the sedimentation force. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "static_friction",
+    "gravity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "static_friction": 1.0,
+    "gravity": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

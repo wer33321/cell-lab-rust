@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "eco-contam-succession",
+  "name": "Community assembly from contamination",
+  "objective": "Record how a random community assembles over time.",
+  "description": "Record how a random community assembles over time. Contamination-only dish; the kind mix drifts from the seeding sample toward the environment's selection pressures.",
+  "category": "ecology",
+  "manipulates": [
+    "contamination"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 400,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {
+    "contamination": true
+  },
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "community"
+  ]
+}

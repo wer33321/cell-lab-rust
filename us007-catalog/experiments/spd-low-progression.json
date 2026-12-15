@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "spd-low-progression",
+  "name": "Speed low: progression-rate reference",
+  "objective": "Verify simulation speed multiplies progression without changing dynamics.",
+  "description": "Verify simulation speed multiplies progression without changing dynamics. Baseline colony at low speed; the age-hours trajectory advances slower while all dynamics stay identical to the normal-speed reference.",
+  "category": "reference",
+  "manipulates": [
+    "speed"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 60,
+  "measure_every_s": 3,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "speed"
+  ],
+  "speed": "low"
+}

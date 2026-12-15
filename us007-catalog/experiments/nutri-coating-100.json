@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "nutri-coating-100",
+  "name": "Nutrient coating 1.0: coated supply",
+  "objective": "Measure consumption difficulty under coating fraction 1.0.",
+  "description": "Measure consumption difficulty under coating fraction 1.0. Coating changes how accessible particle mass is to feeders; compare food-mass drawdown speed against the uncoated default.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "nutrient_coating"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "nutrient_coating": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "food"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "plate": {
+  "cells": null,
+  "food": null,
+  "radius": null
+ },
+ "seed_contamination": true,
+ "variables": {},
+ "speed": null,
+ "tool": null,
+ "inspect": null,
+ "duration_s": 24,
+ "sample_s": 3
+}

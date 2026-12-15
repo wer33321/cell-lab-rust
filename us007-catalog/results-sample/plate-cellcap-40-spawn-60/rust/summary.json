@@ -1,0 +1,14 @@
+{
+ "experiment_id": "plate-cellcap-40-spawn-60",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\plate-cellcap-40-spawn-60.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 0.328,
+   "samples": 19
+  }
+ ]
+}

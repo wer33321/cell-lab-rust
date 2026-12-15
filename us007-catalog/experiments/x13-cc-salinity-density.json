@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "x13-cc-salinity-density",
+  "name": "Salinity plus density cross term",
+  "objective": "Check osmotic and settling forces do not alias.",
+  "description": "Check osmotic and settling forces do not alias. Salinity 0.8 + density 2.2 + gravity 0.8: displacement decomposition separates osmotic cost from medium settling.",
+  "category": "interaction",
+  "manipulates": [
+    "salinity",
+    "density",
+    "gravity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "salinity": 0.8,
+    "density": 2.2,
+    "gravity": 0.8
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "nitrocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "calibration",
+    "coupling"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "int-salt-060-light-200",
+  "name": "Osmotic load plus bright light on photocytes",
+  "objective": "Osmotic load plus bright light on photocytes",
+  "description": "Osmotic load plus bright light on photocytes High upkeep met with high income; the compensation corner for the photosynthetic lineage. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "salinity",
+    "light_amount"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "salinity": 0.6,
+    "light_amount": 2.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

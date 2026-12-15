@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "int-visc-300-grav-100",
+  "name": "Drag versus gravity contest",
+  "objective": "Drag versus gravity contest",
+  "description": "Drag versus gravity contest Max drag against full settling; whether settling still moves cells through the thickest medium. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "viscosity",
+    "gravity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "viscosity": 3.0,
+    "gravity": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

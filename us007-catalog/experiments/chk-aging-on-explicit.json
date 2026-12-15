@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "chk-aging-on-explicit",
+  "name": "Cell aging enabled: senescence baseline",
+  "objective": "Pair with the aging-off control to isolate the senescence mortality term.",
+  "description": "Pair with the aging-off control to isolate the senescence mortality term. Identical colony with aging explicitly on; deaths without prior mass loss mark the senescence clock.",
+  "category": "isolation-checkbox",
+  "manipulates": [
+    "cell_aging"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {
+    "cell_aging": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 3
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "senescence"
+  ]
+}

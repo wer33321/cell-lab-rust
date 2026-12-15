@@ -1,0 +1,14 @@
+{
+ "experiment_id": "x13-fs-dyn0p05-stat0p75",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "experiments\\x13-fs-dyn0p05-stat0p75.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 0.374,
+   "samples": 21
+  }
+ ]
+}

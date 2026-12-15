@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "rad-zero-mutation-baseline",
+  "name": "Radiation 0: mutation baseline",
+  "objective": "Establish the zero-mutation reference for the colony.",
+  "description": "Establish the zero-mutation reference for the colony. Three aging cells with radiation explicitly 0; demographic rates (births, deaths) here are the unmutated control for every radiation experiment.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "radiation",
+    "cell_aging"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "radiation": 0.0
+  },
+  "checkboxes": {
+    "cell_aging": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 3
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "mutation"
+  ]
+}

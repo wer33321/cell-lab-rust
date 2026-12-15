@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "nutri-chunk-max",
+  "name": "Chunk size maximum: monolith supply",
+  "objective": "Measure supply dynamics as one giant particle per spawn (maximum chunk).",
+  "description": "Measure supply dynamics as one giant particle per spawn (maximum chunk). Maximum chunk size concentrates supply into few heavy pellets; consumption rate per pellet and mass plateau contrast with the dust regime.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "nutrient_chunk_size"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "nutrient_chunk_size": 1.152
+  },
+  "checkboxes": {},
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "food"
+  ]
+}

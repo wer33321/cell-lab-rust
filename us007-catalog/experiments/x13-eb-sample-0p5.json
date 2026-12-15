@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "x13-eb-sample-0p5",
+  "name": "Sampling cadence 0.5s",
+  "objective": "Verify measurement reliability at cadence 0.5s.",
+  "description": "Verify measurement reliability at cadence 0.5s. Same underlying run at four cadences: sample integrity must not degrade near the channel limits (fine and coarse).",
+  "category": "boundary",
+  "manipulates": [
+    "measure_every_s"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90.0,
+  "measure_every_s": 0.5,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "sampling"
+  ]
+}

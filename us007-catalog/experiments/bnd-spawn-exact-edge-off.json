@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "bnd-spawn-exact-edge-off",
+  "name": "Spawn at normalized corner (1.0, 1.0), kill edge off",
+  "objective": "Probe coordinate-boundary spawning at exactly the normalized corner.",
+  "description": "Probe coordinate-boundary spawning at exactly the normalized corner. Position 1.0 is the schema boundary; the corner maps outside the dish, so the spawn is expected to be REJECTED \u2014 the run records accepted/rejected counts either way, bracketing the boundary semantics against the kill-at-edge state.",
+  "category": "boundary",
+  "manipulates": [
+    "entities",
+    "kill_at_edge"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {
+    "kill_at_edge": false
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        1.0,
+        1.0
+      ],
+      "count": 1,
+      "on_reject": "continue"
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "coordinate"
+  ]
+}

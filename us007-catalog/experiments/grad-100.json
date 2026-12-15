@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "grad-100",
+  "name": "Density gradient 1.0: stratification strength",
+  "objective": "Measure vertical stratification under gradient strength 1.0.",
+  "description": "Measure vertical stratification under gradient strength 1.0. The gradient stacks medium density along one axis; food placement drift reveals the stratification force at each strength.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "density_gradient"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "density_gradient": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "settling"
+  ]
+}

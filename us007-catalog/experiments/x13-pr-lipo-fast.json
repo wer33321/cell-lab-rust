@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "x13-pr-lipo-fast",
+  "name": "Lipocyte storage under rich coating",
+  "objective": "Measure lipid storage rate with coating enabled.",
+  "description": "Measure lipid storage rate with coating enabled. Coated rich food plus lipocytes: storage accumulator growth tests the storage law against the uncoated reference.",
+  "category": "process",
+  "manipulates": [
+    "nutrient_coating",
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 150.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "nutrient_coating": 0.6,
+    "nutrient_rate": 2.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "lipocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 2
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "process",
+    "storage"
+  ]
+}

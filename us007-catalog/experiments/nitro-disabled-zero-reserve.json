@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "nitro-disabled-zero-reserve",
+  "name": "Nitrates disabled with zero reserve",
+  "objective": "Measure growth without any nitrogen access.",
+  "description": "Measure growth without any nitrogen access. Nitrogen toggle off and reserve emptied; if the colony still divides, nitrogen is not limiting under default food \u2014 a key negative control.",
+  "category": "isolation-checkbox",
+  "manipulates": [
+    "nitrates_enabled",
+    "initial_nitrates"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {
+    "nitrates_enabled": false
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "initial_nitrates": 0.0
+  },
+  "measure_final": true,
+  "tags": [
+    "nitrogen"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "fric-asym-static-high-dynamic-low",
+  "name": "Stick-slip regime: static 1.0, dynamic 0.1",
+  "objective": "Test whether a high break-away force with low sliding drag produces stick-slip movement.",
+  "description": "Test whether a high break-away force with low sliding drag produces stick-slip movement. Asymmetric friction pair on a feeder colony; displacement bursts alternate between grip and slide, visible in position trajectories.",
+  "category": "interaction",
+  "manipulates": [
+    "static_friction",
+    "dynamic_friction"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "static_friction": 1.0,
+    "dynamic_friction": 0.1
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "locomotion",
+    "interaction"
+  ]
+}

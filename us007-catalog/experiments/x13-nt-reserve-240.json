@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "x13-nt-reserve-240",
+  "name": "Reserve ledger start at 240",
+  "objective": "Track the nitrate reserve ledger from a 240 starting reserve.",
+  "description": "Track the nitrate reserve ledger from a 240 starting reserve. Nitrocyte present with nitrates enabled; ledger trajectory versus time isolates fixation uptake from passive draw-down.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "initial_nitrates",
+    "nitrates_enabled"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 150.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {
+    "nitrates_enabled": true
+  },
+  "entities": [
+    {
+      "kind": "nitrocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "initial_nitrates": 240.0
+  },
+  "measure_final": true,
+  "tags": [
+    "nitrates",
+    "isolation"
+  ]
+}

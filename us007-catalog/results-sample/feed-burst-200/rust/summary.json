@@ -1,0 +1,14 @@
+{
+ "experiment_id": "feed-burst-200",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\feed-burst-200.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 0.748,
+   "samples": 37
+  }
+ ]
+}

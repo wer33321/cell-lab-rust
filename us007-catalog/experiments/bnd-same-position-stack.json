@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "bnd-same-position-stack",
+  "name": "Ten cells stacked at one point",
+  "objective": "Measure overlap resolution when all spawns share one coordinate.",
+  "description": "Measure overlap resolution when all spawns share one coordinate. Every phagocyte spawns exactly at (0,0) (stacked spawn mode); separation forces (collision/pressure) spread them \u2014 the displacement pattern calibrates overlap handling.",
+  "category": "boundary",
+  "manipulates": [
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 10,
+      "stacked": true
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "overlap"
+  ]
+}

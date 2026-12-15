@@ -1,0 +1,1759 @@
+[
+ {
+  "age_hours": 0.06666667014360428,
+  "angle": -0.24409008026123047,
+  "angular_velocity": 0.0,
+  "color_rgb": [
+   0.6669999957084656,
+   0.41600000858306885,
+   0.6240000128746033
+  ],
+  "genes": {
+   "initial_mode": 0,
+   "modes": [
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      0,
+      0
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      1,
+      1
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      2,
+      2
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      3,
+      3
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      4,
+      4
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      5,
+      5
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      6,
+      6
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      7,
+      7
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      8,
+      8
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      9,
+      9
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      10,
+      10
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      11,
+      11
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      12,
+      12
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      13,
+      13
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      14,
+      14
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      15,
+      15
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      16,
+      16
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      17,
+      17
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      18,
+      18
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      19,
+      19
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      20,
+      20
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      21,
+      21
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      22,
+      22
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      23,
+      23
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      24,
+      24
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      25,
+      25
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      26,
+      26
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      27,
+      27
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      28,
+      28
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      29,
+      29
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      30,
+      30
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      31,
+      31
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      32,
+      32
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      33,
+      33
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      34,
+      34
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      35,
+      35
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      36,
+      36
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      37,
+      37
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      38,
+      38
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    },
+    {
+     "adhesin_length": 0.11999999731779099,
+     "adhesin_stiffness": 0.550000011920929,
+     "buoyancy_density": 0.15000000596046448,
+     "child_angles": [
+      0.0,
+      0.0
+     ],
+     "color": [
+      0.6669999957084656,
+      0.41600000858306885,
+      0.6240000128746033
+     ],
+     "cytoskeleton": 0.44999998807907104,
+     "daughters": [
+      39,
+      39
+     ],
+     "keep_adhesin": [
+      true,
+      true
+     ],
+     "kind": "Phagocyte",
+     "make_adhesin": false,
+     "max_connections": 20,
+     "mirror": [
+      false,
+      false
+     ],
+     "neuro_mode": "Steady",
+     "nutrient_priority": 1.0,
+     "prioritize": true,
+     "secretion": "CoatingDissolver",
+     "sense_target": "Food",
+     "signal_gain": 1.0,
+     "signal_in": "None",
+     "signal_out": "None",
+     "split_angle": 0.0,
+     "split_mass": 1.7999999523162842,
+     "split_ratio": 0.5,
+     "stem_threshold": 0.3499999940395355,
+     "swim_force": 0.550000011920929
+    }
+   ],
+   "name": "phagocyte"
+  },
+  "id": 1,
+  "kind": "Phagocyte",
+  "mass": 1.0440022945404053,
+  "mirrored": false,
+  "mode": 1,
+  "position": [
+   -0.0013616514625027776,
+   -0.0005951448110863566
+  ],
+  "radius": 5.801146030426025,
+  "signals": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "strain_id": 17103756937248091017,
+  "velocity": [
+   -0.012544683180749416,
+   0.006998741067945957
+  ]
+ }
+]

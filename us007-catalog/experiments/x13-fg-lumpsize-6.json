@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "x13-fg-lumpsize-6",
+  "name": "Lump count 6 at default lumpiness",
+  "objective": "Measure uptake at lump size/count 6.",
+  "description": "Measure uptake at lump size/count 6. Quantization boundary test: integer lumps behave monotonically and the 120 point exercises the large-count path.",
+  "category": "process",
+  "manipulates": [
+    "nutrient_lump_size"
+  ],
+  "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "nutrient_lump_size": 6
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "food-geometry",
+    "boundary"
+  ],
+  "feed": 10
+}

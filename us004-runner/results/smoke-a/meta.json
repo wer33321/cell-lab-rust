@@ -1,0 +1,11 @@
+{
+ "name": "smoke-a",
+ "started_wall": 1797293886.255449,
+ "status": "completed",
+ "pid": 20894,
+ "seeded": true,
+ "microscope": [],
+ "verdict": "ok",
+ "ended_wall": 1797293929.6614928,
+ "samples": 5
+}

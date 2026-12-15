@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "x13-cm-clean-8",
+  "name": "Contaminated dish with 8 residents",
+  "objective": "Measure invasion pressure against 8 resident(s).",
+  "description": "Measure invasion pressure against 8 resident(s). Contamination with few residents at two resident counts; the pair brackets resident survival probability.",
+  "category": "ecology",
+  "manipulates": [
+    "contamination",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 180.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "nutrient_rate": 0.8
+  },
+  "checkboxes": {
+    "contamination": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 8
+    }
+  ],
+  "plate": {
+    "cell_limit": 300
+  },
+  "measure_final": true,
+  "tags": [
+    "community",
+    "invasion"
+  ]
+}

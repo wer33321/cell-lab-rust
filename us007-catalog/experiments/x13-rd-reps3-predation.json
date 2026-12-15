@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "x13-rd-reps3-predation",
+  "name": "Triple repetition of the predation pair",
+  "objective": "Repetition stability under stochastic predation.",
+  "description": "Repetition stability under stochastic predation. repetitions=3 on devorocyte+phagocyte: outcome variance across reps bounds the stochastic component versus deterministic drift.",
+  "category": "reproducibility",
+  "manipulates": [
+    "entities",
+    "repetitions"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 3,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "devorocyte",
+      "position": [
+        -0.2,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.2,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "determinism",
+    "predation"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+ "substrate": {},
+ "spawn": [
+  {
+   "kind": "virocyte",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "count": 1
+  }
+ ],
+ "ticks": 7200,
+ "sample_every": 240,
+ "inspect_after": true
+}

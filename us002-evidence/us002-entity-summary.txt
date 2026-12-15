@@ -1,0 +1,12 @@
+=== Environment ===
+fields: A:android.os.Parcelable$Creator<com.saterskog.cell_lab.Environment>, a:double, b:double, c:double, d:double, e:double, f:double, g:double, h:double, i:double, j:double, k:double, l:double, m:double, n:float, o:float, p:double, q:double, r:int, s:int, t:boolean[], u:boolean, v:boolean, w:boolean, x:boolean, y:boolean, z:double
+methods: <clinit>(): void, <init>(): void, <init>(android.os.Parcel): void, a(com.saterskog.cell_lab.Environment): void, a(java.io.ObjectInputStream): void, a(java.io.ObjectOutputStream): void, describeContents(): int, writeToParcel(android.os.Parcel, int): void
+=== Food ===
+fields: a:float, b:float, c:float, d:float, e:float, f:float, g:android.os.Parcelable$Creator<com.saterskog.cell_lab.Food>
+methods: <clinit>(): void, <init>(): void, <init>(android.os.Parcel): void, a(com.saterskog.cell_lab.Food): void, describeContents(): int, writeToParcel(android.os.Parcel, int): void
+=== Gene ===
+fields: A:float[], B:int[], C:android.os.Parcelable$Creator<com.saterskog.cell_lab.Gene>, a:float[], b:float, c:float, d:float, e:float, f:float, g:float, h:float, i:int, j:int, k:int, l:boolean, m:boolean, n:boolean, o:boolean, p:boolean, q:boolean, r:boolean, s:com.saterskog.cell_lab.h, t:com.saterskog.cell_lab.Gene$a[], u:int[], v:float[], w:int[], x:float[], y:float[], z:float[]
+methods: <clinit>(): void, <init>(): void, <init>(android.os.Parcel): void, <init>(com.saterskog.cell_lab.Gene): void, a(float, float, float, com.saterskog.b.d): float, a(com.saterskog.cell_lab.Gene): void, a(java.io.ObjectInputStream, int): void, a(java.io.ObjectOutputStream): void, describeContents(): int, writeToParcel(android.os.Parcel, int): void
+=== Link ===
+fields: a:int, b:boolean, c:double, d:double, e:double, f:double, g:float, h:float, i:float, j:float, k:float, l:float, m:android.os.Parcelable$Creator<com.saterskog.cell_lab.Link>
+methods: <clinit>(): void, <init>(): void, <init>(android.os.Parcel): void, a(com.saterskog.cell_lab.Link): void, a(java.io.ObjectInputStream, int): void, describeContents(): int, writeToParcel(android.os.Parcel, int): void

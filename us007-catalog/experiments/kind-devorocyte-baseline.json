@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "kind-devorocyte-baseline",
+  "name": "Kind baseline: devorocyte (predator)",
+  "objective": "Characterise the baseline behaviour of a lone devorocyte.",
+  "description": "Characterise the baseline behaviour of a lone devorocyte. A single devorocyte (predator) in the default dish with supply available; the trajectory establishes this kind's maintenance pattern and which measures actually move for it.",
+  "category": "organism",
+  "manipulates": [
+    "<kind selection>",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "devorocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "devorocyte"
+  ]
+}

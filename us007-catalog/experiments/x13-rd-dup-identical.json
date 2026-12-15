@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "x13-rd-dup-identical",
+  "name": "Byte-identical duplicate definition",
+  "objective": "Confirm two repetition slots of one definition agree exactly.",
+  "description": "Confirm two repetition slots of one definition agree exactly. Single-phagocyte reference with repetitions=2: the strongest determinism probe available on both backends.",
+  "category": "reproducibility",
+  "manipulates": [
+    "entities",
+    "repetitions"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 2,
+  "duration_s": 60.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.05,
+        0.05
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "determinism"
+  ]
+}

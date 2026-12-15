@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "x13-eb-stack-keratinocyte",
+  "name": "Exact-position stack of keratinocytes",
+  "objective": "Test overlapping-spawn rejection for stacked keratinocytes.",
+  "description": "Test overlapping-spawn rejection for stacked keratinocytes. Multiple same-point spawns with on_reject=continue: rejection counts per kind verify geometry invariants under degenerate input.",
+  "category": "boundary",
+  "manipulates": [
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "spawn_rejected"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 90.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "keratinocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 6,
+      "stacked": true,
+      "on_reject": "continue"
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "spawn",
+    "degenerate"
+  ]
+}

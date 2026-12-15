@@ -1,0 +1,295 @@
+{
+ "run": "us016-smoke",
+ "finished": "2026-12-15T19:48:07+00:00",
+ "seed": 20261215,
+ "generations_done": 2,
+ "n_evaluations": 12,
+ "best_normalized": [
+  0.402393686486324,
+  0.6914479104099687
+ ],
+ "best_fitness": 0.9643653729337758,
+ "best_parameters": {
+  "viscosity": 1.3267023221617071,
+  "salinity": 0.6914479104099687
+ },
+ "fitness_breakdown": {
+  "total": 0.9643653729337758,
+  "failed": false,
+  "fail_reason": "",
+  "weights": {
+   "time_series": 1.0,
+   "final_state": 1.0,
+   "event_timing": 0.5,
+   "categorical": 0.5
+  },
+  "severe_hits": [
+   "categorical:food_present_ever",
+   "categorical:survived_to_end"
+  ],
+  "components": [
+   {
+    "family": "time_series",
+    "quantity": "cells",
+    "status": "compared",
+    "error": 1.0,
+    "weight": 1.0,
+    "contribution": 0.2222222222222222,
+    "note": ""
+   },
+   {
+    "family": "time_series",
+    "quantity": "food_mass",
+    "status": "compared",
+    "error": 1.1695489637412464,
+    "weight": 1.0,
+    "contribution": 0.25989976972027695,
+    "note": ""
+   },
+   {
+    "family": "time_series",
+    "quantity": "age_hours",
+    "status": "compared",
+    "error": 1.1700952144607442,
+    "weight": 1.0,
+    "contribution": 0.26002115876905424,
+    "note": ""
+   },
+   {
+    "family": "final_state",
+    "quantity": "cells",
+    "status": "unavailable",
+    "error": null,
+    "weight": 1.0,
+    "contribution": 0.0,
+    "note": "final value absent on one side"
+   },
+   {
+    "family": "final_state",
+    "quantity": "food_mass",
+    "status": "unavailable",
+    "error": null,
+    "weight": 1.0,
+    "contribution": 0.0,
+    "note": "final value absent on one side"
+   },
+   {
+    "family": "event_timing",
+    "quantity": "first_births",
+    "status": "unavailable",
+    "error": null,
+    "weight": 0.5,
+    "contribution": 0.0,
+    "note": "neither side shows the event \u2014 not rewarded as agreement"
+   },
+   {
+    "family": "event_timing",
+    "quantity": "first_deaths",
+    "status": "unavailable",
+    "error": null,
+    "weight": 0.5,
+    "contribution": 0.0,
+    "note": "neither side shows the event \u2014 not rewarded as agreement"
+   },
+   {
+    "family": "categorical",
+    "quantity": "food_present_ever",
+    "status": "compared",
+    "error": 1.0,
+    "weight": 0.5,
+    "contribution": 0.1111111111111111,
+    "note": "candidate=True target=False"
+   },
+   {
+    "family": "categorical",
+    "quantity": "survived_to_end",
+    "status": "compared",
+    "error": 1.0,
+    "weight": 0.5,
+    "contribution": 0.1111111111111111,
+    "note": "candidate=True target=False"
+   },
+   {
+    "family": "categorical",
+    "quantity": "trend",
+    "status": "compared",
+    "error": 0.0,
+    "weight": 0.5,
+    "contribution": 0.0,
+    "note": ""
+   }
+  ]
+ },
+ "baseline_fitness": 1.0727308094450578,
+ "improved_over_baseline": true,
+ "baseline_comparison": [
+  {
+   "family": "time_series",
+   "quantity": "cells",
+   "candidate_error": 1.0,
+   "baseline_error": 1.5239759464258746,
+   "delta": -0.5239759464258746,
+   "regressed": false
+  },
+  {
+   "family": "time_series",
+   "quantity": "food_mass",
+   "candidate_error": 1.1695489637412464,
+   "baseline_error": 1.1695828863386706,
+   "delta": -3.392259742418524e-05,
+   "regressed": false
+  },
+  {
+   "family": "time_series",
+   "quantity": "age_hours",
+   "candidate_error": 1.1700952144607442,
+   "baseline_error": 1.1700952144607442,
+   "delta": 0.0,
+   "regressed": false
+  },
+  {
+   "family": "final_state",
+   "quantity": "cells",
+   "candidate_error": null,
+   "baseline_error": null,
+   "delta": null,
+   "regressed": false
+  },
+  {
+   "family": "final_state",
+   "quantity": "food_mass",
+   "candidate_error": null,
+   "baseline_error": null,
+   "delta": null,
+   "regressed": false
+  },
+  {
+   "family": "event_timing",
+   "quantity": "first_births",
+   "candidate_error": null,
+   "baseline_error": null,
+   "delta": null,
+   "regressed": false
+  },
+  {
+   "family": "event_timing",
+   "quantity": "first_deaths",
+   "candidate_error": null,
+   "baseline_error": 1.0,
+   "delta": null,
+   "regressed": false
+  },
+  {
+   "family": "categorical",
+   "quantity": "food_present_ever",
+   "candidate_error": 1.0,
+   "baseline_error": 1.0,
+   "delta": 0.0,
+   "regressed": false
+  },
+  {
+   "family": "categorical",
+   "quantity": "survived_to_end",
+   "candidate_error": 1.0,
+   "baseline_error": 0.0,
+   "delta": 1.0,
+   "regressed": true
+  },
+  {
+   "family": "categorical",
+   "quantity": "trend",
+   "candidate_error": 0.0,
+   "baseline_error": 1.0,
+   "delta": -1.0,
+   "regressed": false
+  }
+ ],
+ "objective": "reference-dataset",
+ "base": {
+  "dataset": "calibration-ref v1",
+  "dataset_sha256": "bb224fe12eda8d0afe531d4bff5212a13476157c860e5c849eb5f78d80acbd4c",
+  "experiment_id": "salt-050-mid-salinity",
+  "target_backend": "original",
+  "definition_hash": "ba457c9bcf40138ba0c559badb18f701ec115b6f852c07ac9e038f726d252fde",
+  "n_target_samples": 19
+ },
+ "space": [
+  {
+   "id": "param.substrate.viscosity",
+   "name": "viscosity",
+   "lo": 0.2,
+   "hi": 3.0,
+   "default": 1.0
+  },
+  {
+   "id": "param.substrate.salinity",
+   "name": "salinity",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 0.3
+  }
+ ],
+ "exclusions": {
+  "param.substrate.nutrient_lump_size": "integer/quantized: handled by rounding, not continuous CMA-ES",
+  "param.substrate.contamination": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.kill_at_edge": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.point_mutations_only": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.cell_aging": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.mobile_food": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.nitrates_enabled": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.cell_limit": "integer/quantized: handled by rounding, not continuous CMA-ES",
+  "param.substrate.food_limit": "integer/quantized: handled by rounding, not continuous CMA-ES",
+  "param.cell_tuning.global_upkeep": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.division_force": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.division_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.division_min_age": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.division_nitrate_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.cytoskeleton_upkeep": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.mass_storage": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.lipocyte_storage": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.starvation_mass": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.brownian_motion": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.photosynthesis": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.photocyte_shading": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.digestion": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.phagocyte_reach": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.flagellum_thrust": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.flagellum_steering": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.flagellum_swim_upkeep": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.cilia_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.cilia_thrust": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.cilia_reach": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.buoyancy_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.predation": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.predation_efficiency": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.keratin_protection": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.infection_chance": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.infection_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.virocyte_energy": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.nitrate_fixation": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.sensing": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.sensing_range": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.signal_decay": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.signal_diffusion": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.muscle_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.muscle_frequency": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.bond_stiffness": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.bond_break_stretch": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.nutrient_transfer": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.lipocyte_transfer": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.glue_stiffness": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.toxin_damage": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.lipase_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.secretion_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.plume_radius": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.plume_lifetime": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.stemocyte_energy": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.stemocyte_timer": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)"
+ },
+ "fitness_config": {
+  "weights": null,
+  "severe_threshold": 2.0,
+  "severe_weight": 4.0
+ },
+ "config_note": "dataset reference; NOTE the frozen-sandbox caveat may dominate the original-side reference (knowledge/findings.json)"
+}

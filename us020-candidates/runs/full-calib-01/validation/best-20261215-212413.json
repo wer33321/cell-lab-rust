@@ -1,0 +1,89 @@
+{
+ "validated": true,
+ "validated_at": "2026-12-15T20:24:13+00:00",
+ "started_at": "2026-12-15T20:24:10+00:00",
+ "run_id": "full-calib-01",
+ "candidate_id": "best",
+ "calibration_experiment": "salt-050-mid-salinity",
+ "held_out_experiments": [
+  "nutri-rate-025",
+  "ref-phagocyte-baseline",
+  "salinity-stress"
+ ],
+ "dataset": "calibration-ref#v1",
+ "reference_backend_pref": "original",
+ "candidate_parameters": {
+  "radiation": 0.027750806012199473,
+  "viscosity": 1.8296234010699117,
+  "dynamic_friction": 0.20520598567743176,
+  "static_friction": 0.9617938802870846,
+  "nutrient_rate": 2.9219013311042135,
+  "nutrient_chunk_size": 0.021682068238004098,
+  "nutrient_lumpiness": 0.5146716984228124,
+  "nutrient_coating": 0.444835829471654,
+  "salinity": 0.9983022839691149,
+  "light_amount": 0.6327363197234048,
+  "light_range": 0.6562350274091712,
+  "light_rotation": 0.4206628604850083,
+  "gravity": 0.9999992407651388,
+  "density": 0.023455807077252366,
+  "density_gradient": 0.7105136286970288,
+  "max_age_hours": 11.778317230668016,
+  "initial_nitrates": 14340.738463962856
+ },
+ "per_experiment": [
+  {
+   "experiment": "nutri-rate-025",
+   "reference_backend": "original",
+   "reference_samples": 19,
+   "candidate_fitness": 0.9279706723269937,
+   "candidate_failed": false,
+   "candidate_severe": [
+    "categorical:food_present_ever",
+    "categorical:survived_to_end"
+   ],
+   "baseline_fitness": 1.1166212136783051,
+   "baseline_failed": false,
+   "status": "compared",
+   "delta_vs_baseline": -0.18865054135131143,
+   "regressed": false
+  },
+  {
+   "experiment": "ref-phagocyte-baseline",
+   "reference_backend": "original",
+   "reference_samples": 18,
+   "candidate_fitness": 0.9273217376787934,
+   "candidate_failed": false,
+   "candidate_severe": [
+    "categorical:food_present_ever",
+    "categorical:survived_to_end"
+   ],
+   "baseline_fitness": 1.0626544867136354,
+   "baseline_failed": false,
+   "status": "compared",
+   "delta_vs_baseline": -0.13533274903484194,
+   "regressed": false
+  },
+  {
+   "experiment": "salinity-stress",
+   "reference_backend": "original",
+   "reference_samples": 10,
+   "candidate_fitness": 0.9324427027948319,
+   "candidate_failed": false,
+   "candidate_severe": [
+    "categorical:food_present_ever",
+    "categorical:survived_to_end"
+   ],
+   "baseline_fitness": 1.1116663741637884,
+   "baseline_failed": false,
+   "status": "compared",
+   "delta_vs_baseline": -0.17922367136895656,
+   "regressed": false
+  }
+ ],
+ "aggregate_fitness": 0.9292450376002064,
+ "baseline_aggregate_fitness": 1.0969806915185762,
+ "aggregate_improved": true,
+ "regressions": [],
+ "note": "every held-out experiment completed and was compared"
+}

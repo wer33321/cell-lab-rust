@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "bnd-foodcap-4-flood",
+  "name": "Food cap 4 under flood supply",
+  "objective": "Verify supply throttling at an extreme cap.",
+  "description": "Verify supply throttling at an extreme cap. Rate 3 plus a 20-unit feed bolus against a 4-unit ceiling: food mass pins at the cap and the bolus is mostly dropped.",
+  "category": "boundary",
+  "manipulates": [
+    "plate.food_limit",
+    "nutrient_rate",
+    "feed"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "nutrient_rate": 3.0
+  },
+  "checkboxes": {},
+  "entities": [],
+  "plate": {
+    "food_limit": 4
+  },
+  "measure_final": true,
+  "tags": [
+    "cap",
+    "boundary",
+    "fault"
+  ],
+  "feed": 20
+}

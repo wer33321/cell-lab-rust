@@ -1,0 +1,14 @@
+{
+ "experiment_id": "flagellocyte-roam",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\us006-framework\\experiments\\flagellocyte-roam.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 0.471,
+   "samples": 16
+  }
+ ]
+}

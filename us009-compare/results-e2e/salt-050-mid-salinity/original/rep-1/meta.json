@@ -1,0 +1,207 @@
+{
+ "backend": "original",
+ "experiment_id": "salt-050-mid-salinity",
+ "definition_hash": "ba457c9bcf40138ba0c559badb18f701ec115b6f852c07ac9e038f726d252fde",
+ "repetition": 1,
+ "status": "ok",
+ "error": null,
+ "started_wall": 1797298140.40573,
+ "ended_wall": 1797298308.237107,
+ "duration_wall": 167.831,
+ "initial_conditions": {
+  "parameters": {
+   "salinity": 0.5
+  },
+  "checkboxes": {},
+  "plate": {},
+  "entities": [
+   {
+    "kind": "phagocyte",
+    "position": [
+     0.0,
+     0.0
+    ],
+    "count": 1
+   }
+  ],
+  "feed": null,
+  "duration_s": 90.0,
+  "measure_every_s": 3.0
+ },
+ "samples": [
+  {
+   "t_wall": 1797298168.6344278,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298173.600274,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298178.5589986,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298183.5286129,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298188.5079942,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298193.4953945,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298198.4684014,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298203.4350135,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298208.4099996,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298213.3803127,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298218.3421645,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298223.3134897,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298228.2907014,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298233.248577,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298238.2102592,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298243.1785595,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298248.1416228,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298253.1292427,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797298258.1072135,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  }
+ ],
+ "final": null,
+ "readouts": [
+  "Age: 0,10 h&#10;Mass: 2,88 ng&#10;Diameter: 26,8 \u03bcm&#10;Nitrogen reserve: 100%&#10;Toxins: 0,00 \u03bcmol/L&#10;",
+  "Active mode: M1&#10;Type: Phagocyte&#10;Mirrored: False&#10;Tag: User cell&#10;Mutations: 0&#10;"
+ ],
+ "native": {
+  "view_center": [
+   1280,
+   739
+  ],
+  "view_radius_px": 250,
+  "pid": 29087,
+  "applied_variables": [
+   {
+    "ok": true,
+    "slider": "salinity",
+    "requested": 0.5,
+    "progress_target": 500,
+    "progress_realized": 500,
+    "value_realized": 0.5,
+    "value_from_target": 0.5
+   }
+  ],
+  "feed_supported": true,
+  "spawned": [
+   {
+    "ok": true,
+    "spawned_at": [
+     1280,
+     739
+    ]
+   }
+  ],
+  "entity_note": "entity spawns happen after the sampling window in the original (substrate screen cannot host scope entities; see README)",
+  "final_inspect": {
+   "ok": true,
+   "hit_at": [
+    1279,
+    738
+   ],
+   "via": "pixel"
+  },
+  "reproducibility": "deterministic for fixed entity positions; contamination and nutrient spawning are stochastic in the original (AC 8)"
+ },
+ "started_iso": "2026-12-15T01:29:00+00:00",
+ "provenance": {
+  "git": {
+   "commit": "ca767b4675be1369c54ac1fe1f7bf21fb1354651",
+   "dirty": true
+  },
+  "rust_binary": {
+   "path": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\target\\debug\\cell-lab-rust.exe",
+   "sha256": "d4e389633188b48614d903f3f531b587718bdad7883e7ed9a411df3eed14d202"
+  },
+  "python": "3.13.3",
+  "apk": {
+   "version_name": "103"
+  }
+ },
+ "finished_iso": "2026-12-15T01:31:48+00:00"
+}

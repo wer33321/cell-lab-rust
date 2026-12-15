@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "grav-100",
+  "name": "Gravity 1.0: settling load",
+  "objective": "Measure cell/food settling behaviour under gravity 1.0.",
+  "description": "Measure cell/food settling behaviour under gravity 1.0. Gravity biases every particle downward; displaced cells and dense food show the drift speed and accumulation at this level.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "gravity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "gravity": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "settling"
+  ]
+}

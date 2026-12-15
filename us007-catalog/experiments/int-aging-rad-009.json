@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "int-aging-rad-009",
+  "name": "Mutation pressure plus senescence",
+  "objective": "Mutation pressure plus senescence",
+  "description": "Mutation pressure plus senescence Aging colony under irradiation: deaths from mutation load and from expiry mix, separating via the births/deaths split. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "radiation"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "radiation": 0.09
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 3
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

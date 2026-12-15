@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "salt-100-maximum-hypertonic-stress",
+  "name": "Salinity 1.0: maximum hypertonic stress",
+  "objective": "Measure cell survival under salinity 1.0 (maximum hypertonic stress).",
+  "description": "Measure cell survival under salinity 1.0 (maximum hypertonic stress). Osmotic upkeep scales with salinity (1.3857 - 1.2857*salinity in the decompiled law); the food-mass drawdown slope of a fed feeder isolates that upkeep cost.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "salinity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "salinity": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "osmotic",
+    "boundary"
+  ]
+}

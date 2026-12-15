@@ -1,0 +1,27 @@
+{
+ "format": "us020-exported-candidate-1",
+ "exported_at": "2026-12-15T20:08:43+00:00",
+ "run_id": "selftest_210842",
+ "candidate_id": "best",
+ "label": "my pick",
+ "fitness": 0.8,
+ "source_run_source_dir": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\us020-candidates\\runs\\__fixture-src-210842",
+ "provenance": {
+  "seed": 4242,
+  "bounds": {
+   "viscosity": [
+    0.0,
+    2.0
+   ],
+   "salinity": [
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "parameters": {
+  "viscosity": 1.2,
+  "salinity": 0.4
+ },
+ "apply_note": "This export is NOT applied automatically. To try it, feed the 'parameters' values into a us013 parameter override or an experiment spec by hand, after reviewing them."
+}

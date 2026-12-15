@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "plate-dish-tiny-130",
+  "name": "Tiny dish (diameter 130)",
+  "objective": "Measure confinement stress in a quarter-size dish.",
+  "description": "Measure confinement stress in a quarter-size dish. Everything (cells, food, gradients) shares a much smaller arena; collision pressure and edge effects rise sharply.",
+  "category": "isolation-plate",
+  "manipulates": [
+    "plate.dish_diameter"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "dish_diameter": 130
+  },
+  "measure_final": true,
+  "tags": [
+    "confinement"
+  ]
+}

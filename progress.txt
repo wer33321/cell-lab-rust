@@ -1,15 +1,143 @@
 # RALPH Runner Progress
 # Format: <storyId> | <status> | <timestamp> | <notes>
-US-001 | done | 2026-12-13 22:40:45 | Completed successfully
-US-002 | done | 2026-12-13 22:45:08 | Completed successfully
-US-003 | done | 2026-12-13 22:57:53 | Completed successfully
-US-004 | done | 2026-12-13 22:59:51 | Completed successfully
-US-005 | done | 2026-12-13 23:30:00 | Deterministic --physics-test harness: 4 scenarios, rust_telemetry.json per-tick logs, 24 PNG frames, all gates green
-US-006 | done | 2026-12-13 23:26:25 | Completed successfully
-US-007 | done | 2026-12-13 23:41:44 | Completed successfully
-US-008 | done | 2026-12-13 23:47:12 | Completed successfully
-US-009 | done | 2026-12-13 23:54:16 | Completed successfully
-US-010 | done | 2026-12-14 00:00:35 | Completed successfully
-v0.7.1 | hotfix | 2026-12-14 19:30:00 | Dish-rim escape fix from Flagello playtest: quadratic rim spring force (PHYSICS_SPEC §16) + hard center clamp; regression test rim_never_lets_cells_escape_the_dish fails on old code (423 > 260) and passes on fix; spec_ref containment contract post-rim; clearer synthesizer status messages; live Flagello colony verified contained (190 cells, 204 births, 0 escapes)
-v0.7.2 | hotfix | 2026-12-14 19:41:00 | Spin/bond tearing fix from Flagello playtest: faithful q damping state (spin_acc, -0.3*q reset + bond q-exchange), corrected bond torque cross product (rx*Fy - ry*Fx), stop caps gated by dynamic friction (env.m) instead of viscosity, heading-attached bond anchors + original 2*max-radius break rule; regression test bonded_colony_spin_decays_and_stays_bounded fails on old code (peak 662 rad/s) and passes on fix (peak <=19.3); PHYSICS_SPEC s17 added; parity harness zeroes dynamic/static friction for bit-exact trajectories; all gates green (41 lib + 20 bin tests, fmt, clippy, --physics-test PARITY OK, --ui-smoke-test)
-v0.7.2 | hotfix | 2026-12-14 20:05:00 | Follow-up: angular stop cap d19 divided by display-scale inertia (radius in px instead of units), making angular friction ~66000x too weak - residual spin never decayed (live report: cells still spinning). Fixed to unit-scale d5; probe peak omega 19.3 -> <0.8 rad/s; live Flagello playtest verified bounded spin + stable bonds + contained ecosystem (296 births)
+US-001 | done | 2026-12-14 19:52:35 | Completed successfully
+US-002 | done | 2026-12-14 19:59:57 | Completed successfully
+US-003 | done | 2026-12-14 20:08:01 | Completed successfully
+US-004 | done | 2026-12-14 21:16:05 | Completed successfully
+US-005 | done | 2026-12-14 21:28:10 | Completed successfully
+US-006 | done | 2026-12-15 00:28:26 | Completed successfully
+US-007 | done | 2026-12-15 00:54:56 | Completed successfully
+US-008 | done | 2026-12-15 00:57:49 | Completed successfully
+US-009 | done | 2026-12-15 01:17:04 | Completed successfully
+US-010 | done | 2026-12-15 01:23:53 | Completed successfully
+US-011 | done | 2026-12-15 01:27:36 | Completed successfully
+US-012 | done | 2026-12-15 01:32:19 | Completed successfully
+undefined | failed | 2026-12-15 01:32:22 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:25 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:28 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:31 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:34 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:37 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:40 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:43 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:46 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:49 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:52 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:55 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:32:58 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:01 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:04 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:07 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:10 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:13 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:16 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:20 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:23 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:26 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:29 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:32 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:35 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:38 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:41 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:44 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:47 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:50 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:53 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:56 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:33:59 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:02 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:05 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:08 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:11 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:14 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:17 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:20 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:23 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:26 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:29 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:32 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:35 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:38 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:41 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:44 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:47 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:50 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:53 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:56 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:34:59 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:02 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:05 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:08 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:11 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:14 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:17 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:20 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:23 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:26 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:29 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:32 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:35 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:38 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:41 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:44 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:47 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:50 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:53 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:56 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:35:59 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:02 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:05 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:08 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:11 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:14 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:17 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:20 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:23 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:26 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 01:36:29 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 18:34:29 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 18:34:32 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 18:34:35 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 18:34:38 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 18:34:41 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 18:34:44 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:21:39 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:21:42 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:21:45 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:28 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:31 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:34 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:37 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:40 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:43 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:46 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:49 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:52 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:55 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:23:58 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:01 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:04 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:07 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:10 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:13 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:16 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:19 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:22 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:25 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:28 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:31 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:34 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:37 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:40 | Cannot read properties of undefined (reading 'map')
+undefined | failed | 2026-12-15 19:24:43 | Cannot read properties of undefined (reading 'map')
+US-013 | done | 2026-12-15 19:32:54 | Completed successfully
+US-014 | done | 2026-12-15 19:40:42 | Completed successfully
+US-015 | done | 2026-12-15 19:44:26 | Completed successfully
+US-016 | done | 2026-12-15 19:48:24 | Completed successfully
+US-017 | done | 2026-12-15 19:59:53 | Completed successfully
+US-020 | done | 2026-12-15 20:02:26 | Completed successfully
+US-021 | done | 2026-12-15 20:07:15 | Completed successfully
+US-023 | done | 2026-12-15 20:10:48 | Completed successfully
+US-018 | done | 2026-12-15 20:12:11 | Completed successfully
+US-019 | done | 2026-12-15 20:16:54 | Completed successfully
+US-022 | failed | 2026-12-15 20:17:22 | Cancelled by user

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "x13-sg-stereo-grad-up",
+  "name": "Stereocyte ascending-gradient response",
+  "objective": "Measure stereocyte drift under a steep density gradient.",
+  "description": "Measure stereocyte drift under a steep density gradient. Steep gradient alone with one stereocyte isolates directional sensing against the x13-ke stereocyte stress variant.",
+  "category": "process",
+  "manipulates": [
+    "density_gradient"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "density_gradient": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "stereocyte",
+      "position": [
+        0.0,
+        0.35
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "signal",
+    "sensing",
+    "isolation"
+  ]
+}

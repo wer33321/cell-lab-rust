@@ -1,0 +1,14 @@
+{
+ "experiment_id": "x13-cc-salinity-density",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "experiments\\x13-cc-salinity-density.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 0.368,
+   "samples": 21
+  }
+ ]
+}

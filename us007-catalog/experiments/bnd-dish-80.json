@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "bnd-dish-80",
+  "name": "Dish diameter 80: extreme confinement",
+  "objective": "Boundary case for the smallest stable dish.",
+  "description": "Boundary case for the smallest stable dish. Quadruple confinement relative to default; spawn positions and food placement must survive the tiny arena.",
+  "category": "boundary",
+  "manipulates": [
+    "plate.dish_diameter"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 2
+    }
+  ],
+  "plate": {
+    "dish_diameter": 80
+  },
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "confinement"
+  ]
+}

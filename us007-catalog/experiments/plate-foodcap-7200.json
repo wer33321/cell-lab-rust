@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "plate-foodcap-7200",
+  "name": "Food cap 7200: abundance ceiling",
+  "objective": "Measure supply under a generous food cap.",
+  "description": "Measure supply under a generous food cap. Tripled ceiling with default supply; the plateau height shows whether the cap or the production law binds at defaults.",
+  "category": "isolation-plate",
+  "manipulates": [
+    "plate.food_limit"
+  ],
+  "measures": [
+    "cells",
+    "food_mass"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [],
+  "plate": {
+    "food_limit": 7200
+  },
+  "measure_final": true,
+  "tags": [
+    "cap",
+    "food"
+  ]
+}

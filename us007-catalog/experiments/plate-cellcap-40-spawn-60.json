@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "plate-cellcap-40-spawn-60",
+  "name": "Cell cap 40 with 60 spawns",
+  "objective": "Verify the cell-limit cap rejects excess spawns.",
+  "description": "Verify the cell-limit cap rejects excess spawns. Sixty cells requested against a cap of forty: the accepted count plus the run's spawn_rejected count reveals how the cap is enforced (rejection vs overwrite).",
+  "category": "boundary",
+  "manipulates": [
+    "plate.cell_limit"
+  ],
+  "measures": [
+    "cells"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 60,
+      "on_reject": "continue"
+    }
+  ],
+  "plate": {
+    "cell_limit": 40
+  },
+  "measure_final": true,
+  "tags": [
+    "cap",
+    "boundary"
+  ]
+}

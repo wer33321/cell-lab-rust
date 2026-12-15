@@ -1,0 +1,102 @@
+{
+ "format": "us020-exported-candidate-1",
+ "exported_at": "2026-12-15T20:08:42+00:00",
+ "run_id": "optimise-run",
+ "candidate_id": "best",
+ "label": "best of run",
+ "fitness": 1.5230701836287428,
+ "source_run_source_dir": "C:\\Users\\lenny\\Desktop\\Cell lab rust\\us017-jobs\\jobs\\wf-e2e-210841\\optimise-run",
+ "provenance": {
+  "seed": 20261215,
+  "bounds": {
+   "radiation": [
+    0.0,
+    0.09
+   ],
+   "viscosity": [
+    0.2,
+    3.0
+   ],
+   "dynamic_friction": [
+    0.0,
+    1.0
+   ],
+   "static_friction": [
+    0.0,
+    1.0
+   ],
+   "nutrient_rate": [
+    0.0,
+    3.0
+   ],
+   "nutrient_chunk_size": [
+    0.0216,
+    1.152
+   ],
+   "nutrient_lumpiness": [
+    0.0,
+    1.0
+   ],
+   "nutrient_coating": [
+    0.0,
+    1.0
+   ],
+   "salinity": [
+    0.0,
+    1.0
+   ],
+   "light_amount": [
+    0.0,
+    2.0
+   ],
+   "light_range": [
+    0.0,
+    1.0
+   ],
+   "light_rotation": [
+    0.0,
+    1.0
+   ],
+   "gravity": [
+    0.0,
+    1.0
+   ],
+   "density": [
+    -3.3,
+    3.3
+   ],
+   "density_gradient": [
+    0.0,
+    1.0
+   ],
+   "max_age_hours": [
+    1.0,
+    48.0
+   ],
+   "initial_nitrates": [
+    0.0,
+    100000.0
+   ]
+  }
+ },
+ "parameters": {
+  "radiation": 0.010373658512985476,
+  "viscosity": 0.8193625033060528,
+  "dynamic_friction": 0.5731611963121281,
+  "static_friction": 0.6555464342906624,
+  "nutrient_rate": 1.150843892699886,
+  "nutrient_chunk_size": 0.7532966945312201,
+  "nutrient_lumpiness": 0.2872130275881192,
+  "nutrient_coating": 0.3630181834124054,
+  "salinity": 0.9964109113186158,
+  "light_amount": 1.1542873126915598,
+  "light_range": 0.8596873842409352,
+  "light_rotation": 0.9681361345833406,
+  "gravity": 0.0029563552176732864,
+  "density": 0.14086654082032535,
+  "density_gradient": 0.5126955459065936,
+  "max_age_hours": 13.891327792665662,
+  "initial_nitrates": 66165.67471876722
+ },
+ "apply_note": "This export is NOT applied automatically. To try it, feed the 'parameters' values into a us013 parameter override or an experiment spec by hand, after reviewing them."
+}

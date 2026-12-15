@@ -1,0 +1,14 @@
+{
+ "experiment_id": "visc-max-30-flagellocyte",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\visc-max-30-flagellocyte.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 0.367,
+   "samples": 31
+  }
+ ]
+}

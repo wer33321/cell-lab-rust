@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "x13-pr-death-spiral",
+  "name": "Death spiral under starvation plus radiation",
+  "objective": "Compound stress: starvation with mutation load.",
+  "description": "Compound stress: starvation with mutation load. Radiation 0.09 + zero feed + aging: death ordering distinguishes mutation deaths from starvation deaths over time.",
+  "category": "process",
+  "manipulates": [
+    "radiation",
+    "feed",
+    "cell_aging"
+  ],
+  "measures": [
+    "cells",
+    "deaths",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 240.0,
+  "measure_every_s": 12.0,
+  "parameters": {
+    "radiation": 0.09
+  },
+  "checkboxes": {
+    "cell_aging": true
+  },
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "process",
+    "stress",
+    "long-horizon"
+  ],
+  "feed": 0
+}

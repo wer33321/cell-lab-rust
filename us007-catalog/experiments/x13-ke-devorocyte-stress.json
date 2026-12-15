@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "x13-ke-devorocyte-stress",
+  "name": "Devorocyte environment response",
+  "objective": "Quantify how the devorocyte responds to one targeted environment change.",
+  "description": "Quantify how the devorocyte responds to one targeted environment change. Same single-cell setup as the baseline, with high osmotic load; comparing trajectories against the x13 baseline isolates this mechanic's contribution to the devorocyte's behaviour.",
+  "category": "interaction",
+  "manipulates": [
+    "salinity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "salinity": 0.9
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "devorocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "environment",
+    "isolation"
+  ]
+}

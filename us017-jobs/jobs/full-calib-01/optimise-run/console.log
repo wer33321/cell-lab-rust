@@ -1,0 +1,83 @@
+[full-calib-01] space: 17 params (radiation, viscosity, dynamic_friction, static_friction, nutrient_rate, nutrient_chunk_size, nutrient_lumpiness, nutrient_coating, salinity, light_amount, light_range, light_rotation, gravity, density, density_gradient, max_age_hours, initial_nitrates)
+  excluded param.cell_tuning.bond_break_stretch: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.bond_stiffness: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.brownian_motion: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.buoyancy_strength: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.cilia_reach: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.cilia_strength: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.cilia_thrust: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.cytoskeleton_upkeep: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.digestion: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.division_cost: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.division_force: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.division_min_age: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.division_nitrate_cost: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.flagellum_steering: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.flagellum_swim_upkeep: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.flagellum_thrust: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.global_upkeep: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.glue_stiffness: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.infection_chance: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.infection_cost: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.keratin_protection: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.lipase_strength: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.lipocyte_storage: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.lipocyte_transfer: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.mass_storage: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.muscle_frequency: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.muscle_strength: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.nitrate_fixation: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.nutrient_transfer: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.phagocyte_reach: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.photocyte_shading: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.photosynthesis: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.plume_lifetime: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.plume_radius: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.predation: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.predation_efficiency: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.secretion_cost: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.sensing: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.sensing_range: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.signal_decay: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.signal_diffusion: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.starvation_mass: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.stemocyte_energy: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.stemocyte_timer: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.toxin_damage: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.cell_tuning.virocyte_energy: cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)
+  excluded param.substrate.cell_aging: boolean: discrete, not CMA-ES suitable
+  excluded param.substrate.cell_limit: integer/quantized: handled by rounding, not continuous CMA-ES
+  excluded param.substrate.contamination: boolean: discrete, not CMA-ES suitable
+  excluded param.substrate.food_limit: integer/quantized: handled by rounding, not continuous CMA-ES
+  excluded param.substrate.kill_at_edge: boolean: discrete, not CMA-ES suitable
+  excluded param.substrate.mobile_food: boolean: discrete, not CMA-ES suitable
+  excluded param.substrate.nitrates_enabled: boolean: discrete, not CMA-ES suitable
+  excluded param.substrate.nutrient_lump_size: integer/quantized: handled by rounding, not continuous CMA-ES
+  excluded param.substrate.point_mutations_only: boolean: discrete, not CMA-ES suitable
+  gen 1: best=1.05231 sigma=0.286 invalid=7
+  gen 2: best=0.964282 sigma=0.28 invalid=5
+  gen 3: best=0.946415 sigma=0.281 invalid=1
+  gen 4: best=0.931799 sigma=0.287 invalid=1
+  gen 5: best=0.931799 sigma=0.291 invalid=2
+  gen 6: best=0.931799 sigma=0.296 invalid=1
+  gen 7: best=0.931799 sigma=0.3 invalid=3
+  gen 8: best=0.930858 sigma=0.294 invalid=4
+  gen 9: best=0.930858 sigma=0.277 invalid=1
+  gen 10: best=0.930858 sigma=0.252 invalid=3
+  gen 11: best=0.930858 sigma=0.246 invalid=1
+  gen 12: best=0.927971 sigma=0.234 invalid=0
+  gen 13: best=0.927971 sigma=0.23 invalid=4
+  gen 14: best=0.927971 sigma=0.215 invalid=1
+  gen 15: best=0.927971 sigma=0.209 invalid=2
+  gen 16: best=0.927971 sigma=0.203 invalid=0
+  gen 17: best=0.927971 sigma=0.189 invalid=0
+  gen 18: best=0.927971 sigma=0.18 invalid=0
+  gen 19: best=0.927971 sigma=0.177 invalid=0
+  gen 20: best=0.927971 sigma=0.168 invalid=0
+
+run full-calib-01: 20 generations, 240 evaluations, best fitness 0.927971
+  best parameters: {"radiation": 0.02775, "viscosity": 1.82962, "dynamic_friction": 0.20521, "static_friction": 0.96179, "nutrient_rate": 2.9219, "nutrient_chunk_size": 0.02168, "nutrient_lumpiness": 0.51467, "nutrient_coating": 0.44484, "salinity": 0.9983, "light_amount": 0.63274, "light_range": 0.65624, "light_rotation": 0.42066, "gravity": 1.0, "density": 0.02346, "density_gradient": 0.71051, "max_age_hours": 11.77832, "initial_nitrates": 14340.73846}
+  baseline 1.07273 -> improved: True
+  worst component: time_series:age_hours err=1.17 contribution=0.26
+  severe components: categorical:food_present_ever, categorical:survived_to_end
+  artefacts: C:\Users\lenny\Desktop\Cell lab rust\us017-jobs\jobs\full-calib-01\optimise-run

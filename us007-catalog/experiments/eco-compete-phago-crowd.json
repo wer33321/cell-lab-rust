@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "eco-compete-phago-crowd",
+  "name": "Local competition among feeders",
+  "objective": "Measure crowding effects among identical feeders.",
+  "description": "Measure crowding effects among identical feeders. Six phagocytes clustered together; local food depletion and division space pressure show as suppressed births relative to spread placement.",
+  "category": "ecology",
+  "manipulates": [
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 240,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 6
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "competition"
+  ]
+}

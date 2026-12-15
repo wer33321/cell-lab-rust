@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "nutri-rate-025-mobile-food",
+  "name": "Scarce mobile supply: rate 0.25 with mobile food",
+  "objective": "Test whether mobile nutrients ease foraging under scarcity.",
+  "description": "Test whether mobile nutrients ease foraging under scarcity. Same scarce supply as nutri-rate-025 but food drifts, letting feeders encounter pellets they could never reach in a static dish.",
+  "category": "interaction",
+  "manipulates": [
+    "nutrient_rate",
+    "mobile_food"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "nutrient_rate": 0.25
+  },
+  "checkboxes": {
+    "mobile_food": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "food",
+    "interaction"
+  ]
+}

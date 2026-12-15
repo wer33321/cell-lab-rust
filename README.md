@@ -343,3 +343,17 @@ populations, plus direct and cached timeline sweeps. Run it without concurrent
 builds or GUI tests; timings are machine-dependent and do not measure GPU frame rate.
 The Windows release build statically links the C runtime.
 
+## Testing program & persistent knowledge
+
+The original-game-vs-Rust testing system (experiment runner, comparison
+tooling, correctness dashboard) lives in `us004-runner/`, `us006-framework/`,
+`us007-catalog/`, `us008-registry/`, `us009-compare/`, and `us010-dashboard/`,
+with the one-command end-to-end workflow in `us012-e2e/`
+(`python us012-e2e/pipeline.py run <experiment-id>` — see
+[us012-e2e/WORKFLOW.md](us012-e2e/WORKFLOW.md)).
+All reverse-engineering findings, change history, and per-run provenance
+(git commit, binary hash, versions) persist in the project knowledge store
+`knowledge/` — see [knowledge/INDEX.md](knowledge/INDEX.md) and
+[knowledge/DATA-FORMATS.md](knowledge/DATA-FORMATS.md) for the full data
+layout, durability guarantees, and session-continuity rules.
+

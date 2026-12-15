@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "x13-lg-pop-sustain",
+  "name": "Sustained population under cap",
+  "objective": "Long run near the population cap with steady feed.",
+  "description": "Long run near the population cap with steady feed. Cap-adjacent population for 5 minutes: division and death must balance without oscillation blow-up.",
+  "category": "trajectory",
+  "manipulates": [
+    "plate.cell_limit",
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "births",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 300.0,
+  "measure_every_s": 30.0,
+  "parameters": {
+    "nutrient_rate": 1.6
+  },
+  "checkboxes": {},
+  "entities": [],
+  "plate": {
+    "cell_limit": 80
+  },
+  "measure_final": true,
+  "tags": [
+    "long-horizon",
+    "capacity"
+  ]
+}

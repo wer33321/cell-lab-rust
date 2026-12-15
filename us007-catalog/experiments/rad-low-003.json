@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "rad-low-003",
+  "name": "Radiation 0.03: low mutagenic pressure",
+  "objective": "Measure demographic impact of radiation level 0.03.",
+  "description": "Measure demographic impact of radiation level 0.03. Same three-cell aging colony as the radiation baseline with radiation=0.03; births/deaths divergence from baseline isolates the mutation load.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "radiation",
+    "cell_aging"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "radiation": 0.03
+  },
+  "checkboxes": {
+    "cell_aging": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 3
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "mutation"
+  ]
+}

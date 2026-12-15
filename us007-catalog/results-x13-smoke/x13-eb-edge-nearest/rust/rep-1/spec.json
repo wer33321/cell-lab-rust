@@ -1,0 +1,28 @@
+{
+ "substrate": {
+  "dish_diameter": 520
+ },
+ "dish_radius": 1.0,
+ "spawn": [
+  {
+   "kind": "phagocyte",
+   "pos": [
+    225.9,
+    0.0
+   ],
+   "count": 1
+  },
+  {
+   "kind": "phagocyte",
+   "pos": [
+    229.5,
+    0.0
+   ],
+   "count": 1,
+   "on_reject": "continue"
+  }
+ ],
+ "ticks": 5400,
+ "sample_every": 360,
+ "inspect_after": true
+}

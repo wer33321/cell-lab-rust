@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "x13-nt-age-off-fix",
+  "name": "Fixation under aging disabled",
+  "objective": "Isolate the aging gate's effect on nitrate-consuming kinds.",
+  "description": "Isolate the aging gate's effect on nitrate-consuming kinds. Nitrocyte with nitrates on but cell_aging off: if the ledger turns over anyway, turnover is metabolism-driven, not lifespan-driven.",
+  "category": "interaction",
+  "manipulates": [
+    "cell_aging",
+    "nitrates_enabled",
+    "initial_nitrates"
+  ],
+  "measures": [
+    "nitrates",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 150.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {
+    "nitrates_enabled": true,
+    "cell_aging": false
+  },
+  "entities": [
+    {
+      "kind": "nitrocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "initial_nitrates": 240.0
+  },
+  "measure_final": true,
+  "tags": [
+    "nitrates",
+    "aging",
+    "isolation"
+  ]
+}

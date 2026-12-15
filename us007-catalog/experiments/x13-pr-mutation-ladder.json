@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "x13-pr-mutation-ladder",
+  "name": "Radiation mutation ladder",
+  "objective": "Track mutation accumulation at mid radiation with point-mutation filtering.",
+  "description": "Track mutation accumulation at mid radiation with point-mutation filtering. Radiation 0.045 with point_mutations_only on and feed: the readout genotype spread separates rate from kind of genetic change.",
+  "category": "process",
+  "manipulates": [
+    "radiation",
+    "point_mutations_only",
+    "feed"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 240.0,
+  "measure_every_s": 12.0,
+  "parameters": {
+    "radiation": 0.045
+  },
+  "checkboxes": {
+    "point_mutations_only": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 4
+    }
+  ],
+  "plate": {
+    "cell_limit": 150
+  },
+  "measure_final": true,
+  "tags": [
+    "process",
+    "mutation",
+    "ladder"
+  ],
+  "feed": 10
+}

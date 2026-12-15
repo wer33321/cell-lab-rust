@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "eco-nitro-cycle",
+  "name": "Nitrogen exchange community",
+  "objective": "Observe nitrogen movement between converters and photosynthesizers.",
+  "description": "Observe nitrogen movement between converters and photosynthesizers. Nitrocyte with two photocytes over an empty reserve; the nitrates curve and photocyte growth together show the exchange loop.",
+  "category": "ecology",
+  "manipulates": [
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 300,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "nitrocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "photocyte",
+      "position": [
+        -0.25,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "photocyte",
+      "position": [
+        0.25,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "nitrogen",
+    "community"
+  ]
+}

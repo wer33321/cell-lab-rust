@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "ref-empty-dish-food-dynamics",
+  "name": "Baseline: empty dish food dynamics",
+  "objective": "Quantify spontaneous nutrient production with no cells present.",
+  "description": "Quantify spontaneous nutrient production with no cells present. No entities; the nutrient-rate law is the only food source, so the food-mass curve shows the pure supply dynamics before any consumption.",
+  "category": "reference",
+  "manipulates": [
+    "<nothing \u2014 defaults>"
+  ],
+  "measures": [
+    "cells",
+    "food_mass"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "control",
+    "food"
+  ]
+}

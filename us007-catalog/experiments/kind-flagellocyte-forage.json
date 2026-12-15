@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "kind-flagellocyte-forage",
+  "name": "flagellocyte forage",
+  "objective": "Test swimmer foraging toward scattered food.",
+  "description": "Test swimmer foraging toward scattered food. Swimmer with mobile drifting supply; position spread shows active foraging versus passive drift.",
+  "category": "organism",
+  "manipulates": [
+    "entities",
+    "mobile_food"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {
+    "mobile_food": true
+  },
+  "entities": [
+    {
+      "kind": "flagellocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "flagellocyte",
+    "forage"
+  ]
+}

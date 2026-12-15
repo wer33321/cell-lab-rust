@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "kind-nitrocyte-draw",
+  "name": "nitrocyte draw",
+  "objective": "Test nitrogen drawdown from an above-default reserve.",
+  "description": "Test nitrogen drawdown from an above-default reserve. Nitrogen specialist over a 300-unit reserve; nitrates trajectory shows converter pacing.",
+  "category": "organism",
+  "manipulates": [
+    "entities",
+    "plate.initial_nitrates"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "nitrates"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "nitrocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "initial_nitrates": 300.0
+  },
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "nitrocyte",
+    "draw"
+  ]
+}

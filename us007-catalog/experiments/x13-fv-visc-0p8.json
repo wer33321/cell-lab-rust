@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "x13-fv-visc-0p8",
+  "name": "Viscosity band 0.8",
+  "objective": "Measure glide resistance in the viscosity band 0.8.",
+  "description": "Measure glide resistance in the viscosity band 0.8. Band sweep between the existing low/high probes with a neutral flagellocyte reference; drag should scale smoothly across the band.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "viscosity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "viscosity": 0.8
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "flagellocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "medium",
+    "grid"
+  ]
+}

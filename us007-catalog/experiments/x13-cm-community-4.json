@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "x13-cm-community-4",
+  "name": "Community: chemical-plus-light guild",
+  "objective": "Measure the chemical-plus-light guild community trajectory.",
+  "description": "Measure the chemical-plus-light guild community trajectory. Equal-count mixed community; trajectory and readouts characterise cross-kind coupling absent from single-kind coverage.",
+  "category": "ecology",
+  "manipulates": [
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 180.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "nitrocyte",
+      "position": [
+        -0.2,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.2,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "cell_limit": 300
+  },
+  "measure_final": true,
+  "tags": [
+    "community"
+  ]
+}

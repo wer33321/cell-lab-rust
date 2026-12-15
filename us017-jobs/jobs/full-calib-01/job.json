@@ -1,0 +1,22 @@
+{
+ "kind": "calibration",
+ "synthetic": null,
+ "dataset": "calibration-ref",
+ "experiment": "salt-050-mid-salinity",
+ "target": "original",
+ "include": null,
+ "popsize": 12,
+ "generations": 20,
+ "sigma": 0.3,
+ "seed": 20261215,
+ "tolfun": 0.0,
+ "stagnation": null,
+ "eval_timeout": 240.0,
+ "weights_file": null,
+ "severe_threshold": 2.0,
+ "severe_weight": 4.0,
+ "baseline": true,
+ "priority": null,
+ "threads": 1,
+ "note": "full-variable calibration: all 17 exposable continuous parameters vs original reference"
+}

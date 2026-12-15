@@ -1,0 +1,14 @@
+{
+ "experiment_id": "traj-600-steady-state",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\traj-600-steady-state.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 3.068,
+   "samples": 61
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "bnd-void-rate-0",
+  "name": "Void dish: zero supply, no cells",
+  "objective": "Confirm no spontaneous food appears with the supply law at zero.",
+  "description": "Confirm no spontaneous food appears with the supply law at zero. Empty dish, rate 0: food mass must stay at zero forever \u2014 the invariant check of the production law.",
+  "category": "boundary",
+  "manipulates": [
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "food_mass"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "nutrient_rate": 0.0
+  },
+  "checkboxes": {},
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "invariant"
+  ]
+}

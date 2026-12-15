@@ -1,0 +1,43 @@
+{
+ "name": "vars-test",
+ "started_wall": 1797279610.506447,
+ "status": "completed",
+ "pid": 6135,
+ "seeded": true,
+ "applied_variables": [
+  {
+   "ok": true,
+   "slider": "salinity",
+   "requested": 0.7,
+   "progress_target": 700,
+   "progress_realized": 700,
+   "value_realized": 0.7,
+   "value_from_target": 0.7
+  },
+  {
+   "ok": true,
+   "slider": "light",
+   "requested": 1.5,
+   "progress_target": 750,
+   "progress_realized": 750,
+   "value_realized": 1.5,
+   "value_from_target": 1.5
+  },
+  {
+   "ok": true,
+   "slider": "grad",
+   "requested": -1.0,
+   "progress_target": 500,
+   "progress_realized": 500,
+   "value_realized": -1.0,
+   "value_from_target": -1.0
+  },
+  {
+   "ok": false,
+   "reason": "checkBox_mobile_food not on screen"
+  }
+ ],
+ "verdict": "ok",
+ "ended_wall": 1797279681.4085493,
+ "samples": 6
+}

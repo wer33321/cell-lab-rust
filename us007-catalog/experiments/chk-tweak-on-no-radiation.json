@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "chk-tweak-on-no-radiation",
+  "name": "Point-mutation filter without radiation: neutral control",
+  "objective": "Verify the mutation filter alone does not change demographics.",
+  "description": "Verify the mutation filter alone does not change demographics. Only-point-mutations on with zero radiation should be near-neutral; any demographic shift here is an artifact, not a mutation-spectrum effect.",
+  "category": "isolation-checkbox",
+  "manipulates": [
+    "point_mutations_only"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {
+    "point_mutations_only": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 3
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "mutation",
+    "control"
+  ]
+}

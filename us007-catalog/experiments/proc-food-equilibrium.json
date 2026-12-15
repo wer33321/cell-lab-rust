@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "proc-food-equilibrium",
+  "name": "Food equilibrium plateau",
+  "objective": "Measure the spontaneous-food equilibrium with no consumers.",
+  "description": "Measure the spontaneous-food equilibrium with no consumers. Default dish with no cells: food mass climbs toward the balance between production law and any self-decay, giving the clean supply curve.",
+  "category": "process",
+  "manipulates": [
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 180,
+  "measure_every_s": 5,
+  "parameters": {
+    "nutrient_rate": 1.5
+  },
+  "checkboxes": {},
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "food",
+    "equilibrium"
+  ]
+}

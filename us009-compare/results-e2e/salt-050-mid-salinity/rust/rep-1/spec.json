@@ -1,0 +1,18 @@
+{
+ "substrate": {
+  "salinity": 0.5
+ },
+ "spawn": [
+  {
+   "kind": "phagocyte",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "count": 1
+  }
+ ],
+ "ticks": 5400,
+ "sample_every": 180,
+ "inspect_after": true
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "nutri-chunk-min",
+  "name": "Chunk size minimum: dust supply",
+  "objective": "Measure supply dynamics as fine dust (minimum chunk size).",
+  "description": "Measure supply dynamics as fine dust (minimum chunk size). Minimum particle size yields maximal particle count for minimal mass \u2014 particle count versus mass shows the granularity regime.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "nutrient_chunk_size"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "nutrient_chunk_size": 0.0216
+  },
+  "checkboxes": {},
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "food"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "int-salt-000-nutri-025",
+  "name": "Freshwater ease with scarce supply",
+  "objective": "Freshwater ease with scarce supply",
+  "description": "Freshwater ease with scarce supply Minimal osmotic cost but thin supply; separates supply effects from osmotic effects in the squeeze experiments. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "salinity",
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "salinity": 0.0,
+    "nutrient_rate": 0.25
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

@@ -1,0 +1,1 @@
+﻿{"ok":false,"error":{"code":"UNSUPPORTED_OUTPUT_COMBINATION","message":"--columns is available only with --format csv or --format tsv."}}

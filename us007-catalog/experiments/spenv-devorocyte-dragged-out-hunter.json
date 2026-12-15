@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "spenv-devorocyte-dragged-out-hunter",
+  "name": "devorocyte: dragged-out hunter",
+  "objective": "Measure devorocyte behaviour in dragged-out hunter.",
+  "description": "Measure devorocyte behaviour in dragged-out hunter. Predator at max drag measures how viscosity protects prey.",
+  "category": "organism",
+  "manipulates": [
+    "entities",
+    "viscosity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "viscosity": 3.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "devorocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "devorocyte",
+    "environment"
+  ]
+}

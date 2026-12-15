@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "ref-contaminated-default",
+  "name": "Baseline: contaminated dish",
+  "objective": "Characterise survival of randomly seeded cells under default conditions.",
+  "description": "Characterise survival of randomly seeded cells under default conditions. Contamination checkbox on; cells-count trajectory shows establishment rate of the random population in the default dish.",
+  "category": "reference",
+  "manipulates": [
+    "contamination"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {
+    "contamination": true
+  },
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "control"
+  ]
+}

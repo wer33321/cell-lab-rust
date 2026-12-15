@@ -1,0 +1,193 @@
+{
+ "backend": "original",
+ "experiment_id": "nutri-rate-025",
+ "definition_hash": "5d7417113cb29937301b5b97e122aeca0145f1e90d0cf474cdbe86606c9d54ab",
+ "repetition": 1,
+ "status": "ok",
+ "error": null,
+ "started_wall": 1797296824.6512644,
+ "ended_wall": 1797296992.1942673,
+ "duration_wall": 167.543,
+ "initial_conditions": {
+  "parameters": {
+   "nutrient_rate": 0.25
+  },
+  "checkboxes": {},
+  "plate": {},
+  "entities": [
+   {
+    "kind": "phagocyte",
+    "position": [
+     0.0,
+     0.0
+    ],
+    "count": 1
+   }
+  ],
+  "feed": null,
+  "duration_s": 90.0,
+  "measure_every_s": 3.0
+ },
+ "samples": [
+  {
+   "t_wall": 1797296852.852501,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296857.8116853,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296862.7803905,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296867.7416947,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296872.7032995,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296877.665057,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296882.6279314,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296887.5885093,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296892.5498745,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296897.5046337,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296902.4662013,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296907.4262762,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296912.3856022,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296917.343622,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296922.2996094,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296927.260295,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296932.223994,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296937.1793573,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797296942.142653,
+   "age_hours": 0.0,
+   "cells": 0,
+   "food_mass": 0.0
+  }
+ ],
+ "final": null,
+ "readouts": [
+  "Age: 0,10 h&#10;Mass: 2,88 ng&#10;Diameter: 26,8 \u03bcm&#10;Nitrogen reserve: 100%&#10;Toxins: 0,00 \u03bcmol/L&#10;",
+  "Active mode: M1&#10;Type: Phagocyte&#10;Mirrored: False&#10;Tag: User cell&#10;Mutations: 0&#10;"
+ ],
+ "native": {
+  "view_center": [
+   1280,
+   739
+  ],
+  "view_radius_px": 250,
+  "pid": 25993,
+  "applied_variables": [
+   {
+    "ok": true,
+    "slider": "food",
+    "requested": 0.25,
+    "progress_target": 17,
+    "progress_realized": 17,
+    "value_realized": 0.255,
+    "value_from_target": 0.255
+   }
+  ],
+  "feed_supported": true,
+  "spawned": [
+   {
+    "ok": true,
+    "spawned_at": [
+     1280,
+     739
+    ]
+   }
+  ],
+  "entity_note": "entity spawns happen after the sampling window in the original (substrate screen cannot host scope entities; see README)",
+  "final_inspect": {
+   "ok": true,
+   "hit_at": [
+    1279,
+    738
+   ],
+   "via": "pixel"
+  },
+  "reproducibility": "deterministic for fixed entity positions; contamination and nutrient spawning are stochastic in the original (AC 8)"
+ },
+ "started_iso": "2026-12-15T01:07:04+00:00",
+ "finished_iso": "2026-12-15T01:09:52+00:00"
+}

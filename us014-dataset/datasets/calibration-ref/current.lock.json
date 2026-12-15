@@ -1,0 +1,7 @@
+{
+ "dataset": "calibration-ref",
+ "version": 1,
+ "file": "us014-dataset\\datasets\\calibration-ref\\v1\\dataset.json",
+ "sha256": "bb224fe12eda8d0afe531d4bff5212a13476157c860e5c849eb5f78d80acbd4c",
+ "created": "2026-12-15T19:40:29+00:00"
+}

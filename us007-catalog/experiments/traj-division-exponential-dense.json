@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "traj-division-exponential-dense",
+  "name": "Exponential division phase, densely sampled",
+  "objective": "Resolve the exponential phase with 2 s sampling.",
+  "description": "Resolve the exponential phase with 2 s sampling. Four fed cells at 400 s: births timing at fine resolution measures the doubling interval precisely.",
+  "category": "trajectory",
+  "manipulates": [
+    "nutrient_rate",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 400,
+  "measure_every_s": 2,
+  "parameters": {
+    "nutrient_rate": 3.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 4
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "division",
+    "long-horizon"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "experiment_id": "salt-100-maximum-hypertonic-stress",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\salt-100-maximum-hypertonic-stress.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 0.28,
+   "samples": 31
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "ref-sampling-fine-025",
+  "name": "Trajectory: fine sampling (0.25 s)",
+  "objective": "Resolve fast transients with 0.25 s measurement intervals.",
+  "description": "Resolve fast transients with 0.25 s measurement intervals. High-resolution sampling of the baseline to capture early dynamics that coarser intervals miss; also bounds framework sampling overhead.",
+  "category": "trajectory",
+  "manipulates": [
+    "measure_every_s"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 60,
+  "measure_every_s": 0.25,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "sampling"
+  ]
+}

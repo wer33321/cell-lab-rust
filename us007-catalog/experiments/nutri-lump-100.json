@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "nutri-lump-100",
+  "name": "Lumpiness 1.0: full clustering",
+  "objective": "Measure foraging geometry under supply lumpiness 1.0.",
+  "description": "Measure foraging geometry under supply lumpiness 1.0. Lumpy supply concentrates food into patches (full clustering); feeder travel-versus-eating behaviour differs from the uniform default.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "nutrient_lumpiness"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "nutrient_lumpiness": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "food"
+  ]
+}

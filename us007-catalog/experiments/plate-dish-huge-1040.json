@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "plate-dish-huge-1040",
+  "name": "Huge dish (diameter 1040)",
+  "objective": "Measure dilution effects in a double-size dish.",
+  "description": "Measure dilution effects in a double-size dish. The same supply spreads over 4x the area; local food density halves and foraging travel grows.",
+  "category": "isolation-plate",
+  "manipulates": [
+    "plate.dish_diameter"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "dish_diameter": 1040
+  },
+  "measure_final": true,
+  "tags": [
+    "confinement"
+  ]
+}

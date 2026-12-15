@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "x13-sg-photo-dim-0p9",
+  "name": "Photocyte response at dim light 0.9",
+  "objective": "Measure photosynthesis output at low illumination 0.9.",
+  "description": "Measure photosynthesis output at low illumination 0.9. Completes the light-response curve below the existing grid: growth slope near the detection threshold.",
+  "category": "process",
+  "manipulates": [
+    "light_amount"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "light_amount": 0.9
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "signal",
+    "light",
+    "low-irradiance"
+  ]
+}

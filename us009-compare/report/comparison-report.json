@@ -1,0 +1,764 @@
+{
+ "pairs": [
+  {
+   "experiment_id": "flagellocyte-roam",
+   "definition_found": true,
+   "backends": [
+    "rust"
+   ],
+   "status": "unpaired",
+   "reason": "only backend(s) present: ['rust'] \u2014 a comparison requires both implementations"
+  },
+  {
+   "experiment_id": "nutri-rate-025",
+   "definition_found": true,
+   "backends": [
+    "original",
+    "rust"
+   ],
+   "run_statuses": {
+    "original": "ok",
+    "rust": "ok"
+   },
+   "status": "complete",
+   "notes": [
+    "structural: the original backend spawns entities in the microscope phase AFTER the sampling window; the rust backend has them from tick 0 \u2014 the cells trajectory comparison is structurally biased for entity experiments",
+    "frozen-sandbox caveat: every shared ORIGINAL channel read constant zero across the window while rust progressed \u2014 the launched Quick-Sandbox sim clock did not advance on this launch path (spawns DO register in the overlay; age/food never move). Trajectory gaps reflect frozen-vs-stepping simulation, not necessarily model divergence (registry: mec.instrumentation-frozen-sandbox-start)."
+   ],
+   "variable_comparison": {
+    "nutrient_rate": {
+     "intended": 0.25,
+     "original_realized": 0.255,
+     "rust_set": 0.25,
+     "status": "compared",
+     "abs_error": 0.0050000000000000044,
+     "rel_error": 0.020000000000000018
+    }
+   },
+   "sample_counts": {
+    "original": 19,
+    "rust": 31
+   },
+   "trajectories": {
+    "cells": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 0.3157894736842105,
+     "mae": 0.3157894736842105,
+     "rmse": 0.5619514869490163,
+     "max_error": 1,
+     "relative_error": 1.0,
+     "bias": 0.3157894736842105,
+     "alignment": "index-fraction (sample cadence equal by definition)",
+     "structural_warning": "original entities spawn only after the sampling window \u2014 see notes"
+    },
+    "food_mass": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 66.2134538951673,
+     "mae": 66.2134538951673,
+     "rmse": 77.52857890530763,
+     "max_error": 132.4342803955078,
+     "relative_error": 1.0,
+     "bias": 66.2134538951673,
+     "alignment": "index-fraction (sample cadence equal by definition)"
+    },
+    "age_hours": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 1.5000001050924,
+     "mae": 1.5000001050924,
+     "rmse": 1.7551429414917803,
+     "max_error": 3.000000238418579,
+     "relative_error": 1.0,
+     "bias": 1.5000001050924,
+     "alignment": "index-fraction (sample cadence equal by definition); age-resolution caveat applies",
+     "caveat": "the original overlay advances substrate age in coarse sim-hours and lags; treat age deltas as resolution-limited, not necessarily wrong"
+    },
+    "_original_absent_note": "rust-only sample channels (no original overlay equivalent): food_particles, bonds, nitrates, births, deaths, sim_seconds"
+   },
+   "event_timing": {
+    "status": "unavailable",
+    "reason": "no cell-count events on original \u2014 timing cannot be compared (events may exist at finer resolution than sampling, or structurally unavailable)"
+   },
+   "discrete_outcomes": {
+    "original": {
+     "survived_to_end": false,
+     "trend": "flat",
+     "under_cap": null,
+     "food_present_ever": false,
+     "spawns_accepted": 1,
+     "spawns_rejected": null,
+     "final_inspect_hit": true
+    },
+    "rust": {
+     "survived_to_end": false,
+     "trend": "shrinking",
+     "under_cap": null,
+     "food_present_ever": true,
+     "spawns_accepted": 1,
+     "spawns_rejected": 0,
+     "final_inspect_hit": null
+    },
+    "mismatches": [
+     {
+      "outcome": "food_present_ever",
+      "original": false,
+      "rust": true
+     },
+     {
+      "outcome": "trend",
+      "original": "flat",
+      "rust": "shrinking"
+     }
+    ]
+   },
+   "final_readouts": {
+    "original_count": 2,
+    "rust_count": 0,
+    "original_kinds": [],
+    "rust_kinds": [],
+    "unit_caveat": "original masses are display-scaled (x10 ng, diameters x1000 um) \u2014 not numerically comparable to rust raw sim units without conversion"
+   }
+  },
+  {
+   "experiment_id": "ref-contaminated-default",
+   "definition_found": true,
+   "backends": [
+    "original",
+    "rust"
+   ],
+   "run_statuses": {
+    "original": "ok",
+    "rust": "ok"
+   },
+   "status": "complete",
+   "notes": [],
+   "variable_comparison": {},
+   "sample_counts": {
+    "original": 19,
+    "rust": 31
+   },
+   "trajectories": {
+    "cells": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 100.0,
+     "mean_test": 264.2631578947368,
+     "mae": 290.6842105263158,
+     "rmse": 477.7358331921413,
+     "max_error": 1100,
+     "relative_error": 1.0999800836486757,
+     "bias": 164.26315789473685,
+     "alignment": "index-fraction (sample cadence equal by definition)"
+    },
+    "food_mass": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 264.8785197609349,
+     "mae": 264.8785197609349,
+     "rmse": 310.05716443246104,
+     "max_error": 530.9996948242188,
+     "relative_error": 1.0,
+     "bias": 264.8785197609349,
+     "alignment": "index-fraction (sample cadence equal by definition)"
+    },
+    "age_hours": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 1.5000001050924,
+     "mae": 1.5000001050924,
+     "rmse": 1.7551429414917803,
+     "max_error": 3.000000238418579,
+     "relative_error": 1.0,
+     "bias": 1.5000001050924,
+     "alignment": "index-fraction (sample cadence equal by definition); age-resolution caveat applies",
+     "caveat": "the original overlay advances substrate age in coarse sim-hours and lags; treat age deltas as resolution-limited, not necessarily wrong"
+    },
+    "_original_absent_note": "rust-only sample channels (no original overlay equivalent): food_particles, bonds, nitrates, births, deaths, sim_seconds"
+   },
+   "event_timing": {
+    "status": "unavailable",
+    "reason": "no cell-count events on original \u2014 timing cannot be compared (events may exist at finer resolution than sampling, or structurally unavailable)"
+   },
+   "discrete_outcomes": {
+    "original": {
+     "survived_to_end": true,
+     "trend": "flat",
+     "under_cap": null,
+     "food_present_ever": false,
+     "spawns_accepted": 0,
+     "spawns_rejected": null,
+     "final_inspect_hit": null
+    },
+    "rust": {
+     "survived_to_end": true,
+     "trend": "growing",
+     "under_cap": null,
+     "food_present_ever": true,
+     "spawns_accepted": 0,
+     "spawns_rejected": 0,
+     "final_inspect_hit": null
+    },
+    "mismatches": [
+     {
+      "outcome": "food_present_ever",
+      "original": false,
+      "rust": true
+     },
+     {
+      "outcome": "trend",
+      "original": "flat",
+      "rust": "growing"
+     }
+    ]
+   },
+   "final_readouts": {
+    "original_count": 0,
+    "rust_count": 1200,
+    "original_kinds": [],
+    "rust_kinds": [
+     "Devorocyte",
+     "Photocyte"
+    ],
+    "unit_caveat": "original masses are display-scaled (x10 ng, diameters x1000 um) \u2014 not numerically comparable to rust raw sim units without conversion"
+   }
+  },
+  {
+   "experiment_id": "ref-phagocyte-baseline",
+   "definition_found": true,
+   "backends": [
+    "original",
+    "rust"
+   ],
+   "run_statuses": {
+    "original": "ok",
+    "rust": "ok"
+   },
+   "status": "complete",
+   "notes": [
+    "structural: the original backend spawns entities in the microscope phase AFTER the sampling window; the rust backend has them from tick 0 \u2014 the cells trajectory comparison is structurally biased for entity experiments",
+    "frozen-sandbox caveat: every shared ORIGINAL channel read constant zero across the window while rust progressed \u2014 the launched Quick-Sandbox sim clock did not advance on this launch path (spawns DO register in the overlay; age/food never move). Trajectory gaps reflect frozen-vs-stepping simulation, not necessarily model divergence (registry: mec.instrumentation-frozen-sandbox-start)."
+   ],
+   "variable_comparison": {},
+   "sample_counts": {
+    "original": 18,
+    "rust": 31
+   },
+   "trajectories": {
+    "cells": {
+     "status": "compared",
+     "n_pairs": 18,
+     "mean_ref": 0.0,
+     "mean_test": 0.4444444444444444,
+     "mae": 0.4444444444444444,
+     "rmse": 0.6666666666666666,
+     "max_error": 1,
+     "relative_error": 1.0,
+     "bias": 0.4444444444444444,
+     "alignment": "index-fraction (sample cadence equal by definition)",
+     "structural_warning": "original entities spawn only after the sampling window \u2014 see notes"
+    },
+    "food_mass": {
+     "status": "compared",
+     "n_pairs": 18,
+     "mean_ref": 0.0,
+     "mean_test": 264.9552989535862,
+     "mae": 264.9552989535862,
+     "rmse": 309.5709760287098,
+     "max_error": 529.608154296875,
+     "relative_error": 1.0,
+     "bias": 264.9552989535862,
+     "alignment": "index-fraction (sample cadence equal by definition)"
+    },
+    "age_hours": {
+     "status": "compared",
+     "n_pairs": 18,
+     "mean_ref": 0.0,
+     "mean_test": 1.5000000877512827,
+     "mae": 1.5000000877512827,
+     "rmse": 1.7530926094908676,
+     "max_error": 3.000000238418579,
+     "relative_error": 1.0,
+     "bias": 1.5000000877512827,
+     "alignment": "index-fraction (sample cadence equal by definition); age-resolution caveat applies",
+     "caveat": "the original overlay advances substrate age in coarse sim-hours and lags; treat age deltas as resolution-limited, not necessarily wrong"
+    },
+    "_original_absent_note": "rust-only sample channels (no original overlay equivalent): food_particles, bonds, nitrates, births, deaths, sim_seconds"
+   },
+   "event_timing": {
+    "status": "unavailable",
+    "reason": "no cell-count events on original \u2014 timing cannot be compared (events may exist at finer resolution than sampling, or structurally unavailable)"
+   },
+   "discrete_outcomes": {
+    "original": {
+     "survived_to_end": false,
+     "trend": "flat",
+     "under_cap": null,
+     "food_present_ever": false,
+     "spawns_accepted": 1,
+     "spawns_rejected": null,
+     "final_inspect_hit": true
+    },
+    "rust": {
+     "survived_to_end": false,
+     "trend": "shrinking",
+     "under_cap": null,
+     "food_present_ever": true,
+     "spawns_accepted": 1,
+     "spawns_rejected": 0,
+     "final_inspect_hit": null
+    },
+    "mismatches": [
+     {
+      "outcome": "food_present_ever",
+      "original": false,
+      "rust": true
+     },
+     {
+      "outcome": "trend",
+      "original": "flat",
+      "rust": "shrinking"
+     }
+    ]
+   },
+   "final_readouts": {
+    "original_count": 2,
+    "rust_count": 0,
+    "original_kinds": [],
+    "rust_kinds": [],
+    "unit_caveat": "original masses are display-scaled (x10 ng, diameters x1000 um) \u2014 not numerically comparable to rust raw sim units without conversion"
+   }
+  },
+  {
+   "experiment_id": "salinity-stress",
+   "definition_found": true,
+   "backends": [
+    "original",
+    "rust"
+   ],
+   "run_statuses": {
+    "original": "ok",
+    "rust": "ok"
+   },
+   "status": "complete",
+   "notes": [
+    "structural: the original backend spawns entities in the microscope phase AFTER the sampling window; the rust backend has them from tick 0 \u2014 the cells trajectory comparison is structurally biased for entity experiments",
+    "structural: discrete feed is rust-only; the original governs food via the nutrient-rate slider",
+    "frozen-sandbox caveat: every shared ORIGINAL channel read constant zero across the window while rust progressed \u2014 the launched Quick-Sandbox sim clock did not advance on this launch path (spawns DO register in the overlay; age/food never move). Trajectory gaps reflect frozen-vs-stepping simulation, not necessarily model divergence (registry: mec.instrumentation-frozen-sandbox-start)."
+   ],
+   "variable_comparison": {
+    "salinity": {
+     "intended": 0.9,
+     "original_realized": 0.9,
+     "rust_set": 0.9,
+     "status": "compared",
+     "abs_error": 0.0,
+     "rel_error": 0.0
+    },
+    "nutrient_rate": {
+     "intended": 2.0,
+     "original_realized": 2.0100000000000002,
+     "rust_set": 2.0,
+     "status": "compared",
+     "abs_error": 0.010000000000000231,
+     "rel_error": 0.0050000000000001155
+    }
+   },
+   "sample_counts": {
+    "original": 10,
+    "rust": 16
+   },
+   "trajectories": {
+    "cells": {
+     "status": "compared",
+     "n_pairs": 10,
+     "mean_ref": 0.0,
+     "mean_test": 3.2,
+     "mae": 3.2,
+     "rmse": 3.255764119219941,
+     "max_error": 5,
+     "relative_error": 1.0,
+     "bias": 3.2,
+     "alignment": "index-fraction (sample cadence equal by definition)",
+     "structural_warning": "original entities spawn only after the sampling window \u2014 see notes"
+    },
+    "food_mass": {
+     "status": "compared",
+     "n_pairs": 10,
+     "mean_ref": 0.0,
+     "mean_test": 268.3892723560333,
+     "mae": 268.3892723560333,
+     "rmse": 316.32688199418067,
+     "max_error": 530.8273315429688,
+     "relative_error": 1.0,
+     "bias": 268.3892723560333,
+     "alignment": "index-fraction (sample cadence equal by definition)"
+    },
+    "age_hours": {
+     "status": "compared",
+     "n_pairs": 10,
+     "mean_ref": 0.0,
+     "mean_test": 0.7500000566244125,
+     "mae": 0.7500000566244125,
+     "rmse": 0.8882567844695465,
+     "max_error": 1.5000001192092896,
+     "relative_error": 1.0,
+     "bias": 0.7500000566244125,
+     "alignment": "index-fraction (sample cadence equal by definition); age-resolution caveat applies",
+     "caveat": "the original overlay advances substrate age in coarse sim-hours and lags; treat age deltas as resolution-limited, not necessarily wrong"
+    },
+    "_original_absent_note": "rust-only sample channels (no original overlay equivalent): food_particles, bonds, nitrates, births, deaths, sim_seconds"
+   },
+   "event_timing": {
+    "status": "unavailable",
+    "reason": "no cell-count events on original \u2014 timing cannot be compared (events may exist at finer resolution than sampling, or structurally unavailable)"
+   },
+   "discrete_outcomes": {
+    "original": {
+     "survived_to_end": false,
+     "trend": "flat",
+     "under_cap": null,
+     "food_present_ever": false,
+     "spawns_accepted": 3,
+     "spawns_rejected": null,
+     "final_inspect_hit": true
+    },
+    "rust": {
+     "survived_to_end": true,
+     "trend": "growing",
+     "under_cap": null,
+     "food_present_ever": true,
+     "spawns_accepted": 3,
+     "spawns_rejected": null,
+     "final_inspect_hit": null
+    },
+    "mismatches": [
+     {
+      "outcome": "food_present_ever",
+      "original": false,
+      "rust": true
+     },
+     {
+      "outcome": "survived_to_end",
+      "original": false,
+      "rust": true
+     },
+     {
+      "outcome": "trend",
+      "original": "flat",
+      "rust": "growing"
+     }
+    ]
+   },
+   "final_readouts": {
+    "original_count": 2,
+    "rust_count": 5,
+    "original_kinds": [],
+    "rust_kinds": [
+     "Phagocyte"
+    ],
+    "unit_caveat": "original masses are display-scaled (x10 ng, diameters x1000 um) \u2014 not numerically comparable to rust raw sim units without conversion"
+   }
+  },
+  {
+   "experiment_id": "salt-050-mid-salinity",
+   "definition_found": true,
+   "backends": [
+    "original",
+    "rust"
+   ],
+   "run_statuses": {
+    "original": "ok",
+    "rust": "ok"
+   },
+   "status": "complete",
+   "notes": [
+    "structural: the original backend spawns entities in the microscope phase AFTER the sampling window; the rust backend has them from tick 0 \u2014 the cells trajectory comparison is structurally biased for entity experiments",
+    "frozen-sandbox caveat: every shared ORIGINAL channel read constant zero across the window while rust progressed \u2014 the launched Quick-Sandbox sim clock did not advance on this launch path (spawns DO register in the overlay; age/food never move). Trajectory gaps reflect frozen-vs-stepping simulation, not necessarily model divergence (registry: mec.instrumentation-frozen-sandbox-start)."
+   ],
+   "variable_comparison": {
+    "salinity": {
+     "intended": 0.5,
+     "original_realized": 0.5,
+     "rust_set": 0.5,
+     "status": "compared",
+     "abs_error": 0.0,
+     "rel_error": 0.0
+    }
+   },
+   "sample_counts": {
+    "original": 19,
+    "rust": 31
+   },
+   "trajectories": {
+    "cells": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 0.7894736842105263,
+     "mae": 0.7894736842105263,
+     "rmse": 0.8885233166386386,
+     "max_error": 1,
+     "relative_error": 1.0,
+     "bias": 0.7894736842105263,
+     "alignment": "index-fraction (sample cadence equal by definition)",
+     "structural_warning": "original entities spawn only after the sampling window \u2014 see notes"
+    },
+    "food_mass": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 265.27174136513156,
+     "mae": 265.27174136513156,
+     "rmse": 310.4168490683066,
+     "max_error": 531.4690551757812,
+     "relative_error": 1.0,
+     "bias": 265.27174136513156,
+     "alignment": "index-fraction (sample cadence equal by definition)"
+    },
+    "age_hours": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 1.5000001050924,
+     "mae": 1.5000001050924,
+     "rmse": 1.7551429414917803,
+     "max_error": 3.000000238418579,
+     "relative_error": 1.0,
+     "bias": 1.5000001050924,
+     "alignment": "index-fraction (sample cadence equal by definition); age-resolution caveat applies",
+     "caveat": "the original overlay advances substrate age in coarse sim-hours and lags; treat age deltas as resolution-limited, not necessarily wrong"
+    },
+    "_original_absent_note": "rust-only sample channels (no original overlay equivalent): food_particles, bonds, nitrates, births, deaths, sim_seconds"
+   },
+   "event_timing": {
+    "status": "unavailable",
+    "reason": "no cell-count events on original \u2014 timing cannot be compared (events may exist at finer resolution than sampling, or structurally unavailable)"
+   },
+   "discrete_outcomes": {
+    "original": {
+     "survived_to_end": false,
+     "trend": "flat",
+     "under_cap": null,
+     "food_present_ever": false,
+     "spawns_accepted": 1,
+     "spawns_rejected": null,
+     "final_inspect_hit": true
+    },
+    "rust": {
+     "survived_to_end": false,
+     "trend": "shrinking",
+     "under_cap": null,
+     "food_present_ever": true,
+     "spawns_accepted": 1,
+     "spawns_rejected": 0,
+     "final_inspect_hit": null
+    },
+    "mismatches": [
+     {
+      "outcome": "food_present_ever",
+      "original": false,
+      "rust": true
+     },
+     {
+      "outcome": "trend",
+      "original": "flat",
+      "rust": "shrinking"
+     }
+    ]
+   },
+   "final_readouts": {
+    "original_count": 2,
+    "rust_count": 0,
+    "original_kinds": [],
+    "rust_kinds": [],
+    "unit_caveat": "original masses are display-scaled (x10 ng, diameters x1000 um) \u2014 not numerically comparable to rust raw sim units without conversion"
+   }
+  },
+  {
+   "experiment_id": "salt-090-high-osmotic-load",
+   "definition_found": true,
+   "backends": [
+    "original",
+    "rust"
+   ],
+   "run_statuses": {
+    "original": "ok",
+    "rust": "ok"
+   },
+   "status": "complete",
+   "notes": [
+    "structural: the original backend spawns entities in the microscope phase AFTER the sampling window; the rust backend has them from tick 0 \u2014 the cells trajectory comparison is structurally biased for entity experiments",
+    "frozen-sandbox caveat: every shared ORIGINAL channel read constant zero across the window while rust progressed \u2014 the launched Quick-Sandbox sim clock did not advance on this launch path (spawns DO register in the overlay; age/food never move). Trajectory gaps reflect frozen-vs-stepping simulation, not necessarily model divergence (registry: mec.instrumentation-frozen-sandbox-start)."
+   ],
+   "variable_comparison": {
+    "salinity": {
+     "intended": 0.9,
+     "original_realized": 0.9,
+     "rust_set": 0.9,
+     "status": "compared",
+     "abs_error": 0.0,
+     "rel_error": 0.0
+    }
+   },
+   "sample_counts": {
+    "original": 19,
+    "rust": 31
+   },
+   "trajectories": {
+    "cells": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 2.1052631578947367,
+     "mae": 2.1052631578947367,
+     "rmse": 2.6556791182195503,
+     "max_error": 6,
+     "relative_error": 1.0,
+     "bias": 2.1052631578947367,
+     "alignment": "index-fraction (sample cadence equal by definition)",
+     "structural_warning": "original entities spawn only after the sampling window \u2014 see notes"
+    },
+    "food_mass": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 262.998046875,
+     "mae": 262.998046875,
+     "rmse": 306.99859576102955,
+     "max_error": 520.556396484375,
+     "relative_error": 1.0,
+     "bias": 262.998046875,
+     "alignment": "index-fraction (sample cadence equal by definition)"
+    },
+    "age_hours": {
+     "status": "compared",
+     "n_pairs": 19,
+     "mean_ref": 0.0,
+     "mean_test": 1.5000001050924,
+     "mae": 1.5000001050924,
+     "rmse": 1.7551429414917803,
+     "max_error": 3.000000238418579,
+     "relative_error": 1.0,
+     "bias": 1.5000001050924,
+     "alignment": "index-fraction (sample cadence equal by definition); age-resolution caveat applies",
+     "caveat": "the original overlay advances substrate age in coarse sim-hours and lags; treat age deltas as resolution-limited, not necessarily wrong"
+    },
+    "_original_absent_note": "rust-only sample channels (no original overlay equivalent): food_particles, bonds, nitrates, births, deaths, sim_seconds"
+   },
+   "event_timing": {
+    "status": "unavailable",
+    "reason": "no cell-count events on original \u2014 timing cannot be compared (events may exist at finer resolution than sampling, or structurally unavailable)"
+   },
+   "discrete_outcomes": {
+    "original": {
+     "survived_to_end": false,
+     "trend": "flat",
+     "under_cap": null,
+     "food_present_ever": false,
+     "spawns_accepted": 1,
+     "spawns_rejected": null,
+     "final_inspect_hit": true
+    },
+    "rust": {
+     "survived_to_end": true,
+     "trend": "growing",
+     "under_cap": null,
+     "food_present_ever": true,
+     "spawns_accepted": 1,
+     "spawns_rejected": 0,
+     "final_inspect_hit": null
+    },
+    "mismatches": [
+     {
+      "outcome": "food_present_ever",
+      "original": false,
+      "rust": true
+     },
+     {
+      "outcome": "survived_to_end",
+      "original": false,
+      "rust": true
+     },
+     {
+      "outcome": "trend",
+      "original": "flat",
+      "rust": "growing"
+     }
+    ]
+   },
+   "final_readouts": {
+    "original_count": 2,
+    "rust_count": 6,
+    "original_kinds": [],
+    "rust_kinds": [
+     "Phagocyte"
+    ],
+    "unit_caveat": "original masses are display-scaled (x10 ng, diameters x1000 um) \u2014 not numerically comparable to rust raw sim units without conversion"
+   }
+  }
+ ],
+ "ranking": {
+  "variable_ranking": [
+   {
+    "quantity": "traj:cells",
+    "experiments": 6,
+    "mean_rel_error": 1.0166633472747792,
+    "max_rel_error": 1.0999800836486757
+   },
+   {
+    "quantity": "traj:food_mass",
+    "experiments": 6,
+    "mean_rel_error": 1.0,
+    "max_rel_error": 1.0
+   },
+   {
+    "quantity": "traj:age_hours",
+    "experiments": 6,
+    "mean_rel_error": 1.0,
+    "max_rel_error": 1.0
+   },
+   {
+    "quantity": "init:nutrient_rate",
+    "experiments": 2,
+    "mean_rel_error": 0.012500000000000067,
+    "max_rel_error": 0.020000000000000018
+   },
+   {
+    "quantity": "init:salinity",
+    "experiments": 3,
+    "mean_rel_error": 0.0,
+    "max_rel_error": 0.0
+   }
+  ],
+  "mechanic_ranking": [
+   {
+    "mechanic": "mec.instrumentation-sample-overlay",
+    "attribution_score": 3.016663347274779
+   },
+   {
+    "mechanic": "mec.instrumentation-frozen-sandbox-start",
+    "attribution_score": 3.016663347274779
+   },
+   {
+    "mechanic": "mec.energy-upkeep",
+    "attribution_score": 1.0
+   },
+   {
+    "mechanic": "mec.nutrient-uptake",
+    "attribution_score": 1.0
+   },
+   {
+    "mechanic": "mec.timebase",
+    "attribution_score": 1.0
+   }
+  ],
+  "note": "attribution_score sums each mechanic's variables' mean relative errors; it ranks CONTRIBUTION to observed discrepancy, not causation"
+ }
+}

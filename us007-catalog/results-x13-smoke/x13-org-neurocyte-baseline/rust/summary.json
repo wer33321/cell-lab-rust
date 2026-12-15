@@ -1,0 +1,14 @@
+{
+ "experiment_id": "x13-org-neurocyte-baseline",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "experiments\\x13-org-neurocyte-baseline.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 1.221,
+   "samples": 21
+  }
+ ]
+}

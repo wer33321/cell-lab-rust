@@ -1,0 +1,12 @@
+{
+ "t_wall": 0.0672416,
+ "sim_seconds": 120.00000762939453,
+ "age_hours": 4.000000476837158,
+ "cells": 0,
+ "food_mass": 0.0,
+ "food_particles": 0,
+ "bonds": 0,
+ "nitrates": 120.0,
+ "births": 0,
+ "deaths": 1
+}

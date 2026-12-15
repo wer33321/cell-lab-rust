@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "visc-min-02-flagellocyte",
+  "name": "Viscosity 0.2: minimum-drag motility",
+  "objective": "Measure flagellocyte locomotion at the minimum substrate drag.",
+  "description": "Measure flagellocyte locomotion at the minimum substrate drag. A swimmer in the thinnest substrate; velocity/position behaviour shows the locomotion ceiling set by drag.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "viscosity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "viscosity": 0.2
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "flagellocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "locomotion"
+  ]
+}

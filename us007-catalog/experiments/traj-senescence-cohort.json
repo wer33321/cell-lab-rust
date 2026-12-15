@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "traj-senescence-cohort",
+  "name": "Senescence cohort death curve",
+  "objective": "Record distributed death timing of a large aging cohort.",
+  "description": "Record distributed death timing of a large aging cohort. Twelve cells at default lifespan over 500 s; the deaths histogram shapes the natural lifespan distribution.",
+  "category": "trajectory",
+  "manipulates": [
+    "cell_aging",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 500,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {
+    "cell_aging": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 12
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "senescence",
+    "long-horizon"
+  ]
+}

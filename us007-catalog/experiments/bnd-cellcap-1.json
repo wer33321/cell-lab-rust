@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "bnd-cellcap-1",
+  "name": "Cell cap of one with three spawns",
+  "objective": "Verify hard rejection at the smallest possible cap.",
+  "description": "Verify hard rejection at the smallest possible cap. Cap 1 requested with three cells: exactly one survives and two are rejected \u2014 accepted/rejected counts prove the enforcement point.",
+  "category": "boundary",
+  "manipulates": [
+    "plate.cell_limit"
+  ],
+  "measures": [
+    "cells"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 3,
+      "on_reject": "continue"
+    }
+  ],
+  "plate": {
+    "cell_limit": 1
+  },
+  "measure_final": true,
+  "tags": [
+    "cap",
+    "boundary",
+    "fault"
+  ]
+}

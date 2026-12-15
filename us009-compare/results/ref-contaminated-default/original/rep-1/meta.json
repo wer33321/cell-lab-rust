@@ -1,0 +1,156 @@
+{
+ "backend": "original",
+ "experiment_id": "ref-contaminated-default",
+ "definition_hash": "d258921d42ad8e1d6449e4a6294544c8eb50739e183f8044e85bf068c14e7f3c",
+ "repetition": 1,
+ "status": "ok",
+ "error": null,
+ "started_wall": 1797296992.2000496,
+ "ended_wall": 1797297116.372936,
+ "duration_wall": 124.173,
+ "initial_conditions": {
+  "parameters": {},
+  "checkboxes": {
+   "contamination": true
+  },
+  "plate": {},
+  "entities": [],
+  "feed": null,
+  "duration_s": 90.0,
+  "measure_every_s": 3.0
+ },
+ "samples": [
+  {
+   "t_wall": 1797297015.2100575,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297020.17447,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297025.1345484,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297030.0968606,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297035.0553033,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297040.0128548,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297044.9758809,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297049.9388316,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297054.9019456,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297059.8574183,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297064.8145587,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297069.774119,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297074.7339957,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297079.6926441,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297084.6496649,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297089.6093922,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297094.570842,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297099.5391877,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  },
+  {
+   "t_wall": 1797297104.50437,
+   "age_hours": 0.0,
+   "cells": 100,
+   "food_mass": 0.0
+  }
+ ],
+ "final": null,
+ "readouts": [],
+ "native": {
+  "view_center": [
+   1280,
+   739
+  ],
+  "view_radius_px": 250,
+  "pid": 27099,
+  "applied_variables": [],
+  "seeded_contamination": true,
+  "feed_supported": true,
+  "spawned": [],
+  "entity_note": "entity spawns happen after the sampling window in the original (substrate screen cannot host scope entities; see README)",
+  "reproducibility": "deterministic for fixed entity positions; contamination and nutrient spawning are stochastic in the original (AC 8)"
+ },
+ "started_iso": "2026-12-15T01:09:52+00:00",
+ "finished_iso": "2026-12-15T01:11:56+00:00"
+}

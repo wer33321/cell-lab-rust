@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "salt-050-mid-salinity",
+  "name": "Salinity 0.5: mid salinity",
+  "objective": "Measure cell survival under salinity 0.5 (mid salinity).",
+  "description": "Measure cell survival under salinity 0.5 (mid salinity). Osmotic upkeep scales with salinity (1.3857 - 1.2857*salinity in the decompiled law); the food-mass drawdown slope of a fed feeder isolates that upkeep cost.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "salinity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "salinity": 0.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "osmotic"
+  ]
+}

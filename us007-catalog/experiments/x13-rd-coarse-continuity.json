@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "x13-rd-coarse-continuity",
+  "name": "State continuity across coarse sampling",
+  "objective": "Verify aggregates are continuous (no jumps) across sample gaps.",
+  "description": "Verify aggregates are continuous (no jumps) across sample gaps. Long window with coarse sampling: series smoothness proves the sim clock is not skipped between measures.",
+  "category": "reproducibility",
+  "manipulates": [
+    "measure_every_s"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 180.0,
+  "measure_every_s": 30.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "determinism",
+    "sampling"
+  ]
+}

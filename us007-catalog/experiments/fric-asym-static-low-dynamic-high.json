@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "fric-asym-static-low-dynamic-high",
+  "name": "Slippery-but-damped regime: static 0.1, dynamic 1.0",
+  "objective": "Test the mirror asymmetry: easy break-away with strong sliding damping.",
+  "description": "Test the mirror asymmetry: easy break-away with strong sliding damping. Inverse asymmetric friction pair; motion starts readily but decays immediately, contrasting with the stick-slip experiment.",
+  "category": "interaction",
+  "manipulates": [
+    "static_friction",
+    "dynamic_friction"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "static_friction": 0.1,
+    "dynamic_friction": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "locomotion",
+    "interaction"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "x13-cc-geometry-triple",
+  "name": "Triple food-geometry coupling",
+  "objective": "Probe lump plus chunk plus coating interplay at mid values.",
+  "description": "Probe lump plus chunk plus coating interplay at mid values. Mid-geometry triple at moderate coating: the availability curve exposes multiplicative versus additive geometry effects.",
+  "category": "interaction",
+  "manipulates": [
+    "nutrient_lumpiness",
+    "nutrient_chunk_size",
+    "nutrient_coating",
+    "feed"
+  ],
+  "measures": [
+    "food_mass",
+    "cells"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 150.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "nutrient_lumpiness": 0.5,
+    "nutrient_chunk_size": 0.5,
+    "nutrient_coating": 0.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 2
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "calibration",
+    "food-geometry",
+    "coupling"
+  ],
+  "feed": 10
+}

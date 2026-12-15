@@ -1,0 +1,14 @@
+{
+ "experiment_id": "proc-growth-curve",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\proc-growth-curve.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 6.203,
+   "samples": 49
+  }
+ ]
+}

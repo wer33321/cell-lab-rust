@@ -1,0 +1,14 @@
+{
+ "experiment_id": "ref-contaminated-default",
+ "backend": "rust",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\ref-contaminated-default.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 5.514,
+   "samples": 31
+  }
+ ]
+}

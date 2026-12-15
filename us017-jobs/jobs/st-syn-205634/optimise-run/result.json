@@ -1,0 +1,238 @@
+{
+ "run": "optimise-run",
+ "finished": "2026-12-15T19:56:36+00:00",
+ "seed": 20261215,
+ "generations_done": 2,
+ "n_evaluations": 8,
+ "best_normalized": [
+  0.1152628723665053,
+  0.22120089403787596,
+  0.5731611963121281,
+  0.6555464342906624,
+  0.38361463089996206,
+  0.6472900694720631,
+  0.2872130275881192,
+  0.3630181834124054,
+  0.9964109113186158,
+  0.5771436563457799,
+  0.8596873842409352,
+  0.9681361345833406,
+  0.0029563552176732864,
+  0.5213434152758069,
+  0.5126955459065936,
+  0.2742835700567162,
+  0.6616567471876722
+ ],
+ "best_fitness": 1.5230701836287428,
+ "best_parameters": {
+  "radiation": 0.010373658512985476,
+  "viscosity": 0.8193625033060528,
+  "dynamic_friction": 0.5731611963121281,
+  "static_friction": 0.6555464342906624,
+  "nutrient_rate": 1.150843892699886,
+  "nutrient_chunk_size": 0.7532966945312201,
+  "nutrient_lumpiness": 0.2872130275881192,
+  "nutrient_coating": 0.3630181834124054,
+  "salinity": 0.9964109113186158,
+  "light_amount": 1.1542873126915598,
+  "light_range": 0.8596873842409352,
+  "light_rotation": 0.9681361345833406,
+  "gravity": 0.0029563552176732864,
+  "density": 0.14086654082032535,
+  "density_gradient": 0.5126955459065936,
+  "max_age_hours": 13.891327792665662,
+  "initial_nitrates": 66165.67471876722
+ },
+ "fitness_breakdown": null,
+ "baseline_fitness": null,
+ "improved_over_baseline": false,
+ "baseline_comparison": null,
+ "objective": "synthetic",
+ "base": {
+  "mode": "synthetic"
+ },
+ "space": [
+  {
+   "id": "param.substrate.radiation",
+   "name": "radiation",
+   "lo": 0.0,
+   "hi": 0.09,
+   "default": 0.0
+  },
+  {
+   "id": "param.substrate.viscosity",
+   "name": "viscosity",
+   "lo": 0.2,
+   "hi": 3.0,
+   "default": 1.0
+  },
+  {
+   "id": "param.substrate.dynamic_friction",
+   "name": "dynamic_friction",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 0.15
+  },
+  {
+   "id": "param.substrate.static_friction",
+   "name": "static_friction",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 0.05
+  },
+  {
+   "id": "param.substrate.nutrient_rate",
+   "name": "nutrient_rate",
+   "lo": 0.0,
+   "hi": 3.0,
+   "default": 1.0
+  },
+  {
+   "id": "param.substrate.nutrient_chunk_size",
+   "name": "nutrient_chunk_size",
+   "lo": 0.0216,
+   "hi": 1.152,
+   "default": 0.65
+  },
+  {
+   "id": "param.substrate.nutrient_lumpiness",
+   "name": "nutrient_lumpiness",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 0.2
+  },
+  {
+   "id": "param.substrate.nutrient_coating",
+   "name": "nutrient_coating",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 0.0
+  },
+  {
+   "id": "param.substrate.salinity",
+   "name": "salinity",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 0.3
+  },
+  {
+   "id": "param.substrate.light_amount",
+   "name": "light_amount",
+   "lo": 0.0,
+   "hi": 2.0,
+   "default": 1.0
+  },
+  {
+   "id": "param.substrate.light_range",
+   "name": "light_range",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 1.0
+  },
+  {
+   "id": "param.substrate.light_rotation",
+   "name": "light_rotation",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 0.0
+  },
+  {
+   "id": "param.substrate.gravity",
+   "name": "gravity",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 0.0
+  },
+  {
+   "id": "param.substrate.density",
+   "name": "density",
+   "lo": -3.3,
+   "hi": 3.3,
+   "default": 0.5
+  },
+  {
+   "id": "param.substrate.density_gradient",
+   "name": "density_gradient",
+   "lo": 0.0,
+   "hi": 1.0,
+   "default": 0.0
+  },
+  {
+   "id": "param.substrate.max_age_hours",
+   "name": "max_age_hours",
+   "lo": 1.0,
+   "hi": 48.0,
+   "default": 8.0
+  },
+  {
+   "id": "param.substrate.initial_nitrates",
+   "name": "initial_nitrates",
+   "lo": 0.0,
+   "hi": 100000.0,
+   "default": 120.0
+  }
+ ],
+ "exclusions": {
+  "param.substrate.nutrient_lump_size": "integer/quantized: handled by rounding, not continuous CMA-ES",
+  "param.substrate.contamination": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.kill_at_edge": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.point_mutations_only": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.cell_aging": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.mobile_food": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.nitrates_enabled": "boolean: discrete, not CMA-ES suitable",
+  "param.substrate.cell_limit": "integer/quantized: handled by rounding, not continuous CMA-ES",
+  "param.substrate.food_limit": "integer/quantized: handled by rounding, not continuous CMA-ES",
+  "param.cell_tuning.global_upkeep": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.division_force": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.division_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.division_min_age": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.division_nitrate_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.cytoskeleton_upkeep": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.mass_storage": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.lipocyte_storage": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.starvation_mass": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.brownian_motion": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.photosynthesis": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.photocyte_shading": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.digestion": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.phagocyte_reach": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.flagellum_thrust": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.flagellum_steering": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.flagellum_swim_upkeep": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.cilia_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.cilia_thrust": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.cilia_reach": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.buoyancy_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.predation": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.predation_efficiency": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.keratin_protection": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.infection_chance": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.infection_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.virocyte_energy": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.nitrate_fixation": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.sensing": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.sensing_range": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.signal_decay": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.signal_diffusion": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.muscle_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.muscle_frequency": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.bond_stiffness": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.bond_break_stretch": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.nutrient_transfer": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.lipocyte_transfer": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.glue_stiffness": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.toxin_damage": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.lipase_strength": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.secretion_cost": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.plume_radius": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.plume_lifetime": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.stemocyte_energy": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)",
+  "param.cell_tuning.stemocyte_timer": "cell_tuning: no --test-cli spec surface (excluded from CLI-driven optimisation)"
+ },
+ "fitness_config": {
+  "weights": null,
+  "severe_threshold": 2.0,
+  "severe_weight": 4.0
+ },
+ "config_note": "synthetic quadratic bowl; known optimum recorded"
+}

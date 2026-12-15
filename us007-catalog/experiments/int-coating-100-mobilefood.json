@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "int-coating-100-mobilefood",
+  "name": "Coated mobile food",
+  "objective": "Coated mobile food",
+  "description": "Coated mobile food Fully coated drifting pellets combine accessibility and mobility effects; drawdown slope isolates the coating term on the move. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "nutrient_coating",
+    "mobile_food"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "nutrient_coating": 1.0
+  },
+  "checkboxes": {
+    "mobile_food": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}

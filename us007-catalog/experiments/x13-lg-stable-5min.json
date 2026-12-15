@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "x13-lg-stable-5min",
+  "name": "Long-horizon stability (5min)",
+  "objective": "Check numerical stability over a 5min continuous run.",
+  "description": "Check numerical stability over a 5min continuous run. Single phagocyte plus feed at coarse sampling: aggregates must stay finite and monotone-smooth for the whole window.",
+  "category": "trajectory",
+  "manipulates": [
+    "duration_s"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 300.0,
+  "measure_every_s": 30.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "long-horizon",
+    "stability"
+  ]
+}

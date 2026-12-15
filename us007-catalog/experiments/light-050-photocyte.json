@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "light-050-photocyte",
+  "name": "Light 0.5: moderate light",
+  "objective": "Measure photosynthetic energy accrual under moderate light.",
+  "description": "Measure photosynthetic energy accrual under moderate light. Photocyte mass trajectory under illumination; the slope is the light-dependent energy income at this level.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "light_amount"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "light_amount": 0.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "light"
+  ]
+}

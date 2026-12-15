@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "x13-sg-sense-food-grad",
+  "name": "Senseocyte gradient tracking",
+  "objective": "Check senseocyte orientation response to a food gradient.",
+  "description": "Check senseocyte orientation response to a food gradient. Senseocyte offset from the food zone; net displacement direction over the window indicates gradient sensing.",
+  "category": "process",
+  "manipulates": [
+    "entities",
+    "nutrient_lumpiness",
+    "feed"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 150.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "nutrient_lumpiness": 0.9
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "senseocyte",
+      "position": [
+        0.5,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "signal",
+    "sensing",
+    "food"
+  ],
+  "feed": 8
+}

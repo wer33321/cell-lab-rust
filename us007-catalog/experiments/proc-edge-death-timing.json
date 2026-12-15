@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "proc-edge-death-timing",
+  "name": "Edge death timing on the rim",
+  "objective": "Measure how fast rim-placed cells die under edge lethality.",
+  "description": "Measure how fast rim-placed cells die under edge lethality. Three cells spawn near the rim with edge kill on; the count drop date is the rim-death timescale \u2014 complementary to the chk-edge-on-rim threshold test (multi-cell timing focus).",
+  "category": "process",
+  "manipulates": [
+    "kill_at_edge",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {
+    "kill_at_edge": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.88,
+        0.0
+      ],
+      "count": 3
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "edge",
+    "death"
+  ]
+}

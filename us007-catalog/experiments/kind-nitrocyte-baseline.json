@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "kind-nitrocyte-baseline",
+  "name": "Kind baseline: nitrocyte (nitrogen specialist)",
+  "objective": "Characterise the baseline behaviour of a lone nitrocyte.",
+  "description": "Characterise the baseline behaviour of a lone nitrocyte. A single nitrocyte (nitrogen specialist) in the default dish with supply available; the trajectory establishes this kind's maintenance pattern and which measures actually move for it.",
+  "category": "organism",
+  "manipulates": [
+    "<kind selection>",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "nitrocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "nitrocyte"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "x13-nt-stereo-gradient",
+  "name": "Stereocyte nitrate-gradient response",
+  "objective": "Observe stereocyte movement under enabled nitrates and rich reserve.",
+  "description": "Observe stereocyte movement under enabled nitrates and rich reserve. Stereocyte + high reserve; displacement toward reserve-rich regions would confirm sensing wiring beyond density alone.",
+  "category": "process",
+  "manipulates": [
+    "nitrates_enabled",
+    "initial_nitrates"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 150.0,
+  "measure_every_s": 6.0,
+  "parameters": {},
+  "checkboxes": {
+    "nitrates_enabled": true
+  },
+  "entities": [
+    {
+      "kind": "stereocyte",
+      "position": [
+        0.0,
+        0.35
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "initial_nitrates": 480.0
+  },
+  "measure_final": true,
+  "tags": [
+    "nitrates",
+    "sensing"
+  ]
+}

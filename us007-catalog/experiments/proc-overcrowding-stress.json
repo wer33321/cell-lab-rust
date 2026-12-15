@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "proc-overcrowding-stress",
+  "name": "Overcrowding stress under rich supply",
+  "objective": "Measure density stress on a crowded colony.",
+  "description": "Measure density stress on a crowded colony. Thirty cells in a capped dish with abundant food; per-cell stress shows as competition, not supply, limits growth.",
+  "category": "process",
+  "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 240,
+  "measure_every_s": 5,
+  "parameters": {
+    "nutrient_rate": 3.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 30
+    }
+  ],
+  "plate": {
+    "cell_limit": 200
+  },
+  "measure_final": true,
+  "tags": [
+    "crowding",
+    "competition"
+  ]
+}

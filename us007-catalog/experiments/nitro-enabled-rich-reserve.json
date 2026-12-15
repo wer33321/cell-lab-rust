@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "nitro-enabled-rich-reserve",
+  "name": "Nitrates enabled with rich reserve",
+  "objective": "Measure growth with an abundant nitrogen reserve.",
+  "description": "Measure growth with an abundant nitrogen reserve. Toggle on with a 120-unit reserve; contrasts with the disabled experiment to quantify nitrogen's contribution to division capacity.",
+  "category": "isolation-checkbox",
+  "manipulates": [
+    "nitrates_enabled",
+    "initial_nitrates"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {},
+  "checkboxes": {
+    "nitrates_enabled": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "initial_nitrates": 120.0
+  },
+  "measure_final": true,
+  "tags": [
+    "nitrogen"
+  ]
+}

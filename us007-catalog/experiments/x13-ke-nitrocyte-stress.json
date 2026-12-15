@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "x13-ke-nitrocyte-stress",
+  "name": "Nitrocyte environment response",
+  "objective": "Quantify how the nitrocyte responds to one targeted environment change.",
+  "description": "Quantify how the nitrocyte responds to one targeted environment change. Same single-cell setup as the baseline, with low-salinity conditions; comparing trajectories against the x13 baseline isolates this mechanic's contribution to the nitrocyte's behaviour.",
+  "category": "interaction",
+  "manipulates": [
+    "salinity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "salinity": 0.1
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "nitrocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "environment",
+    "isolation"
+  ]
+}

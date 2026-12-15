@@ -1,0 +1,7954 @@
+{
+ "generated_by": "us007-catalog/build_catalog.py",
+ "total_experiments": 357,
+ "by_category": {
+  "reference": 5,
+  "reproducibility": 11,
+  "trajectory": 15,
+  "isolation-slider": 67,
+  "interaction": 73,
+  "boundary": 33,
+  "isolation-checkbox": 12,
+  "isolation-plate": 7,
+  "process": 49,
+  "organism": 58,
+  "ecology": 27
+ },
+ "backend_split": {
+  "dual": 121,
+  "rust_only": 236,
+  "original_only": 2
+ },
+ "fingerprint_collisions": [],
+ "variable_coverage": {
+  "<kind selection>": [
+   "kind-buoyocyte-baseline",
+   "kind-ciliocyte-baseline",
+   "kind-devorocyte-baseline",
+   "kind-flagellocyte-baseline",
+   "kind-glueocyte-baseline",
+   "kind-keratinocyte-baseline",
+   "kind-lipocyte-baseline",
+   "kind-myocyte-baseline",
+   "kind-neurocyte-baseline",
+   "kind-nitrocyte-baseline",
+   "kind-photocyte-baseline",
+   "kind-secrocyte-baseline",
+   "kind-senseocyte-baseline",
+   "kind-stemocyte-baseline",
+   "kind-stereocyte-baseline",
+   "kind-virocyte-baseline"
+  ],
+  "<nothing \u2014 defaults>": [
+   "ref-empty-dish-food-dynamics",
+   "ref-phagocyte-baseline"
+  ],
+  "cell_aging": [
+   "bnd-maxage-1",
+   "chk-aging-off",
+   "chk-aging-on-explicit",
+   "int-salt-100-aging",
+   "kind-keratinocyte-wall",
+   "proc-senescence-long",
+   "proc-senescence-short",
+   "rad-low-003",
+   "rad-low-point-mutations-only",
+   "rad-max-009",
+   "rad-max-point-mutations-only",
+   "rad-mid-0045",
+   "rad-zero-mutation-baseline",
+   "traj-senescence-cohort",
+   "x13-eb-lifespan-min",
+   "x13-eb-starve-age",
+   "x13-nt-age-off-fix",
+   "x13-pr-death-spiral"
+  ],
+  "contamination": [
+   "bnd-nitrates-0-contam",
+   "chk-contamination-few-residents",
+   "chk-contamination-rich-food",
+   "eco-contam-succession",
+   "int-contam-cellcap-60",
+   "rad-high-contamination",
+   "ref-contaminated-default",
+   "traj-contam-bloom-competition",
+   "x13-cm-clean-2",
+   "x13-cm-clean-8",
+   "x13-eb-cap-contam"
+  ],
+  "density": [
+   "dens-neg-010",
+   "dens-neg-033",
+   "dens-pos-010",
+   "dens-pos-033",
+   "grad-100-dens-pos-max",
+   "grav-100-dens-neg-min",
+   "int-dens-330-grad-100",
+   "int-dens-neg330-grad-100",
+   "spenv-buoyocyte-buoyant-medium",
+   "x13-cc-salinity-density",
+   "x13-fp-dens-2-grav0p1",
+   "x13-fp-dens-2-grav1",
+   "x13-fp-dens0-grav0p1",
+   "x13-fp-dens0-grav1",
+   "x13-fp-dens2-grav0p1",
+   "x13-fp-dens2-grav1"
+  ],
+  "density_gradient": [
+   "grad-010",
+   "grad-050",
+   "grad-100",
+   "grad-100-dens-pos-max",
+   "int-dens-330-grad-100",
+   "int-dens-neg330-grad-100",
+   "int-grad-100-mobilefood",
+   "x13-fp-dgrad-0p25",
+   "x13-fp-dgrad-0p5",
+   "x13-fp-dgrad-0p75",
+   "x13-ke-senseocyte-stress",
+   "x13-ke-stereocyte-stress",
+   "x13-sg-stereo-grad-up"
+  ],
+  "duration_s": [
+   "bnd-minimal-run",
+   "traj-600-steady-state",
+   "x13-lg-stable-5min",
+   "x13-lg-stable-6min"
+  ],
+  "dynamic_friction": [
+   "fric-asym-static-high-dynamic-low",
+   "fric-asym-static-low-dynamic-high",
+   "fricd-025",
+   "fricd-050",
+   "fricd-100",
+   "x13-cc-visc-friction",
+   "x13-fs-dyn0p05-stat0p05",
+   "x13-fs-dyn0p05-stat0p75",
+   "x13-fs-dyn0p35-stat0p05",
+   "x13-fs-dyn0p35-stat0p35",
+   "x13-fs-dyn0p35-stat0p75",
+   "x13-fs-dyn0p75-stat0p05",
+   "x13-ke-myocyte-stress",
+   "x13-pr-myocyte-high",
+   "x13-pr-myocyte-low"
+  ],
+  "entities": [
+   "bnd-same-position-stack",
+   "bnd-spawn-burst-40",
+   "bnd-spawn-exact-edge-off",
+   "bnd-spawn-exact-edge-on",
+   "eco-compete-phago-crowd",
+   "eco-compete-photo-flag",
+   "eco-flagello-grazers",
+   "eco-glue-bond-network",
+   "eco-mixed-dish",
+   "eco-nitro-cycle",
+   "eco-phago-lipocyte",
+   "eco-pred-keratinocyte-direct",
+   "eco-pred-prey-balance",
+   "eco-pred-protected",
+   "eco-pred-unprotected",
+   "eco-scavenger-web",
+   "kind-buoyocyte-baseline",
+   "kind-ciliocyte-baseline",
+   "kind-devorocyte-baseline",
+   "kind-devorocyte-hunt",
+   "kind-flagellocyte-baseline",
+   "kind-flagellocyte-forage",
+   "kind-glueocyte-baseline",
+   "kind-keratinocyte-baseline",
+   "kind-keratinocyte-wall",
+   "kind-lipocyte-baseline",
+   "kind-myocyte-baseline",
+   "kind-neurocyte-baseline",
+   "kind-nitrocyte-baseline",
+   "kind-nitrocyte-draw",
+   "kind-phagocyte-feast",
+   "kind-photocyte-baseline",
+   "kind-photocyte-canopy",
+   "kind-secrocyte-baseline",
+   "kind-senseocyte-baseline",
+   "kind-stemocyte-baseline",
+   "kind-stemocyte-mitosis",
+   "kind-stereocyte-baseline",
+   "kind-virocyte-baseline",
+   "proc-carried-capacity",
+   "proc-division-cascade",
+   "proc-edge-death-timing",
+   "proc-growth-curve",
+   "proc-lipocyte-storage",
+   "proc-myocyte-motility",
+   "proc-overcrowding-stress",
+   "spenv-buoyocyte-buoyant-medium",
+   "spenv-buoyocyte-specialist-gravity",
+   "spenv-ciliocyte-ciliary-drag",
+   "spenv-devorocyte-dark-predation",
+   "spenv-devorocyte-dragged-out-hunter",
+   "spenv-devorocyte-osmotic-predator",
+   "spenv-flagellocyte-dark-foraging",
+   "spenv-flagellocyte-osmotic-stress",
+   "spenv-keratinocyte-shield-load",
+   "spenv-keratinocyte-shield-settling",
+   "spenv-lipocyte-storage-nitrogen",
+   "spenv-nitrocyte-nitrogen-depleted",
+   "spenv-phagocyte-feeding-drag",
+   "spenv-phagocyte-hypertonic-cost",
+   "spenv-phagocyte-maintenance-settling",
+   "spenv-photocyte-directional-light-bias",
+   "spenv-photocyte-growth-gravity",
+   "spenv-photocyte-osmotic-stress",
+   "traj-division-exponential-dense",
+   "traj-edge-kill-sweep",
+   "traj-predation-sequence",
+   "traj-senescence-cohort",
+   "traj-starvation-decline",
+   "x13-cm-bondcolony",
+   "x13-cm-clean-2",
+   "x13-cm-clean-8",
+   "x13-cm-community-0",
+   "x13-cm-community-1",
+   "x13-cm-community-2",
+   "x13-cm-community-3",
+   "x13-cm-community-4",
+   "x13-cm-community-5",
+   "x13-cm-predfood-0p3",
+   "x13-cm-predfood-1p2",
+   "x13-cm-stem-grow",
+   "x13-eb-edge-nearest",
+   "x13-eb-stack-flagellocyte",
+   "x13-eb-stack-keratinocyte",
+   "x13-eb-stack-lipocyte",
+   "x13-eb-stack-myocyte",
+   "x13-eb-stack-phagocyte",
+   "x13-org-buoyocyte-baseline",
+   "x13-org-ciliocyte-baseline",
+   "x13-org-devorocyte-baseline",
+   "x13-org-flagellocyte-baseline",
+   "x13-org-glueocyte-baseline",
+   "x13-org-keratinocyte-baseline",
+   "x13-org-lipocyte-baseline",
+   "x13-org-myocyte-baseline",
+   "x13-org-neurocyte-baseline",
+   "x13-org-nitrocyte-baseline",
+   "x13-org-phagocyte-baseline",
+   "x13-org-photocyte-baseline",
+   "x13-org-secrocyte-baseline",
+   "x13-org-senseocyte-baseline",
+   "x13-org-stemocyte-baseline",
+   "x13-org-stereocyte-baseline",
+   "x13-org-virocyte-baseline",
+   "x13-pr-cilia-sweep",
+   "x13-pr-devor-feast",
+   "x13-pr-divide-cascade",
+   "x13-pr-myocyte-high",
+   "x13-pr-myocyte-low",
+   "x13-rd-dup-identical",
+   "x13-rd-repeat-phagocyte",
+   "x13-rd-repeat-photocyte",
+   "x13-rd-reps3-predation",
+   "x13-sg-neuro-relay",
+   "x13-sg-photo-crowd-2",
+   "x13-sg-photo-crowd-4",
+   "x13-sg-photo-crowd-6",
+   "x13-sg-secro-drop-1",
+   "x13-sg-secro-drop-2",
+   "x13-sg-secro-drop-4",
+   "x13-sg-secro-prey",
+   "x13-sg-sense-food-grad"
+  ],
+  "feed": [
+   "bnd-foodcap-4-flood",
+   "bnd-zero-feed-explicit",
+   "feed-burst-200",
+   "feed-burst-50",
+   "feed-burst-500",
+   "proc-feeding-efficiency",
+   "proc-lipocyte-storage",
+   "x13-cc-geometry-triple",
+   "x13-eb-starve-age",
+   "x13-nt-fix-pair",
+   "x13-pr-cilia-sweep",
+   "x13-pr-death-spiral",
+   "x13-pr-mutation-ladder",
+   "x13-sg-sense-food-grad",
+   "x13-sm-normal-feed"
+  ],
+  "gravity": [
+   "grav-025",
+   "grav-050",
+   "grav-075",
+   "grav-100",
+   "grav-100-dens-neg-min",
+   "int-edge-kill-grav-100",
+   "int-frics-100-grav-100",
+   "int-visc-020-grav-100",
+   "int-visc-300-grav-100",
+   "proc-myocyte-motility",
+   "spenv-buoyocyte-specialist-gravity",
+   "spenv-keratinocyte-shield-settling",
+   "spenv-phagocyte-maintenance-settling",
+   "spenv-photocyte-growth-gravity",
+   "traj-edge-kill-sweep",
+   "x13-cc-salinity-density",
+   "x13-fp-dens-2-grav0p1",
+   "x13-fp-dens-2-grav1",
+   "x13-fp-dens0-grav0p1",
+   "x13-fp-dens0-grav1",
+   "x13-fp-dens2-grav0p1",
+   "x13-fp-dens2-grav1",
+   "x13-ke-buoyocyte-stress"
+  ],
+  "initial_nitrates": [
+   "nitro-disabled-zero-reserve",
+   "nitro-enabled-rich-reserve",
+   "x13-nt-age-off-fix",
+   "x13-nt-fix-pair",
+   "x13-nt-nofix-120",
+   "x13-nt-nofix-480",
+   "x13-nt-reserve-0",
+   "x13-nt-reserve-240",
+   "x13-nt-reserve-60",
+   "x13-nt-stereo-gradient",
+   "x13-nt-viro-energy"
+  ],
+  "kill_at_edge": [
+   "bnd-spawn-exact-edge-off",
+   "bnd-spawn-exact-edge-on",
+   "chk-edge-off-explicit",
+   "chk-edge-on-rim",
+   "int-edge-kill-grav-100",
+   "proc-edge-death-timing",
+   "traj-edge-kill-sweep",
+   "x13-eb-rimkill-fast"
+  ],
+  "light_amount": [
+   "eco-compete-photo-flag",
+   "int-light-000-rad-009",
+   "int-light-100-species-contrast",
+   "int-light-200-rad-009",
+   "int-salt-060-light-200",
+   "kind-photocyte-canopy",
+   "light-010-photocyte",
+   "light-050-photocyte",
+   "light-100-photocyte",
+   "light-200-photocyte",
+   "light-zero-photocyte-starvation",
+   "spenv-devorocyte-dark-predation",
+   "spenv-flagellocyte-dark-foraging",
+   "x13-cc-light-range",
+   "x13-ke-photocyte-stress",
+   "x13-sg-neuro-relay",
+   "x13-sg-photo-crowd-2",
+   "x13-sg-photo-crowd-4",
+   "x13-sg-photo-crowd-6",
+   "x13-sg-photo-dim-0p3",
+   "x13-sg-photo-dim-0p9",
+   "x13-sg-photo-light-0p25",
+   "x13-sg-photo-light-0p5",
+   "x13-sg-photo-light-1",
+   "x13-sg-photo-light-1p8"
+  ],
+  "light_range": [
+   "int-lightrot-050-range-025",
+   "int-lightrot-050-range-100",
+   "kind-photocyte-canopy",
+   "light-range-025-photocyte",
+   "light-range-050-photocyte",
+   "light-range-100-photocyte",
+   "x13-cc-light-range"
+  ],
+  "light_rotation": [
+   "int-lightrot-050-range-025",
+   "int-lightrot-050-range-100",
+   "light-rot-025-photocyte",
+   "light-rot-050-photocyte",
+   "light-rot-075-photocyte",
+   "spenv-photocyte-directional-light-bias",
+   "x13-ke-neurocyte-stress"
+  ],
+  "max_age_hours": [
+   "x13-eb-lifespan-min"
+  ],
+  "measure_every_s": [
+   "bnd-minimal-run",
+   "bnd-ultrafine-sampling",
+   "ref-sampling-coarse-5",
+   "ref-sampling-fine-025",
+   "x13-eb-sample-0p25",
+   "x13-eb-sample-0p5",
+   "x13-eb-sample-12",
+   "x13-eb-sample-20",
+   "x13-rd-coarse-continuity"
+  ],
+  "mobile_food": [
+   "bnd-lump-min-mobile",
+   "chk-mobile-food-off",
+   "chk-mobile-food-on",
+   "int-coating-100-mobilefood",
+   "int-grad-100-mobilefood",
+   "int-mobilefood-lump-000",
+   "int-mobilefood-lump-100",
+   "kind-flagellocyte-forage",
+   "nutri-rate-025-mobile-food",
+   "x13-ke-ciliocyte-stress",
+   "x13-pr-cilia-sweep"
+  ],
+  "nitrates_enabled": [
+   "nitro-disabled-zero-reserve",
+   "nitro-enabled-rich-reserve",
+   "x13-nt-age-off-fix",
+   "x13-nt-fix-pair",
+   "x13-nt-mixed-off",
+   "x13-nt-mixed-on",
+   "x13-nt-off-reserve",
+   "x13-nt-reserve-0",
+   "x13-nt-reserve-240",
+   "x13-nt-reserve-60",
+   "x13-nt-stereo-gradient",
+   "x13-nt-viro-energy"
+  ],
+  "nutrient_chunk_size": [
+   "int-chunk-max-lump-100",
+   "int-chunk-min-lump-000",
+   "nutri-chunk-max",
+   "nutri-chunk-min",
+   "x13-cc-geometry-triple",
+   "x13-fg-lump0-chunk0p1",
+   "x13-fg-lump0-chunk0p9",
+   "x13-fg-lump0p85-chunk0p1",
+   "x13-fg-lump0p85-chunk0p9"
+  ],
+  "nutrient_coating": [
+   "int-coating-100-mobilefood",
+   "nutri-coating-050",
+   "nutri-coating-100",
+   "x13-cc-geometry-triple",
+   "x13-fg-coating-0p15",
+   "x13-fg-coating-0p45",
+   "x13-fg-coating-0p9",
+   "x13-ke-lipocyte-stress",
+   "x13-pr-lipo-fast"
+  ],
+  "nutrient_lump_size": [
+   "bnd-lump-min-mobile",
+   "nutri-lumpsize-50",
+   "nutri-lumpsize-min-1",
+   "x13-fg-lumpsize-1",
+   "x13-fg-lumpsize-120",
+   "x13-fg-lumpsize-24",
+   "x13-fg-lumpsize-6"
+  ],
+  "nutrient_lumpiness": [
+   "int-chunk-max-lump-100",
+   "int-mobilefood-lump-000",
+   "int-mobilefood-lump-100",
+   "int-static-lump-100",
+   "kind-phagocyte-feast",
+   "nutri-lump-050",
+   "nutri-lump-100",
+   "x13-cc-geometry-triple",
+   "x13-fg-lump0-chunk0p1",
+   "x13-fg-lump0-chunk0p9",
+   "x13-fg-lump0p85-chunk0p1",
+   "x13-fg-lump0p85-chunk0p9",
+   "x13-sg-sense-food-grad"
+  ],
+  "nutrient_rate": [
+   "bnd-foodcap-4-flood",
+   "bnd-void-rate-0",
+   "chk-contamination-rich-food",
+   "eco-compete-photo-flag",
+   "eco-pred-keratinocyte-direct",
+   "eco-pred-prey-balance",
+   "eco-pred-protected",
+   "eco-pred-unprotected",
+   "eco-scavenger-web",
+   "int-salt-000-nutri-025",
+   "int-salt-000-nutri-300",
+   "int-salt-090-nutri-025",
+   "int-salt-090-nutri-300",
+   "kind-stemocyte-mitosis",
+   "nutri-rate-0-starvation",
+   "nutri-rate-025",
+   "nutri-rate-025-mobile-food",
+   "nutri-rate-050",
+   "nutri-rate-150",
+   "nutri-rate-300",
+   "plate-foodcap-400",
+   "proc-carried-capacity",
+   "proc-division-cascade",
+   "proc-division-threshold",
+   "proc-feeding-efficiency",
+   "proc-food-equilibrium",
+   "proc-growth-curve",
+   "proc-overcrowding-stress",
+   "traj-contam-bloom-competition",
+   "traj-division-exponential-dense",
+   "traj-predation-sequence",
+   "traj-starvation-decline",
+   "x13-cm-predfood-0p3",
+   "x13-cm-predfood-1p2",
+   "x13-cm-stem-grow",
+   "x13-ke-phagocyte-stress",
+   "x13-ke-secrocyte-stress",
+   "x13-lg-pop-sustain",
+   "x13-pr-devor-feast",
+   "x13-pr-divide-cascade",
+   "x13-pr-flag-burst",
+   "x13-pr-growth-1p5",
+   "x13-pr-growth-2p5",
+   "x13-pr-growth-3",
+   "x13-pr-lipo-fast"
+  ],
+  "plate.cell_limit": [
+   "bnd-cellcap-1",
+   "eco-pred-keratinocyte-direct",
+   "eco-pred-prey-balance",
+   "eco-pred-protected",
+   "eco-pred-unprotected",
+   "plate-cellcap-3000",
+   "plate-cellcap-40-spawn-60",
+   "proc-overcrowding-stress",
+   "traj-predation-sequence",
+   "x13-cm-stem-grow",
+   "x13-eb-cap-contam",
+   "x13-lg-pop-sustain",
+   "x13-pr-divide-cascade"
+  ],
+  "plate.dish_diameter": [
+   "bnd-dish-80",
+   "kind-devorocyte-hunt",
+   "plate-dish-extreme-2080",
+   "plate-dish-huge-1040",
+   "plate-dish-tiny-130",
+   "x13-eb-dish-huge",
+   "x13-eb-dish-tiny",
+   "x13-eb-edge-nearest"
+  ],
+  "plate.food_limit": [
+   "bnd-foodcap-4-flood",
+   "plate-foodcap-400",
+   "plate-foodcap-7200",
+   "proc-carried-capacity",
+   "x13-eb-zero-food-limit"
+  ],
+  "plate.initial_nitrates": [
+   "bnd-nitrates-0-contam",
+   "kind-nitrocyte-draw",
+   "plate-nitrates-300",
+   "spenv-lipocyte-storage-nitrogen",
+   "spenv-nitrocyte-nitrogen-depleted"
+  ],
+  "plate.max_age_hours": [
+   "bnd-maxage-1",
+   "proc-senescence-long",
+   "proc-senescence-short",
+   "x13-ke-stemocyte-stress"
+  ],
+  "point_mutations_only": [
+   "chk-tweak-on-no-radiation",
+   "rad-low-point-mutations-only",
+   "rad-max-point-mutations-only",
+   "x13-pr-mutation-ladder"
+  ],
+  "radiation": [
+   "int-aging-rad-009",
+   "int-light-000-rad-009",
+   "int-light-200-rad-009",
+   "rad-high-contamination",
+   "rad-low-003",
+   "rad-low-point-mutations-only",
+   "rad-max-009",
+   "rad-max-point-mutations-only",
+   "rad-mid-0045",
+   "rad-zero-mutation-baseline",
+   "x13-ke-keratinocyte-stress",
+   "x13-ke-virocyte-stress",
+   "x13-pr-death-spiral",
+   "x13-pr-mutation-ladder"
+  ],
+  "repetitions": [
+   "ref-reproducibility-3x",
+   "x13-rd-dup-identical",
+   "x13-rd-repeat-phagocyte",
+   "x13-rd-repeat-photocyte",
+   "x13-rd-reps3-predation"
+  ],
+  "salinity": [
+   "int-salt-000-nutri-025",
+   "int-salt-000-nutri-300",
+   "int-salt-060-light-200",
+   "int-salt-090-nutri-025",
+   "int-salt-090-nutri-300",
+   "int-salt-100-aging",
+   "salt-000-freshwater",
+   "salt-015-low-salinity",
+   "salt-050-mid-salinity",
+   "salt-060-high-salinity",
+   "salt-090-high-osmotic-load",
+   "salt-100-maximum-hypertonic-stress",
+   "spenv-devorocyte-osmotic-predator",
+   "spenv-flagellocyte-osmotic-stress",
+   "spenv-keratinocyte-shield-load",
+   "spenv-phagocyte-hypertonic-cost",
+   "spenv-photocyte-osmotic-stress",
+   "x13-cc-salinity-density",
+   "x13-ke-devorocyte-stress",
+   "x13-ke-nitrocyte-stress"
+  ],
+  "speed": [
+   "spd-high-progression",
+   "spd-low-progression",
+   "x13-sm-low-120",
+   "x13-sm-low-60",
+   "x13-sm-normal-120",
+   "x13-sm-normal-60",
+   "x13-sm-normal-feed"
+  ],
+  "static_friction": [
+   "fric-asym-static-high-dynamic-low",
+   "fric-asym-static-low-dynamic-high",
+   "frics-025",
+   "frics-050",
+   "frics-100",
+   "int-frics-100-grav-100",
+   "x13-fs-dyn0p05-stat0p05",
+   "x13-fs-dyn0p05-stat0p75",
+   "x13-fs-dyn0p35-stat0p05",
+   "x13-fs-dyn0p35-stat0p35",
+   "x13-fs-dyn0p35-stat0p75",
+   "x13-fs-dyn0p75-stat0p05"
+  ],
+  "viscosity": [
+   "int-visc-020-grav-100",
+   "int-visc-300-grav-100",
+   "spenv-ciliocyte-ciliary-drag",
+   "spenv-devorocyte-dragged-out-hunter",
+   "spenv-phagocyte-feeding-drag",
+   "visc-flagello-10",
+   "visc-max-30-flagellocyte",
+   "visc-min-02-flagellocyte",
+   "visc-phagocyte-08",
+   "visc-phagocyte-20",
+   "x13-cc-visc-friction",
+   "x13-cm-bondcolony",
+   "x13-eb-rimkill-fast",
+   "x13-fv-visc-0p35",
+   "x13-fv-visc-0p8",
+   "x13-fv-visc-1p6",
+   "x13-fv-visc-2p6",
+   "x13-ke-flagellocyte-stress",
+   "x13-ke-glueocyte-stress",
+   "x13-pr-flag-burst"
+  ]
+ },
+ "experiments": {
+  "ref-phagocyte-baseline": {
+   "category": "reference",
+   "objective": "Establish the reference trajectory against which every manipulated-variable experiment is compared.",
+   "manipulates": [
+    "<nothing \u2014 defaults>"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "control"
+   ]
+  },
+  "ref-empty-dish-food-dynamics": {
+   "category": "reference",
+   "objective": "Quantify spontaneous nutrient production with no cells present.",
+   "manipulates": [
+    "<nothing \u2014 defaults>"
+   ],
+   "measures": [
+    "cells",
+    "food_mass"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "control",
+    "food"
+   ]
+  },
+  "ref-contaminated-default": {
+   "category": "reference",
+   "objective": "Characterise survival of randomly seeded cells under default conditions.",
+   "manipulates": [
+    "contamination"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "control"
+   ]
+  },
+  "ref-reproducibility-3x": {
+   "category": "reproducibility",
+   "objective": "Measure run-to-run variance of the identical definition.",
+   "manipulates": [
+    "repetitions"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "control",
+    "variance"
+   ]
+  },
+  "ref-sampling-fine-025": {
+   "category": "trajectory",
+   "objective": "Resolve fast transients with 0.25 s measurement intervals.",
+   "manipulates": [
+    "measure_every_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "sampling"
+   ]
+  },
+  "ref-sampling-coarse-5": {
+   "category": "trajectory",
+   "objective": "Contrast trajectory detail at 5 s intervals against the fine baseline.",
+   "manipulates": [
+    "measure_every_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "sampling"
+   ]
+  },
+  "rad-zero-mutation-baseline": {
+   "category": "isolation-slider",
+   "objective": "Establish the zero-mutation reference for the colony.",
+   "manipulates": [
+    "radiation",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "mutation"
+   ]
+  },
+  "rad-low-003": {
+   "category": "isolation-slider",
+   "objective": "Measure demographic impact of radiation level 0.03.",
+   "manipulates": [
+    "radiation",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "mutation"
+   ]
+  },
+  "rad-mid-0045": {
+   "category": "isolation-slider",
+   "objective": "Measure demographic impact of radiation level 0.045.",
+   "manipulates": [
+    "radiation",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "mutation"
+   ]
+  },
+  "rad-max-009": {
+   "category": "isolation-slider",
+   "objective": "Measure demographic impact of radiation level 0.09.",
+   "manipulates": [
+    "radiation",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "mutation"
+   ]
+  },
+  "rad-max-point-mutations-only": {
+   "category": "interaction",
+   "objective": "Test whether restricting mutations to point mutations changes survival under irradiation.",
+   "manipulates": [
+    "radiation",
+    "point_mutations_only",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "mutation",
+    "interaction"
+   ]
+  },
+  "rad-low-point-mutations-only": {
+   "category": "interaction",
+   "objective": "Test whether restricting mutations to point mutations changes survival under irradiation.",
+   "manipulates": [
+    "radiation",
+    "point_mutations_only",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "mutation",
+    "interaction"
+   ]
+  },
+  "rad-high-contamination": {
+   "category": "interaction",
+   "objective": "Measure mutation pressure on a heterogeneous random population.",
+   "manipulates": [
+    "radiation",
+    "contamination"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "mutation"
+   ]
+  },
+  "visc-min-02-flagellocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure flagellocyte locomotion at the minimum substrate drag.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "visc-flagello-10": {
+   "category": "isolation-slider",
+   "objective": "Bridge the locomotion curve between the min and max viscosity points.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "visc-max-30-flagellocyte": {
+   "category": "isolation-slider",
+   "objective": "Find the drag level at which flagellocyte motility effectively stops.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "locomotion",
+    "boundary"
+   ]
+  },
+  "visc-phagocyte-08": {
+   "category": "isolation-slider",
+   "objective": "Measure phagocyte survival and feeding under substrate drag 0.8.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "visc-phagocyte-20": {
+   "category": "isolation-slider",
+   "objective": "Measure phagocyte survival and feeding under substrate drag 2.0.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "fricd-025": {
+   "category": "isolation-slider",
+   "objective": "Measure locomotion/position persistence under dynamic friction 0.25.",
+   "manipulates": [
+    "dynamic_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "frics-025": {
+   "category": "isolation-slider",
+   "objective": "Measure the grip needed to hold position under static friction 0.25.",
+   "manipulates": [
+    "static_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "fricd-050": {
+   "category": "isolation-slider",
+   "objective": "Measure locomotion/position persistence under dynamic friction 0.5.",
+   "manipulates": [
+    "dynamic_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "frics-050": {
+   "category": "isolation-slider",
+   "objective": "Measure the grip needed to hold position under static friction 0.5.",
+   "manipulates": [
+    "static_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "fricd-100": {
+   "category": "isolation-slider",
+   "objective": "Measure locomotion/position persistence under dynamic friction 1.0.",
+   "manipulates": [
+    "dynamic_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "frics-100": {
+   "category": "isolation-slider",
+   "objective": "Measure the grip needed to hold position under static friction 1.0.",
+   "manipulates": [
+    "static_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion"
+   ]
+  },
+  "fric-asym-static-high-dynamic-low": {
+   "category": "interaction",
+   "objective": "Test whether a high break-away force with low sliding drag produces stick-slip movement.",
+   "manipulates": [
+    "static_friction",
+    "dynamic_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion",
+    "interaction"
+   ]
+  },
+  "fric-asym-static-low-dynamic-high": {
+   "category": "interaction",
+   "objective": "Test the mirror asymmetry: easy break-away with strong sliding damping.",
+   "manipulates": [
+    "static_friction",
+    "dynamic_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "locomotion",
+    "interaction"
+   ]
+  },
+  "nutri-rate-0-starvation": {
+   "category": "isolation-slider",
+   "objective": "Measure the decline and death timing of a cell with zero supply.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "starvation",
+    "boundary"
+   ]
+  },
+  "nutri-rate-025": {
+   "category": "isolation-slider",
+   "objective": "Measure colony response to nutrient supply level 0.25.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-rate-050": {
+   "category": "isolation-slider",
+   "objective": "Measure colony response to nutrient supply level 0.5.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-rate-150": {
+   "category": "isolation-slider",
+   "objective": "Measure colony response to nutrient supply level 1.5.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-rate-300": {
+   "category": "isolation-slider",
+   "objective": "Measure colony response to nutrient supply level 3.0.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-rate-025-mobile-food": {
+   "category": "interaction",
+   "objective": "Test whether mobile nutrients ease foraging under scarcity.",
+   "manipulates": [
+    "nutrient_rate",
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food",
+    "interaction"
+   ]
+  },
+  "nutri-chunk-min": {
+   "category": "isolation-slider",
+   "objective": "Measure supply dynamics as fine dust (minimum chunk size).",
+   "manipulates": [
+    "nutrient_chunk_size"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-chunk-max": {
+   "category": "isolation-slider",
+   "objective": "Measure supply dynamics as one giant particle per spawn (maximum chunk).",
+   "manipulates": [
+    "nutrient_chunk_size"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-lump-050": {
+   "category": "isolation-slider",
+   "objective": "Measure foraging geometry under supply lumpiness 0.5.",
+   "manipulates": [
+    "nutrient_lumpiness"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-lump-100": {
+   "category": "isolation-slider",
+   "objective": "Measure foraging geometry under supply lumpiness 1.0.",
+   "manipulates": [
+    "nutrient_lumpiness"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-lumpsize-min-1": {
+   "category": "isolation-slider",
+   "objective": "Test the finest achievable lump granularity (one particle per lump).",
+   "manipulates": [
+    "nutrient_lump_size"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food",
+    "boundary"
+   ]
+  },
+  "nutri-lumpsize-50": {
+   "category": "isolation-slider",
+   "objective": "Measure coarse-lump supply inside the original's representable range.",
+   "manipulates": [
+    "nutrient_lump_size"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-coating-050": {
+   "category": "isolation-slider",
+   "objective": "Measure consumption difficulty under coating fraction 0.5.",
+   "manipulates": [
+    "nutrient_coating"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "nutri-coating-100": {
+   "category": "isolation-slider",
+   "objective": "Measure consumption difficulty under coating fraction 1.0.",
+   "manipulates": [
+    "nutrient_coating"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "salt-000-freshwater": {
+   "category": "isolation-slider",
+   "objective": "Measure cell survival under salinity 0.0 (freshwater).",
+   "manipulates": [
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "osmotic"
+   ]
+  },
+  "salt-015-low-salinity": {
+   "category": "isolation-slider",
+   "objective": "Measure cell survival under salinity 0.15 (low salinity).",
+   "manipulates": [
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "osmotic"
+   ]
+  },
+  "salt-050-mid-salinity": {
+   "category": "isolation-slider",
+   "objective": "Measure cell survival under salinity 0.5 (mid salinity).",
+   "manipulates": [
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "osmotic"
+   ]
+  },
+  "salt-060-high-salinity": {
+   "category": "isolation-slider",
+   "objective": "Measure cell survival under salinity 0.6 (high salinity).",
+   "manipulates": [
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "osmotic"
+   ]
+  },
+  "salt-090-high-osmotic-load": {
+   "category": "isolation-slider",
+   "objective": "Measure cell survival under salinity 0.9 (high osmotic load).",
+   "manipulates": [
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "osmotic"
+   ]
+  },
+  "salt-100-maximum-hypertonic-stress": {
+   "category": "isolation-slider",
+   "objective": "Measure cell survival under salinity 1.0 (maximum hypertonic stress).",
+   "manipulates": [
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "osmotic",
+    "boundary"
+   ]
+  },
+  "light-010-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure photosynthetic energy accrual under dim light.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "light-050-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure photosynthetic energy accrual under moderate light.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "light-100-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure photosynthetic energy accrual under standard light.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "light-200-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure photosynthetic energy accrual under maximum light.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "light-zero-photocyte-starvation": {
+   "category": "boundary",
+   "objective": "Measure the energy decline of a photocyte in total darkness.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light",
+    "starvation",
+    "boundary"
+   ]
+  },
+  "light-range-025-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure photosynthesis geometry under point-source light.",
+   "manipulates": [
+    "light_range"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "light-range-050-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure photosynthesis geometry under local light pool.",
+   "manipulates": [
+    "light_range"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "light-range-100-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure photosynthesis geometry under dish-wide light.",
+   "manipulates": [
+    "light_range"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "light-rot-025-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure directional illumination effect at rotation 0.25.",
+   "manipulates": [
+    "light_rotation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "light-rot-050-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure directional illumination effect at rotation 0.5.",
+   "manipulates": [
+    "light_rotation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "light-rot-075-photocyte": {
+   "category": "isolation-slider",
+   "objective": "Measure directional illumination effect at rotation 0.75.",
+   "manipulates": [
+    "light_rotation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "light"
+   ]
+  },
+  "grav-025": {
+   "category": "isolation-slider",
+   "objective": "Measure cell/food settling behaviour under gravity 0.25.",
+   "manipulates": [
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "grav-050": {
+   "category": "isolation-slider",
+   "objective": "Measure cell/food settling behaviour under gravity 0.5.",
+   "manipulates": [
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "grav-075": {
+   "category": "isolation-slider",
+   "objective": "Measure cell/food settling behaviour under gravity 0.75.",
+   "manipulates": [
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "grav-100": {
+   "category": "isolation-slider",
+   "objective": "Measure cell/food settling behaviour under gravity 1.0.",
+   "manipulates": [
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "dens-neg-033": {
+   "category": "isolation-slider",
+   "objective": "Measure buoyancy/sinking behaviour in medium density -3.3.",
+   "manipulates": [
+    "density"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "dens-neg-010": {
+   "category": "isolation-slider",
+   "objective": "Measure buoyancy/sinking behaviour in medium density -1.0.",
+   "manipulates": [
+    "density"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "dens-pos-010": {
+   "category": "isolation-slider",
+   "objective": "Measure buoyancy/sinking behaviour in medium density 1.0.",
+   "manipulates": [
+    "density"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "dens-pos-033": {
+   "category": "isolation-slider",
+   "objective": "Measure buoyancy/sinking behaviour in medium density 3.3.",
+   "manipulates": [
+    "density"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "grad-010": {
+   "category": "isolation-slider",
+   "objective": "Measure vertical stratification under gradient strength 0.1.",
+   "manipulates": [
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "grad-050": {
+   "category": "isolation-slider",
+   "objective": "Measure vertical stratification under gradient strength 0.5.",
+   "manipulates": [
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "grad-100": {
+   "category": "isolation-slider",
+   "objective": "Measure vertical stratification under gradient strength 1.0.",
+   "manipulates": [
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling"
+   ]
+  },
+  "grad-100-dens-pos-max": {
+   "category": "interaction",
+   "objective": "Test whether combined maximum density and gradient saturates settling.",
+   "manipulates": [
+    "density_gradient",
+    "density"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling",
+    "boundary",
+    "interaction"
+   ]
+  },
+  "grav-100-dens-neg-min": {
+   "category": "interaction",
+   "objective": "Measure the contest between full gravity and maximally buoyant medium.",
+   "manipulates": [
+    "gravity",
+    "density"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "settling",
+    "interaction"
+   ]
+  },
+  "chk-aging-off": {
+   "category": "isolation-checkbox",
+   "objective": "Establish the no-senescence demographic baseline.",
+   "manipulates": [
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "senescence"
+   ]
+  },
+  "chk-aging-on-explicit": {
+   "category": "isolation-checkbox",
+   "objective": "Pair with the aging-off control to isolate the senescence mortality term.",
+   "manipulates": [
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "senescence"
+   ]
+  },
+  "chk-edge-off-explicit": {
+   "category": "isolation-checkbox",
+   "objective": "Establish the rim-safe demographic baseline.",
+   "manipulates": [
+    "kill_at_edge"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "edge"
+   ]
+  },
+  "chk-edge-on-rim": {
+   "category": "isolation-checkbox",
+   "objective": "Measure mortality of cells placed on the lethal rim band.",
+   "manipulates": [
+    "kill_at_edge"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "edge"
+   ]
+  },
+  "chk-mobile-food-on": {
+   "category": "isolation-checkbox",
+   "objective": "Measure how food mobility changes supply distribution and foraging.",
+   "manipulates": [
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "chk-mobile-food-off": {
+   "category": "isolation-checkbox",
+   "objective": "Measure how food mobility changes supply distribution and foraging.",
+   "manipulates": [
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "food"
+   ]
+  },
+  "chk-tweak-on-no-radiation": {
+   "category": "isolation-checkbox",
+   "objective": "Verify the mutation filter alone does not change demographics.",
+   "manipulates": [
+    "point_mutations_only"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "mutation",
+    "control"
+   ]
+  },
+  "chk-contamination-few-residents": {
+   "category": "isolation-checkbox",
+   "objective": "Measure random-cell establishment pressure on a resident colony.",
+   "manipulates": [
+    "contamination"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "chk-contamination-rich-food": {
+   "category": "isolation-checkbox",
+   "objective": "Measure the random-population bloom when supply is uncapped.",
+   "manipulates": [
+    "contamination",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "community",
+    "food"
+   ]
+  },
+  "nitro-disabled-zero-reserve": {
+   "category": "isolation-checkbox",
+   "objective": "Measure growth without any nitrogen access.",
+   "manipulates": [
+    "nitrates_enabled",
+    "initial_nitrates"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrogen"
+   ]
+  },
+  "nitro-enabled-rich-reserve": {
+   "category": "isolation-checkbox",
+   "objective": "Measure growth with an abundant nitrogen reserve.",
+   "manipulates": [
+    "nitrates_enabled",
+    "initial_nitrates"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrogen"
+   ]
+  },
+  "plate-dish-tiny-130": {
+   "category": "isolation-plate",
+   "objective": "Measure confinement stress in a quarter-size dish.",
+   "manipulates": [
+    "plate.dish_diameter"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "confinement"
+   ]
+  },
+  "plate-dish-huge-1040": {
+   "category": "isolation-plate",
+   "objective": "Measure dilution effects in a double-size dish.",
+   "manipulates": [
+    "plate.dish_diameter"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "confinement"
+   ]
+  },
+  "plate-dish-extreme-2080": {
+   "category": "isolation-plate",
+   "objective": "Boundary case: quadruple-size dish at the practical limit.",
+   "manipulates": [
+    "plate.dish_diameter"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "confinement",
+    "boundary"
+   ]
+  },
+  "plate-cellcap-40-spawn-60": {
+   "category": "boundary",
+   "objective": "Verify the cell-limit cap rejects excess spawns.",
+   "manipulates": [
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "cap",
+    "boundary"
+   ]
+  },
+  "plate-cellcap-3000": {
+   "category": "isolation-plate",
+   "objective": "Establish the uncapped demographic ceiling.",
+   "manipulates": [
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "cap"
+   ]
+  },
+  "plate-foodcap-400": {
+   "category": "isolation-plate",
+   "objective": "Measure supply throttled by a low food cap.",
+   "manipulates": [
+    "plate.food_limit",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "cap",
+    "food"
+   ]
+  },
+  "plate-foodcap-7200": {
+   "category": "isolation-plate",
+   "objective": "Measure supply under a generous food cap.",
+   "manipulates": [
+    "plate.food_limit"
+   ],
+   "measures": [
+    "cells",
+    "food_mass"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "cap",
+    "food"
+   ]
+  },
+  "plate-nitrates-300": {
+   "category": "isolation-plate",
+   "objective": "Measure growth from an oversized nitrogen reserve.",
+   "manipulates": [
+    "plate.initial_nitrates"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrogen"
+   ]
+  },
+  "feed-burst-50": {
+   "category": "process",
+   "objective": "Measure uptake and storage after a discrete 50-unit food bolus.",
+   "manipulates": [
+    "feed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "feeding"
+   ]
+  },
+  "feed-burst-200": {
+   "category": "process",
+   "objective": "Measure uptake and storage after a discrete 200-unit food bolus.",
+   "manipulates": [
+    "feed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "feeding"
+   ]
+  },
+  "feed-burst-500": {
+   "category": "process",
+   "objective": "Measure uptake and storage after a discrete 500-unit food bolus.",
+   "manipulates": [
+    "feed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "feeding"
+   ]
+  },
+  "kind-flagellocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone flagellocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "flagellocyte"
+   ]
+  },
+  "kind-photocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone photocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "photocyte"
+   ]
+  },
+  "kind-devorocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone devorocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "devorocyte"
+   ]
+  },
+  "kind-keratinocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone keratinocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "keratinocyte"
+   ]
+  },
+  "kind-lipocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone lipocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "lipocyte"
+   ]
+  },
+  "kind-buoyocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone buoyocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "buoyocyte"
+   ]
+  },
+  "kind-glueocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone glueocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "glueocyte"
+   ]
+  },
+  "kind-virocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone virocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "virocyte"
+   ]
+  },
+  "kind-nitrocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone nitrocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "nitrocyte"
+   ]
+  },
+  "kind-myocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone myocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "myocyte"
+   ]
+  },
+  "kind-neurocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone neurocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "neurocyte"
+   ]
+  },
+  "kind-senseocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone senseocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "senseocyte"
+   ]
+  },
+  "kind-stereocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone stereocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "stereocyte"
+   ]
+  },
+  "kind-secrocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone secrocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "secrocyte"
+   ]
+  },
+  "kind-stemocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone stemocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "stemocyte"
+   ]
+  },
+  "kind-ciliocyte-baseline": {
+   "category": "organism",
+   "objective": "Characterise the baseline behaviour of a lone ciliocyte.",
+   "manipulates": [
+    "<kind selection>",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "ciliocyte"
+   ]
+  },
+  "kind-flagellocyte-forage": {
+   "category": "organism",
+   "objective": "Test swimmer foraging toward scattered food.",
+   "manipulates": [
+    "entities",
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "flagellocyte",
+    "forage"
+   ]
+  },
+  "kind-phagocyte-feast": {
+   "category": "organism",
+   "objective": "Test feeder intake capacity with clustered supply.",
+   "manipulates": [
+    "entities",
+    "nutrient_lumpiness"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "phagocyte",
+    "feast"
+   ]
+  },
+  "kind-devorocyte-hunt": {
+   "category": "organism",
+   "objective": "Test predator hunting over enlarged territory.",
+   "manipulates": [
+    "entities",
+    "plate.dish_diameter"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "devorocyte",
+    "hunt"
+   ]
+  },
+  "kind-photocyte-canopy": {
+   "category": "organism",
+   "objective": "Test photocyte growth under dish-wide light.",
+   "manipulates": [
+    "entities",
+    "light_amount",
+    "light_range"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "photocyte",
+    "canopy"
+   ]
+  },
+  "kind-keratinocyte-wall": {
+   "category": "organism",
+   "objective": "Test shield-cell decay over a long horizon.",
+   "manipulates": [
+    "entities",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "keratinocyte",
+    "wall"
+   ]
+  },
+  "kind-nitrocyte-draw": {
+   "category": "organism",
+   "objective": "Test nitrogen drawdown from an above-default reserve.",
+   "manipulates": [
+    "entities",
+    "plate.initial_nitrates"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "nitrocyte",
+    "draw"
+   ]
+  },
+  "kind-stemocyte-mitosis": {
+   "category": "organism",
+   "objective": "Test stem-cell division capacity under rich supply.",
+   "manipulates": [
+    "entities",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "stemocyte",
+    "mitosis"
+   ]
+  },
+  "proc-growth-curve": {
+   "category": "process",
+   "objective": "Record the full growth trajectory of one cell under rich supply.",
+   "manipulates": [
+    "nutrient_rate",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "growth",
+    "division"
+   ]
+  },
+  "proc-feeding-efficiency": {
+   "category": "process",
+   "objective": "Quantify how much ingested food mass becomes cell biomass.",
+   "manipulates": [
+    "feed",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "feeding",
+    "efficiency"
+   ]
+  },
+  "proc-division-threshold": {
+   "category": "process",
+   "objective": "Find the biomass/time at which division occurs under moderate supply.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "division"
+   ]
+  },
+  "proc-division-cascade": {
+   "category": "process",
+   "objective": "Record the exponential reproduction phase of a small colony.",
+   "manipulates": [
+    "nutrient_rate",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "division",
+    "growth"
+   ]
+  },
+  "proc-senescence-short": {
+   "category": "process",
+   "objective": "Measure death timing under a short lifespan setting (rust-only).",
+   "manipulates": [
+    "plate.max_age_hours",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "senescence"
+   ]
+  },
+  "proc-senescence-long": {
+   "category": "process",
+   "objective": "Confirm that an oversized lifespan removes age mortality in-window.",
+   "manipulates": [
+    "plate.max_age_hours",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "senescence",
+    "control"
+   ]
+  },
+  "proc-edge-death-timing": {
+   "category": "process",
+   "objective": "Measure how fast rim-placed cells die under edge lethality.",
+   "manipulates": [
+    "kill_at_edge",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "edge",
+    "death"
+   ]
+  },
+  "proc-overcrowding-stress": {
+   "category": "process",
+   "objective": "Measure density stress on a crowded colony.",
+   "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "crowding",
+    "competition"
+   ]
+  },
+  "proc-food-equilibrium": {
+   "category": "process",
+   "objective": "Measure the spontaneous-food equilibrium with no consumers.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food",
+    "equilibrium"
+   ]
+  },
+  "proc-carried-capacity": {
+   "category": "process",
+   "objective": "Measure the population the supply ceiling can sustain.",
+   "manipulates": [
+    "plate.food_limit",
+    "nutrient_rate",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "carrying-capacity"
+   ]
+  },
+  "proc-lipocyte-storage": {
+   "category": "process",
+   "objective": "Measure storage-cell mass accumulation from a feeding bolus.",
+   "manipulates": [
+    "feed",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "storage"
+   ]
+  },
+  "proc-myocyte-motility": {
+   "category": "process",
+   "objective": "Characterise how a myocyte moves against a settling load.",
+   "manipulates": [
+    "entities",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "locomotion"
+   ]
+  },
+  "spenv-phagocyte-hypertonic-cost": {
+   "category": "organism",
+   "objective": "Measure phagocyte behaviour in hypertonic maintenance cost.",
+   "manipulates": [
+    "entities",
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "kind",
+    "phagocyte",
+    "environment"
+   ]
+  },
+  "spenv-phagocyte-feeding-drag": {
+   "category": "organism",
+   "objective": "Measure phagocyte behaviour in feeding under maximum drag.",
+   "manipulates": [
+    "entities",
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "kind",
+    "phagocyte",
+    "environment"
+   ]
+  },
+  "spenv-phagocyte-maintenance-settling": {
+   "category": "organism",
+   "objective": "Measure phagocyte behaviour in maintenance against settling.",
+   "manipulates": [
+    "entities",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "kind",
+    "phagocyte",
+    "environment"
+   ]
+  },
+  "spenv-flagellocyte-osmotic-stress": {
+   "category": "organism",
+   "objective": "Measure flagellocyte behaviour in osmotic swim stress.",
+   "manipulates": [
+    "entities",
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "flagellocyte",
+    "environment"
+   ]
+  },
+  "spenv-flagellocyte-dark-foraging": {
+   "category": "organism",
+   "objective": "Measure flagellocyte behaviour in dark foraging.",
+   "manipulates": [
+    "entities",
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "flagellocyte",
+    "environment"
+   ]
+  },
+  "spenv-photocyte-osmotic-stress": {
+   "category": "organism",
+   "objective": "Measure photocyte behaviour in osmotic and photosynthetic stress.",
+   "manipulates": [
+    "entities",
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "photocyte",
+    "environment"
+   ]
+  },
+  "spenv-photocyte-growth-gravity": {
+   "category": "organism",
+   "objective": "Measure photocyte behaviour in growth under full gravity.",
+   "manipulates": [
+    "entities",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "photocyte",
+    "environment"
+   ]
+  },
+  "spenv-photocyte-directional-light-bias": {
+   "category": "organism",
+   "objective": "Measure photocyte behaviour in directional-light growth bias.",
+   "manipulates": [
+    "entities",
+    "light_rotation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "photocyte",
+    "environment"
+   ]
+  },
+  "spenv-devorocyte-dark-predation": {
+   "category": "organism",
+   "objective": "Measure devorocyte behaviour in dark predation.",
+   "manipulates": [
+    "entities",
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "devorocyte",
+    "environment"
+   ]
+  },
+  "spenv-devorocyte-dragged-out-hunter": {
+   "category": "organism",
+   "objective": "Measure devorocyte behaviour in dragged-out hunter.",
+   "manipulates": [
+    "entities",
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "devorocyte",
+    "environment"
+   ]
+  },
+  "spenv-devorocyte-osmotic-predator": {
+   "category": "organism",
+   "objective": "Measure devorocyte behaviour in osmotic predator.",
+   "manipulates": [
+    "entities",
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "devorocyte",
+    "environment"
+   ]
+  },
+  "spenv-keratinocyte-shield-settling": {
+   "category": "organism",
+   "objective": "Measure keratinocyte behaviour in shield under settling.",
+   "manipulates": [
+    "entities",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "keratinocyte",
+    "environment"
+   ]
+  },
+  "spenv-keratinocyte-shield-load": {
+   "category": "organism",
+   "objective": "Measure keratinocyte behaviour in shield under osmotic load.",
+   "manipulates": [
+    "entities",
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "keratinocyte",
+    "environment"
+   ]
+  },
+  "spenv-buoyocyte-specialist-gravity": {
+   "category": "organism",
+   "objective": "Measure buoyocyte behaviour in specialist under full gravity.",
+   "manipulates": [
+    "entities",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "buoyocyte",
+    "environment"
+   ]
+  },
+  "spenv-buoyocyte-buoyant-medium": {
+   "category": "organism",
+   "objective": "Measure buoyocyte behaviour in buoyant cell in dense medium.",
+   "manipulates": [
+    "entities",
+    "density"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "buoyocyte",
+    "environment"
+   ]
+  },
+  "spenv-lipocyte-storage-nitrogen": {
+   "category": "organism",
+   "objective": "Measure lipocyte behaviour in storage without nitrogen.",
+   "manipulates": [
+    "entities",
+    "plate.initial_nitrates"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "lipocyte",
+    "environment"
+   ]
+  },
+  "spenv-nitrocyte-nitrogen-depleted": {
+   "category": "organism",
+   "objective": "Measure nitrocyte behaviour in nitrogen specialist depleted.",
+   "manipulates": [
+    "entities",
+    "plate.initial_nitrates"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "nitrocyte",
+    "environment"
+   ]
+  },
+  "spenv-ciliocyte-ciliary-drag": {
+   "category": "organism",
+   "objective": "Measure ciliocyte behaviour in ciliary thrust versus maximum drag.",
+   "manipulates": [
+    "entities",
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "ciliocyte",
+    "environment"
+   ]
+  },
+  "int-salt-090-nutri-025": {
+   "category": "interaction",
+   "objective": "Osmotic demand up, supply down: survival squeeze",
+   "manipulates": [
+    "salinity",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-salt-090-nutri-300": {
+   "category": "interaction",
+   "objective": "Osmotic demand up, supply up: compensation",
+   "manipulates": [
+    "salinity",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-salt-000-nutri-025": {
+   "category": "interaction",
+   "objective": "Freshwater ease with scarce supply",
+   "manipulates": [
+    "salinity",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-salt-000-nutri-300": {
+   "category": "interaction",
+   "objective": "Freshwater bloom",
+   "manipulates": [
+    "salinity",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-light-200-rad-009": {
+   "category": "interaction",
+   "objective": "Photosynthesis under maximum mutagenesis",
+   "manipulates": [
+    "light_amount",
+    "radiation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-light-000-rad-009": {
+   "category": "interaction",
+   "objective": "Darkness under mutagenesis",
+   "manipulates": [
+    "light_amount",
+    "radiation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-light-100-species-contrast": {
+   "category": "interaction",
+   "objective": "Photocyte versus phagocyte under standard light",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-visc-300-grav-100": {
+   "category": "interaction",
+   "objective": "Drag versus gravity contest",
+   "manipulates": [
+    "viscosity",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-visc-020-grav-100": {
+   "category": "interaction",
+   "objective": "Fast settling in thin medium",
+   "manipulates": [
+    "viscosity",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-dens-330-grad-100": {
+   "category": "interaction",
+   "objective": "Dense medium with strong stratification",
+   "manipulates": [
+    "density",
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-dens-neg330-grad-100": {
+   "category": "interaction",
+   "objective": "Buoyant medium with stratification",
+   "manipulates": [
+    "density",
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-mobilefood-lump-100": {
+   "category": "interaction",
+   "objective": "Mobile super-clusters",
+   "manipulates": [
+    "nutrient_lumpiness",
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-mobilefood-lump-000": {
+   "category": "interaction",
+   "objective": "Mobile uniform dust",
+   "manipulates": [
+    "nutrient_lumpiness",
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-static-lump-100": {
+   "category": "interaction",
+   "objective": "Static clusters as foraging grounds",
+   "manipulates": [
+    "nutrient_lumpiness"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-coating-100-mobilefood": {
+   "category": "interaction",
+   "objective": "Coated mobile food",
+   "manipulates": [
+    "nutrient_coating",
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-aging-rad-009": {
+   "category": "interaction",
+   "objective": "Mutation pressure plus senescence",
+   "manipulates": [
+    "radiation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-edge-kill-grav-100": {
+   "category": "interaction",
+   "objective": "Gravity-driven rim mortality",
+   "manipulates": [
+    "gravity",
+    "kill_at_edge"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-contam-cellcap-60": {
+   "category": "interaction",
+   "objective": "Random population against a tight cap",
+   "manipulates": [
+    "contamination"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-lightrot-050-range-025": {
+   "category": "interaction",
+   "objective": "Narrow directional beam",
+   "manipulates": [
+    "light_rotation",
+    "light_range"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-lightrot-050-range-100": {
+   "category": "interaction",
+   "objective": "Dish-wide directional gradient",
+   "manipulates": [
+    "light_rotation",
+    "light_range"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-chunk-max-lump-100": {
+   "category": "interaction",
+   "objective": "Giant cluster supply",
+   "manipulates": [
+    "nutrient_chunk_size",
+    "nutrient_lumpiness"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-chunk-min-lump-000": {
+   "category": "interaction",
+   "objective": "Fine uniform dust",
+   "manipulates": [
+    "nutrient_chunk_size"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-salt-100-aging": {
+   "category": "interaction",
+   "objective": "Chronic osmotic stress plus senescence",
+   "manipulates": [
+    "salinity",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-salt-060-light-200": {
+   "category": "interaction",
+   "objective": "Osmotic load plus bright light on photocytes",
+   "manipulates": [
+    "salinity",
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-grad-100-mobilefood": {
+   "category": "interaction",
+   "objective": "Stratified mobile supply",
+   "manipulates": [
+    "density_gradient",
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "int-frics-100-grav-100": {
+   "category": "interaction",
+   "objective": "Maximum grip against gravity",
+   "manipulates": [
+    "static_friction",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "interaction"
+   ]
+  },
+  "eco-pred-prey-balance": {
+   "category": "ecology",
+   "objective": "Measure the population dynamic between predators and prey.",
+   "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "predation"
+   ]
+  },
+  "eco-pred-protected": {
+   "category": "ecology",
+   "objective": "Test whether an adjacent keratinocyte shields a photocyte from a predator.",
+   "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "predation",
+    "protection"
+   ]
+  },
+  "eco-pred-unprotected": {
+   "category": "ecology",
+   "objective": "Establish the unprotected prey baseline for the protection assay.",
+   "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "predation",
+    "control"
+   ]
+  },
+  "eco-pred-keratinocyte-direct": {
+   "category": "ecology",
+   "objective": "Measure whether the keratinocyte itself survives the predator.",
+   "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "predation",
+    "protection"
+   ]
+  },
+  "eco-compete-photo-flag": {
+   "category": "ecology",
+   "objective": "Measure competition between a photosynthesizer and a forager.",
+   "manipulates": [
+    "entities",
+    "light_amount",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "competition"
+   ]
+  },
+  "eco-compete-phago-crowd": {
+   "category": "ecology",
+   "objective": "Measure crowding effects among identical feeders.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "competition"
+   ]
+  },
+  "eco-mixed-dish": {
+   "category": "ecology",
+   "objective": "Observe community succession in a co-culture.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "eco-contam-succession": {
+   "category": "ecology",
+   "objective": "Record how a random community assembles over time.",
+   "manipulates": [
+    "contamination"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "eco-glue-bond-network": {
+   "category": "ecology",
+   "objective": "Measure bond formation among adhesive cells.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "bonds"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "bonding"
+   ]
+  },
+  "eco-nitro-cycle": {
+   "category": "ecology",
+   "objective": "Observe nitrogen movement between converters and photosynthesizers.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrogen",
+    "community"
+   ]
+  },
+  "eco-scavenger-web": {
+   "category": "ecology",
+   "objective": "Measure the feeding hierarchy when food arrives in pulses.",
+   "manipulates": [
+    "entities",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "predation",
+    "feeding"
+   ]
+  },
+  "eco-phago-lipocyte": {
+   "category": "ecology",
+   "objective": "Compare consumption strategy between intake and storage specialists.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "eco-flagello-grazers": {
+   "category": "ecology",
+   "objective": "Measure swimmer impact on an overcrowded feeder colony.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "bnd-void-rate-0": {
+   "category": "boundary",
+   "objective": "Confirm no spontaneous food appears with the supply law at zero.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "invariant"
+   ]
+  },
+  "bnd-cellcap-1": {
+   "category": "boundary",
+   "objective": "Verify hard rejection at the smallest possible cap.",
+   "manipulates": [
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "cap",
+    "boundary",
+    "fault"
+   ]
+  },
+  "bnd-foodcap-4-flood": {
+   "category": "boundary",
+   "objective": "Verify supply throttling at an extreme cap.",
+   "manipulates": [
+    "plate.food_limit",
+    "nutrient_rate",
+    "feed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "cap",
+    "boundary",
+    "fault"
+   ]
+  },
+  "bnd-dish-80": {
+   "category": "boundary",
+   "objective": "Boundary case for the smallest stable dish.",
+   "manipulates": [
+    "plate.dish_diameter"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "confinement"
+   ]
+  },
+  "bnd-spawn-exact-edge-off": {
+   "category": "boundary",
+   "objective": "Probe coordinate-boundary spawning at exactly the normalized corner.",
+   "manipulates": [
+    "entities",
+    "kill_at_edge"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "coordinate"
+   ]
+  },
+  "bnd-spawn-exact-edge-on": {
+   "category": "boundary",
+   "objective": "Probe coordinate-boundary spawning at exactly the normalized corner.",
+   "manipulates": [
+    "entities",
+    "kill_at_edge"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "coordinate"
+   ]
+  },
+  "bnd-same-position-stack": {
+   "category": "boundary",
+   "objective": "Measure overlap resolution when all spawns share one coordinate.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "overlap"
+   ]
+  },
+  "bnd-spawn-burst-40": {
+   "category": "boundary",
+   "objective": "Measure placement spread of a large simultaneous spawn burst.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "burst"
+   ]
+  },
+  "bnd-minimal-run": {
+   "category": "boundary",
+   "objective": "Verify the framework survives the shortest possible experiment.",
+   "manipulates": [
+    "duration_s",
+    "measure_every_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "framework"
+   ]
+  },
+  "bnd-ultrafine-sampling": {
+   "category": "boundary",
+   "objective": "Stress the sampler at 20 Hz measurement intervals.",
+   "manipulates": [
+    "measure_every_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "sampling"
+   ]
+  },
+  "bnd-maxage-1": {
+   "category": "boundary",
+   "objective": "Test the shortest allowed lifespan setting (rust-only).",
+   "manipulates": [
+    "plate.max_age_hours",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "senescence"
+   ]
+  },
+  "bnd-nitrates-0-contam": {
+   "category": "boundary",
+   "objective": "Boundary case: random cells founding on an empty nitrogen ledger.",
+   "manipulates": [
+    "contamination",
+    "plate.initial_nitrates"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "nitrogen"
+   ]
+  },
+  "bnd-lump-min-mobile": {
+   "category": "boundary",
+   "objective": "Boundary case: finest granularity combined with full mobility.",
+   "manipulates": [
+    "nutrient_lump_size",
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "food_particles"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "food"
+   ]
+  },
+  "bnd-zero-feed-explicit": {
+   "category": "boundary",
+   "objective": "Contrast an explicit feed of zero against no feed key at all.",
+   "manipulates": [
+    "feed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "framework",
+    "control"
+   ]
+  },
+  "spd-low-progression": {
+   "category": "reference",
+   "objective": "Verify simulation speed multiplies progression without changing dynamics.",
+   "manipulates": [
+    "speed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "original"
+   ],
+   "tags": [
+    "speed"
+   ]
+  },
+  "spd-high-progression": {
+   "category": "reference",
+   "objective": "Verify high speed compresses the same dynamics into less wall time.",
+   "manipulates": [
+    "speed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "original"
+   ],
+   "tags": [
+    "speed"
+   ]
+  },
+  "traj-600-steady-state": {
+   "category": "trajectory",
+   "objective": "Record the asymptotic state of the baseline system over a long horizon.",
+   "manipulates": [
+    "duration_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "long-horizon"
+   ]
+  },
+  "traj-division-exponential-dense": {
+   "category": "trajectory",
+   "objective": "Resolve the exponential phase with 2 s sampling.",
+   "manipulates": [
+    "nutrient_rate",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "division",
+    "long-horizon"
+   ]
+  },
+  "traj-starvation-decline": {
+   "category": "trajectory",
+   "objective": "Record the population-scale decline under zero supply.",
+   "manipulates": [
+    "nutrient_rate",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "starvation",
+    "long-horizon"
+   ]
+  },
+  "traj-predation-sequence": {
+   "category": "trajectory",
+   "objective": "Time-resolve one predator hunting four prey.",
+   "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "predation",
+    "long-horizon"
+   ]
+  },
+  "traj-senescence-cohort": {
+   "category": "trajectory",
+   "objective": "Record distributed death timing of a large aging cohort.",
+   "manipulates": [
+    "cell_aging",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "senescence",
+    "long-horizon"
+   ]
+  },
+  "traj-contam-bloom-competition": {
+   "category": "trajectory",
+   "objective": "Record kind-level succession when supply races at maximum.",
+   "manipulates": [
+    "contamination",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community",
+    "long-horizon"
+   ]
+  },
+  "traj-edge-kill-sweep": {
+   "category": "trajectory",
+   "objective": "Record progressive rim deaths as gravity spreads the colony outward.",
+   "manipulates": [
+    "gravity",
+    "kill_at_edge",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "edge",
+    "settling",
+    "long-horizon"
+   ]
+  },
+  "x13-org-phagocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the phagocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-flagellocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the flagellocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-photocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the photocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-devorocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the devorocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-lipocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the lipocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-keratinocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the keratinocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-buoyocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the buoyocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-glueocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the glueocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-virocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the virocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-nitrocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the nitrocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-myocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the myocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-neurocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the neurocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-senseocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the senseocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-stereocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the stereocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-secrocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the secrocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-stemocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the stemocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-org-ciliocyte-baseline": {
+   "category": "organism",
+   "objective": "Measure the ciliocyte baseline trajectory under plate defaults.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "baseline",
+    "trajectory"
+   ]
+  },
+  "x13-ke-phagocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the phagocyte responds to one targeted environment change.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-flagellocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the flagellocyte responds to one targeted environment change.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-photocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the photocyte responds to one targeted environment change.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-devorocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the devorocyte responds to one targeted environment change.",
+   "manipulates": [
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-lipocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the lipocyte responds to one targeted environment change.",
+   "manipulates": [
+    "nutrient_coating"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-keratinocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the keratinocyte responds to one targeted environment change.",
+   "manipulates": [
+    "radiation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-buoyocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the buoyocyte responds to one targeted environment change.",
+   "manipulates": [
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-glueocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the glueocyte responds to one targeted environment change.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-virocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the virocyte responds to one targeted environment change.",
+   "manipulates": [
+    "radiation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-nitrocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the nitrocyte responds to one targeted environment change.",
+   "manipulates": [
+    "salinity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-myocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the myocyte responds to one targeted environment change.",
+   "manipulates": [
+    "dynamic_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-neurocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the neurocyte responds to one targeted environment change.",
+   "manipulates": [
+    "light_rotation"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-senseocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the senseocyte responds to one targeted environment change.",
+   "manipulates": [
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-stereocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the stereocyte responds to one targeted environment change.",
+   "manipulates": [
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-secrocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the secrocyte responds to one targeted environment change.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-stemocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the stemocyte responds to one targeted environment change.",
+   "manipulates": [
+    "plate.max_age_hours"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-ke-ciliocyte-stress": {
+   "category": "interaction",
+   "objective": "Quantify how the ciliocyte responds to one targeted environment change.",
+   "manipulates": [
+    "mobile_food"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "kind",
+    "environment",
+    "isolation"
+   ]
+  },
+  "x13-sg-photo-light-0p25": {
+   "category": "process",
+   "objective": "Measure photocyte energy growth as a function of light 0.25.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "light",
+    "isolation"
+   ]
+  },
+  "x13-sg-photo-light-0p5": {
+   "category": "process",
+   "objective": "Measure photocyte energy growth as a function of light 0.5.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "light",
+    "isolation"
+   ]
+  },
+  "x13-sg-photo-light-1": {
+   "category": "process",
+   "objective": "Measure photocyte energy growth as a function of light 1.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "light",
+    "isolation"
+   ]
+  },
+  "x13-sg-photo-light-1p8": {
+   "category": "process",
+   "objective": "Measure photocyte energy growth as a function of light 1.8.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "light",
+    "isolation"
+   ]
+  },
+  "x13-sg-photo-dim-0p3": {
+   "category": "process",
+   "objective": "Measure photosynthesis output at low illumination 0.3.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "light",
+    "low-irradiance"
+   ]
+  },
+  "x13-sg-photo-dim-0p9": {
+   "category": "process",
+   "objective": "Measure photosynthesis output at low illumination 0.9.",
+   "manipulates": [
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "light",
+    "low-irradiance"
+   ]
+  },
+  "x13-sg-secro-drop-1": {
+   "category": "process",
+   "objective": "Measure food secreted per secrocyte with 1 secrocyte(s).",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "secretion"
+   ]
+  },
+  "x13-sg-secro-drop-2": {
+   "category": "process",
+   "objective": "Measure food secreted per secrocyte with 2 secrocyte(s).",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "secretion"
+   ]
+  },
+  "x13-sg-secro-drop-4": {
+   "category": "process",
+   "objective": "Measure food secreted per secrocyte with 4 secrocyte(s).",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "secretion"
+   ]
+  },
+  "x13-sg-secro-prey": {
+   "category": "interaction",
+   "objective": "Measure predation pressure on secrocyte-secreted food.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "secretion",
+    "predation"
+   ]
+  },
+  "x13-sg-neuro-relay": {
+   "category": "process",
+   "objective": "Test whether neurocyte signalling produces detectable state transfer.",
+   "manipulates": [
+    "entities",
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "sensing"
+   ]
+  },
+  "x13-sg-sense-food-grad": {
+   "category": "process",
+   "objective": "Check senseocyte orientation response to a food gradient.",
+   "manipulates": [
+    "entities",
+    "nutrient_lumpiness",
+    "feed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "sensing",
+    "food"
+   ]
+  },
+  "x13-sg-stereo-grad-up": {
+   "category": "process",
+   "objective": "Measure stereocyte drift under a steep density gradient.",
+   "manipulates": [
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "sensing",
+    "isolation"
+   ]
+  },
+  "x13-sg-photo-crowd-2": {
+   "category": "interaction",
+   "objective": "Measure per-cell photosynthesis decline with 2 photocytes.",
+   "manipulates": [
+    "entities",
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "light",
+    "crowding"
+   ]
+  },
+  "x13-sg-photo-crowd-4": {
+   "category": "interaction",
+   "objective": "Measure per-cell photosynthesis decline with 4 photocytes.",
+   "manipulates": [
+    "entities",
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "light",
+    "crowding"
+   ]
+  },
+  "x13-sg-photo-crowd-6": {
+   "category": "interaction",
+   "objective": "Measure per-cell photosynthesis decline with 6 photocytes.",
+   "manipulates": [
+    "entities",
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "signal",
+    "light",
+    "crowding"
+   ]
+  },
+  "x13-nt-reserve-0": {
+   "category": "isolation-slider",
+   "objective": "Track the nitrate reserve ledger from a 0 starting reserve.",
+   "manipulates": [
+    "initial_nitrates",
+    "nitrates_enabled"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "isolation"
+   ]
+  },
+  "x13-nt-reserve-60": {
+   "category": "isolation-slider",
+   "objective": "Track the nitrate reserve ledger from a 60 starting reserve.",
+   "manipulates": [
+    "initial_nitrates",
+    "nitrates_enabled"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "isolation"
+   ]
+  },
+  "x13-nt-reserve-240": {
+   "category": "isolation-slider",
+   "objective": "Track the nitrate reserve ledger from a 240 starting reserve.",
+   "manipulates": [
+    "initial_nitrates",
+    "nitrates_enabled"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "nitrates"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "isolation"
+   ]
+  },
+  "x13-nt-nofix-120": {
+   "category": "interaction",
+   "objective": "Measure passive nitrate draw-down with reserve 120, no fixer.",
+   "manipulates": [
+    "initial_nitrates"
+   ],
+   "measures": [
+    "nitrates",
+    "cells"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "control"
+   ]
+  },
+  "x13-nt-nofix-480": {
+   "category": "interaction",
+   "objective": "Measure passive nitrate draw-down with reserve 480, no fixer.",
+   "manipulates": [
+    "initial_nitrates"
+   ],
+   "measures": [
+    "nitrates",
+    "cells"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "control"
+   ]
+  },
+  "x13-nt-stereo-gradient": {
+   "category": "process",
+   "objective": "Observe stereocyte movement under enabled nitrates and rich reserve.",
+   "manipulates": [
+    "nitrates_enabled",
+    "initial_nitrates"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "sensing"
+   ]
+  },
+  "x13-nt-viro-energy": {
+   "category": "process",
+   "objective": "Measure virocyte function against reserve availability.",
+   "manipulates": [
+    "nitrates_enabled",
+    "initial_nitrates"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "energy"
+   ]
+  },
+  "x13-nt-off-reserve": {
+   "category": "isolation-checkbox",
+   "objective": "Verify the ledger stays inert when nitrates are disabled.",
+   "manipulates": [
+    "nitrates_enabled"
+   ],
+   "measures": [
+    "cells",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "control"
+   ]
+  },
+  "x13-nt-mixed-on": {
+   "category": "ecology",
+   "objective": "Measure mixed-kind community metabolism with the nitrate ledger enabled.",
+   "manipulates": [
+    "nitrates_enabled"
+   ],
+   "measures": [
+    "nitrates",
+    "cells",
+    "food_mass"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "community"
+   ]
+  },
+  "x13-nt-mixed-off": {
+   "category": "ecology",
+   "objective": "Measure mixed-kind community metabolism with the nitrate ledger disabled.",
+   "manipulates": [
+    "nitrates_enabled"
+   ],
+   "measures": [
+    "nitrates",
+    "cells",
+    "food_mass"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "community"
+   ]
+  },
+  "x13-nt-age-off-fix": {
+   "category": "interaction",
+   "objective": "Isolate the aging gate's effect on nitrate-consuming kinds.",
+   "manipulates": [
+    "cell_aging",
+    "nitrates_enabled",
+    "initial_nitrates"
+   ],
+   "measures": [
+    "nitrates",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "aging",
+    "isolation"
+   ]
+  },
+  "x13-nt-fix-pair": {
+   "category": "isolation-slider",
+   "objective": "Bound fixation uptake under active substrate spawning.",
+   "manipulates": [
+    "initial_nitrates",
+    "nitrates_enabled",
+    "feed"
+   ],
+   "measures": [
+    "nitrates",
+    "cells"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "nitrates",
+    "fixation"
+   ]
+  },
+  "x13-fs-dyn0p05-stat0p05": {
+   "category": "interaction",
+   "objective": "Isolate sliding behaviour for dynamic 0.05 / static 0.05.",
+   "manipulates": [
+    "dynamic_friction",
+    "static_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "friction",
+    "grid"
+   ]
+  },
+  "x13-fs-dyn0p35-stat0p05": {
+   "category": "interaction",
+   "objective": "Isolate sliding behaviour for dynamic 0.35 / static 0.05.",
+   "manipulates": [
+    "dynamic_friction",
+    "static_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "friction",
+    "grid"
+   ]
+  },
+  "x13-fs-dyn0p05-stat0p75": {
+   "category": "interaction",
+   "objective": "Isolate sliding behaviour for dynamic 0.05 / static 0.75.",
+   "manipulates": [
+    "dynamic_friction",
+    "static_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "friction",
+    "grid"
+   ]
+  },
+  "x13-fs-dyn0p35-stat0p35": {
+   "category": "interaction",
+   "objective": "Isolate sliding behaviour for dynamic 0.35 / static 0.35.",
+   "manipulates": [
+    "dynamic_friction",
+    "static_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "friction",
+    "grid"
+   ]
+  },
+  "x13-fs-dyn0p35-stat0p75": {
+   "category": "interaction",
+   "objective": "Isolate sliding behaviour for dynamic 0.35 / static 0.75.",
+   "manipulates": [
+    "dynamic_friction",
+    "static_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "friction",
+    "grid"
+   ]
+  },
+  "x13-fs-dyn0p75-stat0p05": {
+   "category": "interaction",
+   "objective": "Isolate sliding behaviour for dynamic 0.75 / static 0.05.",
+   "manipulates": [
+    "dynamic_friction",
+    "static_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "friction",
+    "grid"
+   ]
+  },
+  "x13-fg-lump0-chunk0p1": {
+   "category": "process",
+   "objective": "Measure food-availability geometry for lumpiness 0 with chunk size 0.1.",
+   "manipulates": [
+    "nutrient_lumpiness",
+    "nutrient_chunk_size"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "grid"
+   ]
+  },
+  "x13-fg-lump0-chunk0p9": {
+   "category": "process",
+   "objective": "Measure food-availability geometry for lumpiness 0 with chunk size 0.9.",
+   "manipulates": [
+    "nutrient_lumpiness",
+    "nutrient_chunk_size"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "grid"
+   ]
+  },
+  "x13-fg-lump0p85-chunk0p1": {
+   "category": "process",
+   "objective": "Measure food-availability geometry for lumpiness 0.85 with chunk size 0.1.",
+   "manipulates": [
+    "nutrient_lumpiness",
+    "nutrient_chunk_size"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "grid"
+   ]
+  },
+  "x13-fg-lump0p85-chunk0p9": {
+   "category": "process",
+   "objective": "Measure food-availability geometry for lumpiness 0.85 with chunk size 0.9.",
+   "manipulates": [
+    "nutrient_lumpiness",
+    "nutrient_chunk_size"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "grid"
+   ]
+  },
+  "x13-fg-lumpsize-1": {
+   "category": "process",
+   "objective": "Measure uptake at lump size/count 1.",
+   "manipulates": [
+    "nutrient_lump_size"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "boundary"
+   ]
+  },
+  "x13-fg-lumpsize-6": {
+   "category": "process",
+   "objective": "Measure uptake at lump size/count 6.",
+   "manipulates": [
+    "nutrient_lump_size"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "boundary"
+   ]
+  },
+  "x13-fg-lumpsize-24": {
+   "category": "process",
+   "objective": "Measure uptake at lump size/count 24.",
+   "manipulates": [
+    "nutrient_lump_size"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "boundary"
+   ]
+  },
+  "x13-fg-lumpsize-120": {
+   "category": "process",
+   "objective": "Measure uptake at lump size/count 120.",
+   "manipulates": [
+    "nutrient_lump_size"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "boundary"
+   ]
+  },
+  "x13-fg-coating-0p15": {
+   "category": "process",
+   "objective": "Measure coating-mediated availability at coating 0.15.",
+   "manipulates": [
+    "nutrient_coating"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "coating"
+   ]
+  },
+  "x13-fg-coating-0p45": {
+   "category": "process",
+   "objective": "Measure coating-mediated availability at coating 0.45.",
+   "manipulates": [
+    "nutrient_coating"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "coating"
+   ]
+  },
+  "x13-fg-coating-0p9": {
+   "category": "process",
+   "objective": "Measure coating-mediated availability at coating 0.9.",
+   "manipulates": [
+    "nutrient_coating"
+   ],
+   "measures": [
+    "food_mass",
+    "cells",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "food-geometry",
+    "coating"
+   ]
+  },
+  "x13-fp-dens-2-grav0p1": {
+   "category": "interaction",
+   "objective": "Isolate settling for density -2 under gravity 0.1.",
+   "manipulates": [
+    "density",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "settling",
+    "grid"
+   ]
+  },
+  "x13-fp-dens-2-grav1": {
+   "category": "interaction",
+   "objective": "Isolate settling for density -2 under gravity 1.",
+   "manipulates": [
+    "density",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "settling",
+    "grid"
+   ]
+  },
+  "x13-fp-dens0-grav0p1": {
+   "category": "interaction",
+   "objective": "Isolate settling for density 0 under gravity 0.1.",
+   "manipulates": [
+    "density",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "settling",
+    "grid"
+   ]
+  },
+  "x13-fp-dens0-grav1": {
+   "category": "interaction",
+   "objective": "Isolate settling for density 0 under gravity 1.",
+   "manipulates": [
+    "density",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "settling",
+    "grid"
+   ]
+  },
+  "x13-fp-dens2-grav0p1": {
+   "category": "interaction",
+   "objective": "Isolate settling for density 2 under gravity 0.1.",
+   "manipulates": [
+    "density",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "settling",
+    "grid"
+   ]
+  },
+  "x13-fp-dens2-grav1": {
+   "category": "interaction",
+   "objective": "Isolate settling for density 2 under gravity 1.",
+   "manipulates": [
+    "density",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "settling",
+    "grid"
+   ]
+  },
+  "x13-fp-dgrad-0p25": {
+   "category": "isolation-slider",
+   "objective": "Measure passive drift under gradient 0.25 alone.",
+   "manipulates": [
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "settling",
+    "isolation"
+   ]
+  },
+  "x13-fp-dgrad-0p5": {
+   "category": "isolation-slider",
+   "objective": "Measure passive drift under gradient 0.5 alone.",
+   "manipulates": [
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "settling",
+    "isolation"
+   ]
+  },
+  "x13-fp-dgrad-0p75": {
+   "category": "isolation-slider",
+   "objective": "Measure passive drift under gradient 0.75 alone.",
+   "manipulates": [
+    "density_gradient"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "settling",
+    "isolation"
+   ]
+  },
+  "x13-fv-visc-0p35": {
+   "category": "isolation-slider",
+   "objective": "Measure glide resistance in the viscosity band 0.35.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "medium",
+    "grid"
+   ]
+  },
+  "x13-fv-visc-0p8": {
+   "category": "isolation-slider",
+   "objective": "Measure glide resistance in the viscosity band 0.8.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "medium",
+    "grid"
+   ]
+  },
+  "x13-fv-visc-1p6": {
+   "category": "isolation-slider",
+   "objective": "Measure glide resistance in the viscosity band 1.6.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "medium",
+    "grid"
+   ]
+  },
+  "x13-fv-visc-2p6": {
+   "category": "isolation-slider",
+   "objective": "Measure glide resistance in the viscosity band 2.6.",
+   "manipulates": [
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "medium",
+    "grid"
+   ]
+  },
+  "x13-eb-stack-phagocyte": {
+   "category": "boundary",
+   "objective": "Test overlapping-spawn rejection for stacked phagocytes.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "spawn_rejected"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "spawn",
+    "degenerate"
+   ]
+  },
+  "x13-eb-stack-lipocyte": {
+   "category": "boundary",
+   "objective": "Test overlapping-spawn rejection for stacked lipocytes.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "spawn_rejected"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "spawn",
+    "degenerate"
+   ]
+  },
+  "x13-eb-stack-keratinocyte": {
+   "category": "boundary",
+   "objective": "Test overlapping-spawn rejection for stacked keratinocytes.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "spawn_rejected"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "spawn",
+    "degenerate"
+   ]
+  },
+  "x13-eb-stack-myocyte": {
+   "category": "boundary",
+   "objective": "Test overlapping-spawn rejection for stacked myocytes.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "spawn_rejected"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "spawn",
+    "degenerate"
+   ]
+  },
+  "x13-eb-stack-flagellocyte": {
+   "category": "boundary",
+   "objective": "Test overlapping-spawn rejection for stacked flagellocytes.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "spawn_rejected"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "spawn",
+    "degenerate"
+   ]
+  },
+  "x13-eb-edge-nearest": {
+   "category": "boundary",
+   "objective": "Probe the spawn boundary just inside and just past the rim.",
+   "manipulates": [
+    "entities",
+    "plate.dish_diameter"
+   ],
+   "measures": [
+    "cells",
+    "spawn_rejected"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "spawn"
+   ]
+  },
+  "x13-eb-starve-age": {
+   "category": "boundary",
+   "objective": "Track total starvation death timing under default aging.",
+   "manipulates": [
+    "feed",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "deaths",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "starvation",
+    "long-horizon"
+   ]
+  },
+  "x13-eb-cap-contam": {
+   "category": "boundary",
+   "objective": "Stress the population cap with contamination seeding near full.",
+   "manipulates": [
+    "contamination",
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "spawn_rejected"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "capacity"
+   ]
+  },
+  "x13-eb-sample-0p25": {
+   "category": "boundary",
+   "objective": "Verify measurement reliability at cadence 0.25s.",
+   "manipulates": [
+    "measure_every_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "sampling"
+   ]
+  },
+  "x13-eb-sample-0p5": {
+   "category": "boundary",
+   "objective": "Verify measurement reliability at cadence 0.5s.",
+   "manipulates": [
+    "measure_every_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "sampling"
+   ]
+  },
+  "x13-eb-sample-12": {
+   "category": "boundary",
+   "objective": "Verify measurement reliability at cadence 12s.",
+   "manipulates": [
+    "measure_every_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "sampling"
+   ]
+  },
+  "x13-eb-sample-20": {
+   "category": "boundary",
+   "objective": "Verify measurement reliability at cadence 20s.",
+   "manipulates": [
+    "measure_every_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "sampling"
+   ]
+  },
+  "x13-eb-lifespan-min": {
+   "category": "boundary",
+   "objective": "Force lifespan deaths as early as the gate allows.",
+   "manipulates": [
+    "max_age_hours",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "deaths",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "aging"
+   ]
+  },
+  "x13-eb-rimkill-fast": {
+   "category": "boundary",
+   "objective": "Check the containment guard against a fast outward swimmer.",
+   "manipulates": [
+    "kill_at_edge",
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "rim"
+   ]
+  },
+  "x13-eb-dish-tiny": {
+   "category": "boundary",
+   "objective": "Run one cell in the smallest usable dish.",
+   "manipulates": [
+    "plate.dish_diameter"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "boundary",
+    "geometry"
+   ]
+  },
+  "x13-eb-dish-huge": {
+   "category": "boundary",
+   "objective": "Measure traversal costs in a very wide dish.",
+   "manipulates": [
+    "plate.dish_diameter"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "geometry"
+   ]
+  },
+  "x13-eb-zero-food-limit": {
+   "category": "boundary",
+   "objective": "Verify food_limit=0 semantics under secretion.",
+   "manipulates": [
+    "plate.food_limit"
+   ],
+   "measures": [
+    "food_mass",
+    "cells"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "boundary",
+    "capacity"
+   ]
+  },
+  "x13-sm-normal-60": {
+   "category": "reproducibility",
+   "objective": "Reference trajectory at normal simulation speed (60s).",
+   "manipulates": [
+    "speed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "speed",
+    "reference"
+   ]
+  },
+  "x13-sm-normal-120": {
+   "category": "reproducibility",
+   "objective": "Reference trajectory at normal simulation speed (120s).",
+   "manipulates": [
+    "speed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "speed",
+    "reference"
+   ]
+  },
+  "x13-sm-low-60": {
+   "category": "reproducibility",
+   "objective": "Reference trajectory at low simulation speed (60s).",
+   "manipulates": [
+    "speed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "speed",
+    "reference"
+   ]
+  },
+  "x13-sm-low-120": {
+   "category": "reproducibility",
+   "objective": "Reference trajectory at low simulation speed (120s).",
+   "manipulates": [
+    "speed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "speed",
+    "reference"
+   ]
+  },
+  "x13-sm-normal-feed": {
+   "category": "reproducibility",
+   "objective": "Confirm speed does not distort event ordering under spawning load.",
+   "manipulates": [
+    "speed",
+    "feed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "speed",
+    "feed"
+   ]
+  },
+  "x13-rd-repeat-phagocyte": {
+   "category": "reproducibility",
+   "objective": "Run the phagocyte baseline twice in one batch.",
+   "manipulates": [
+    "entities",
+    "repetitions"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "determinism"
+   ]
+  },
+  "x13-rd-repeat-photocyte": {
+   "category": "reproducibility",
+   "objective": "Run the photocyte baseline twice in one batch.",
+   "manipulates": [
+    "entities",
+    "repetitions"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "determinism"
+   ]
+  },
+  "x13-rd-reps3-predation": {
+   "category": "reproducibility",
+   "objective": "Repetition stability under stochastic predation.",
+   "manipulates": [
+    "entities",
+    "repetitions"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "determinism",
+    "predation"
+   ]
+  },
+  "x13-rd-coarse-continuity": {
+   "category": "reproducibility",
+   "objective": "Verify aggregates are continuous (no jumps) across sample gaps.",
+   "manipulates": [
+    "measure_every_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "determinism",
+    "sampling"
+   ]
+  },
+  "x13-rd-dup-identical": {
+   "category": "reproducibility",
+   "objective": "Confirm two repetition slots of one definition agree exactly.",
+   "manipulates": [
+    "entities",
+    "repetitions"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust",
+    "original"
+   ],
+   "tags": [
+    "determinism"
+   ]
+  },
+  "x13-cm-community-0": {
+   "category": "ecology",
+   "objective": "Measure the light-plus-forager symbiosis community trajectory.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "x13-cm-community-1": {
+   "category": "ecology",
+   "objective": "Measure the secretion-fed triad community trajectory.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "x13-cm-community-2": {
+   "category": "ecology",
+   "objective": "Measure the shielded prey pair community trajectory.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "x13-cm-community-3": {
+   "category": "ecology",
+   "objective": "Measure the bonded pair community trajectory.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "x13-cm-community-4": {
+   "category": "ecology",
+   "objective": "Measure the chemical-plus-light guild community trajectory.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "x13-cm-community-5": {
+   "category": "ecology",
+   "objective": "Measure the motile trio community trajectory.",
+   "manipulates": [
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community"
+   ]
+  },
+  "x13-cm-predfood-0p3": {
+   "category": "ecology",
+   "objective": "Measure predator-prey persistence at nutrient rate 0.3.",
+   "manipulates": [
+    "nutrient_rate",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community",
+    "predation",
+    "long-horizon"
+   ]
+  },
+  "x13-cm-predfood-1p2": {
+   "category": "ecology",
+   "objective": "Measure predator-prey persistence at nutrient rate 1.2.",
+   "manipulates": [
+    "nutrient_rate",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community",
+    "predation",
+    "long-horizon"
+   ]
+  },
+  "x13-cm-clean-2": {
+   "category": "ecology",
+   "objective": "Measure invasion pressure against 2 resident(s).",
+   "manipulates": [
+    "contamination",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community",
+    "invasion"
+   ]
+  },
+  "x13-cm-clean-8": {
+   "category": "ecology",
+   "objective": "Measure invasion pressure against 8 resident(s).",
+   "manipulates": [
+    "contamination",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community",
+    "invasion"
+   ]
+  },
+  "x13-cm-bondcolony": {
+   "category": "ecology",
+   "objective": "Measure colony cohesion versus fragmentation in viscous medium.",
+   "manipulates": [
+    "entities",
+    "viscosity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community",
+    "bonds"
+   ]
+  },
+  "x13-cm-stem-grow": {
+   "category": "ecology",
+   "objective": "Track stemocyte-driven population expansion.",
+   "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "community",
+    "renewal",
+    "long-horizon"
+   ]
+  },
+  "x13-pr-growth-1p5": {
+   "category": "trajectory",
+   "objective": "Record the 1.5 rate growth trajectory.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "growth",
+    "trajectory"
+   ]
+  },
+  "x13-pr-growth-2p5": {
+   "category": "trajectory",
+   "objective": "Record the 2.5 rate growth trajectory.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "growth",
+    "trajectory"
+   ]
+  },
+  "x13-pr-growth-3": {
+   "category": "trajectory",
+   "objective": "Record the 3 rate growth trajectory.",
+   "manipulates": [
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "births"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "growth",
+    "trajectory"
+   ]
+  },
+  "x13-pr-divide-cascade": {
+   "category": "process",
+   "objective": "Measure inter-division intervals in a growing colony.",
+   "manipulates": [
+    "nutrient_rate",
+    "entities",
+    "plate.cell_limit"
+   ],
+   "measures": [
+    "cells",
+    "births"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "division"
+   ]
+  },
+  "x13-pr-death-spiral": {
+   "category": "process",
+   "objective": "Compound stress: starvation with mutation load.",
+   "manipulates": [
+    "radiation",
+    "feed",
+    "cell_aging"
+   ],
+   "measures": [
+    "cells",
+    "deaths",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "stress",
+    "long-horizon"
+   ]
+  },
+  "x13-pr-cilia-sweep": {
+   "category": "process",
+   "objective": "Measure cilia-driven food relocation.",
+   "manipulates": [
+    "mobile_food",
+    "entities",
+    "feed"
+   ],
+   "measures": [
+    "food_mass",
+    "cells"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "food-geometry"
+   ]
+  },
+  "x13-pr-flag-burst": {
+   "category": "process",
+   "objective": "Characterise burst swimming in thin medium.",
+   "manipulates": [
+    "viscosity",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "locomotion"
+   ]
+  },
+  "x13-pr-mutation-ladder": {
+   "category": "process",
+   "objective": "Track mutation accumulation at mid radiation with point-mutation filtering.",
+   "manipulates": [
+    "radiation",
+    "point_mutations_only",
+    "feed"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "mutation",
+    "ladder"
+   ]
+  },
+  "x13-pr-myocyte-low": {
+   "category": "process",
+   "objective": "Measure myocyte force output at friction drive 0.3.",
+   "manipulates": [
+    "dynamic_friction",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "locomotion"
+   ]
+  },
+  "x13-pr-myocyte-high": {
+   "category": "process",
+   "objective": "Measure myocyte force output at friction drive 0.7.",
+   "manipulates": [
+    "dynamic_friction",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "locomotion"
+   ]
+  },
+  "x13-pr-devor-feast": {
+   "category": "process",
+   "objective": "Measure rapid intake when food is abundant.",
+   "manipulates": [
+    "nutrient_rate",
+    "entities"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "feeding"
+   ]
+  },
+  "x13-pr-lipo-fast": {
+   "category": "process",
+   "objective": "Measure lipid storage rate with coating enabled.",
+   "manipulates": [
+    "nutrient_coating",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "process",
+    "storage"
+   ]
+  },
+  "x13-lg-stable-5min": {
+   "category": "trajectory",
+   "objective": "Check numerical stability over a 5min continuous run.",
+   "manipulates": [
+    "duration_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "long-horizon",
+    "stability"
+   ]
+  },
+  "x13-lg-stable-6min": {
+   "category": "trajectory",
+   "objective": "Check numerical stability over a 6min continuous run.",
+   "manipulates": [
+    "duration_s"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "long-horizon",
+    "stability"
+   ]
+  },
+  "x13-lg-pop-sustain": {
+   "category": "trajectory",
+   "objective": "Long run near the population cap with steady feed.",
+   "manipulates": [
+    "plate.cell_limit",
+    "nutrient_rate"
+   ],
+   "measures": [
+    "cells",
+    "births",
+    "deaths"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "long-horizon",
+    "capacity"
+   ]
+  },
+  "x13-cc-visc-friction": {
+   "category": "interaction",
+   "objective": "Verify drag and friction contributions compose independently.",
+   "manipulates": [
+    "viscosity",
+    "dynamic_friction"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "calibration",
+    "coupling"
+   ]
+  },
+  "x13-cc-light-range": {
+   "category": "isolation-slider",
+   "objective": "Isolate the light-range term from rotation.",
+   "manipulates": [
+    "light_range",
+    "light_amount"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "calibration",
+    "light",
+    "isolation"
+   ]
+  },
+  "x13-cc-geometry-triple": {
+   "category": "interaction",
+   "objective": "Probe lump plus chunk plus coating interplay at mid values.",
+   "manipulates": [
+    "nutrient_lumpiness",
+    "nutrient_chunk_size",
+    "nutrient_coating",
+    "feed"
+   ],
+   "measures": [
+    "food_mass",
+    "cells"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "calibration",
+    "food-geometry",
+    "coupling"
+   ]
+  },
+  "x13-cc-salinity-density": {
+   "category": "interaction",
+   "objective": "Check osmotic and settling forces do not alias.",
+   "manipulates": [
+    "salinity",
+    "density",
+    "gravity"
+   ],
+   "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+   ],
+   "backends": [
+    "rust"
+   ],
+   "tags": [
+    "calibration",
+    "coupling"
+   ]
+  }
+ }
+}

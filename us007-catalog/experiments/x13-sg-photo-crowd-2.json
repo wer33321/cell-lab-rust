@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "x13-sg-photo-crowd-2",
+  "name": "Photocyte self-shading with 2 cells",
+  "objective": "Measure per-cell photosynthesis decline with 2 photocytes.",
+  "description": "Measure per-cell photosynthesis decline with 2 photocytes. Crowded photocytes shade one another; per-cell mass growth should fall below the single-cell reference.",
+  "category": "interaction",
+  "manipulates": [
+    "entities",
+    "light_amount"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "light_amount": 1.6
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 2,
+      "stacked": true
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "signal",
+    "light",
+    "crowding"
+  ]
+}

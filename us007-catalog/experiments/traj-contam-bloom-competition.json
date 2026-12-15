@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "traj-contam-bloom-competition",
+  "name": "Contamination bloom under competitive supply",
+  "objective": "Record kind-level succession when supply races at maximum.",
+  "description": "Record kind-level succession when supply races at maximum. Contamination plus rate-3 supply over 400 s; the count split by occurrence timing shows which random kinds seize the bloom first.",
+  "category": "trajectory",
+  "manipulates": [
+    "contamination",
+    "nutrient_rate"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 400,
+  "measure_every_s": 5,
+  "parameters": {
+    "nutrient_rate": 3.0
+  },
+  "checkboxes": {
+    "contamination": true
+  },
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "community",
+    "long-horizon"
+  ]
+}

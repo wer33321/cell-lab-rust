@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "updated": "2026-12-15",
+  "note": "Persistent index of reverse-engineering findings and observations (US-011 AC 3). Every finding carries id, status, summary, source and evidence pointers so prior knowledge is never rediscovered. Append new findings here; do not delete old ones (superseded findings get status='superseded').",
+  "findings": [
+    {
+      "id": "fnd.wsa-screen-sleep-drops-input",
+      "title": "WSA screen sleep silently drops all injected taps",
+      "status": "confirmed",
+      "discovered": "US-006 (2026-12-14)",
+      "summary": "The WSA device ships screen_off_timeout=15000 with stay_on_while_plugged_in=0. After 15s without touch, the screen sleeps (mCurrentFocus=null); screencap returns identical black frames and ALL injected input taps are silently dropped. `input keyevent 224` (WAKEUP) reliably recovers. Fixed by setting stay_on_while_plugged_in=7 at launch and waking before every UI transition.",
+      "surfaces": ["us004-runner/runner.py (wake_screen/keep_screen_on)", "us008-registry/mechanics.json (mec.instrumentation-screen-sleep)", "us004-runner/README.md"],
+      "variables": ["var.instrument.screen_state"]
+    },
+    {
+      "id": "fnd.frozen-sandbox-start",
+      "title": "Launched Quick-Sandbox starts frozen on the automation launch path",
+      "status": "confirmed",
+      "discovered": "US-009 (2026-12-15)",
+      "summary": "Spawns DO register in the microscope overlay (cells 0->1 immediately) but age/food never advance: the launched sim clock never starts. Plain taps do not unfreeze it. Mirrors the rust implementation's own cold-start frozen state. Original-side trajectories read constant zero on this path — trajectory comparisons must carry this caveat (auto-detected by us009-compare).",
+      "surfaces": ["us009-compare/report/COMPARISON.md", "us008-registry/mechanics.json (mec.instrumentation-frozen-sandbox-start)"],
+      "variables": ["var.cell.age_hours", "var.food.mass_total"]
+    },
+    {
+      "id": "fnd.original-spawns-after-sampling",
+      "title": "Original backend spawns entities AFTER the sampling window",
+      "status": "confirmed",
+      "discovered": "US-009 (2026-12-15)",
+      "summary": "The substrate screen must be sampled first (the sample-info overlay only exists there) and substrate->microscope is the only reliable transition direction; entities are therefore spawned in the microscope phase after sampling, while rust entities exist from tick 0. The cells time-series comparison is structurally biased for entity experiments — comparisons carry this note.",
+      "surfaces": ["us006-framework/original_backend.py", "us009-compare/report/COMPARISON.md"],
+      "variables": ["var.cell.count"]
+    },
+    {
+      "id": "fnd.sim-speed-menu",
+      "title": "Simulation speed ('temperature') control gives 3x+ run throughput",
+      "status": "confirmed",
+      "discovered": "US-004 (2026-12-14)",
+      "summary": "The microscope temp button opens low/normal/high/slow modes (PlayActivity a(int) L679-706). Persisted via the modeSpinner bundle key; changes the tick rate (q: z==1 ? 1.0 : this.C). High mode makes experiment batches practical. Wired into the runner as --speed.",
+      "surfaces": ["us004-runner/GAPS.md", "us004-runner/runner.py"],
+      "variables": ["var.control.sim_speed"]
+    },
+    {
+      "id": "fnd.per-cell-inspector",
+      "title": "Per-entity inspector (INFO tool) exposes age/mass/nitrate/signals",
+      "status": "confirmed",
+      "discovered": "US-004 (2026-12-14)",
+      "summary": "Microscope + info tool + tap renders per-cell readouts (p.txt a(CellWorld,int) L227-345): age cell.o, mass cell.w*10, diameter cell.d*1000, nitrate cell.p*100, toxins cell.X, injury 100*cell.Y, lift cell.q, signal channels S1-S4 (cell.U[i]), production rates cell.V[i], mode M# (cell.D+1), color cell.J[0..2], mirrored cell.y, user tag cell.E. Basis of the readouts.json capture in runs.",
+      "surfaces": ["us004-runner/GAPS.md", "us004-runner/VARIABLES.md"],
+      "variables": ["var.cell.age_hours", "var.cell.mass", "var.cell.signals"]
+    },
+    {
+      "id": "fnd.overlay-flash-500ms",
+      "title": "Slider value flash lasts 500ms — below the UI-automation channel",
+      "status": "confirmed",
+      "discovered": "US-004 (2026-12-14)",
+      "summary": "The on-screen slider value flash lasts ~500ms, shorter than the 2.2s UI-automation polling channel, so realized values must be computed from drag progress (two-stage deterministic drag) rather than read off the flash.",
+      "surfaces": ["us008-registry/registry.json (var.slider.* access notes)"],
+      "variables": []
+    },
+    {
+      "id": "fnd.headless-modal-blocks",
+      "title": "Headless --test-cli error paths pop modal dialogs that block forever",
+      "status": "confirmed",
+      "discovered": "US-007 (2026-12-15)",
+      "summary": "src/main.rs error paths showed a modal MessageBoxW which blocks indefinitely when driven headlessly. Fixed: dialogs are suppressed for --smoke-test/--ui-smoke-test/--test-cli/--physics-test/run arguments.",
+      "surfaces": ["src/main.rs", "us008-registry/mechanics.json (mec.instrumentation-headless-errors)"],
+      "variables": []
+    },
+    {
+      "id": "fnd.original-nitrates-semantics",
+      "title": "Original nitrates slider (e.z) has different semantics than rust initial_nitrates",
+      "status": "documented-difference",
+      "discovered": "US-008 (2026-12-15)",
+      "summary": "Original e.z maps slider progress 0..1; rust initial_nitrates is a reserve >=0. Same UI surface, different meaning — do not translate 1:1. Full mapping in DIFFERENCES.md.",
+      "surfaces": ["DIFFERENCES.md", "us008-registry/registry.json (var.slider.nitrates)"],
+      "variables": ["var.slider.nitrates"]
+    },
+    {
+      "id": "fnd.cell-class-fields",
+      "title": "Decompiled Cell/CellWorld/Food/Gene class field inventory",
+      "status": "confirmed",
+      "discovered": "US-002 (2026-12-14)",
+      "summary": "Static RE of the APK yielded per-class field maps (single-letter obfuscated fields) used as the basis of the variable registry: cell state letters (o/w/d/p/X/Y/q/U/V/D/J/y/E), environment letters (e.a..e.z surface), Food/Link/Gene structures.",
+      "surfaces": ["us002-evidence/us002-cell-class.json", "us002-evidence/us002-cellworld-class.json", "us002-evidence/us002-Food-class.json", "us002-evidence/us002-Gene-class.json", "us002-evidence/us002-Link-class.json", "US-002-RE-REPORT.md"],
+      "variables": []
+    },
+    {
+      "id": "fnd.synthesizer-generic-cells-only",
+      "title": "Automated synthesizer spawns generic (phagocyte-type) user cells only",
+      "status": "confirmed",
+      "discovered": "US-004 (2026-12-14)",
+      "summary": "Driving the synthesizer UI over ADB can only create generic user cells (phagocyte type) with default genes; typed spawns are not reachable through the automation path. Typed spawns are rust-only. Experiment translations must account for this.",
+      "surfaces": ["us004-runner/GAPS.md", "us006-framework/original_backend.py"],
+      "variables": ["var.cell.kind"]
+    },
+    {
+      "id": "fnd.rim-escape-bug",
+      "title": "Rust v0.7.0 playtest: fast cells escaped the dish rim",
+      "status": "resolved",
+      "discovered": "game-playtest v0.7.0",
+      "summary": "The linear post-integration velocity nudge was too weak; fast swimmers blew through the boundary (flagellocyte harness reached x=424 in a 260-radius dish). Fixed with a proper containment projection; recorded in BUGS.md.",
+      "surfaces": ["BUGS.md"],
+      "variables": ["var.cell.position"]
+    }
+  ]
+}

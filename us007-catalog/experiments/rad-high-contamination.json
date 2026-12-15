@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "rad-high-contamination",
+  "name": "Radiation on a random population",
+  "objective": "Measure mutation pressure on a heterogeneous random population.",
+  "description": "Measure mutation pressure on a heterogeneous random population. Maximum radiation with contamination seeding; the random mix exposes differential mutation tolerance across cell types that a single-kind colony cannot.",
+  "category": "interaction",
+  "manipulates": [
+    "radiation",
+    "contamination"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "radiation": 0.09
+  },
+  "checkboxes": {
+    "contamination": true
+  },
+  "entities": [],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "mutation"
+  ]
+}

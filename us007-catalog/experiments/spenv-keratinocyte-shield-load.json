@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "spenv-keratinocyte-shield-load",
+  "name": "keratinocyte: shield under osmotic load",
+  "objective": "Measure keratinocyte behaviour in shield under osmotic load.",
+  "description": "Measure keratinocyte behaviour in shield under osmotic load. Shield cell persistence at maximum salinity.",
+  "category": "organism",
+  "manipulates": [
+    "entities",
+    "salinity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "salinity": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "keratinocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "keratinocyte",
+    "environment"
+  ]
+}

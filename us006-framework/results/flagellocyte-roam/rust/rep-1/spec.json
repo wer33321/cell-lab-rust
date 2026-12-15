@@ -1,0 +1,20 @@
+{
+ "substrate": {
+  "light_amount": 1.0,
+  "viscosity": 1.0
+ },
+ "spawn": [
+  {
+   "kind": "flagellocyte",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "count": 1
+  }
+ ],
+ "feed": 20,
+ "ticks": 1800,
+ "sample_every": 120,
+ "inspect_after": true
+}

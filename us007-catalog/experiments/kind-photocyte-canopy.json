@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "kind-photocyte-canopy",
+  "name": "photocyte canopy",
+  "objective": "Test photocyte growth under dish-wide light.",
+  "description": "Test photocyte growth under dish-wide light. Photocyte with full dish-wide illumination; energy income versus upkeep shows the net growth margin.",
+  "category": "organism",
+  "manipulates": [
+    "entities",
+    "light_amount",
+    "light_range"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 180,
+  "measure_every_s": 5,
+  "parameters": {
+    "light_amount": 2.0,
+    "light_range": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "kind",
+    "photocyte",
+    "canopy"
+  ]
+}

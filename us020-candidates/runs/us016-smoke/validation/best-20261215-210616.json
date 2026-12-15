@@ -1,0 +1,91 @@
+{
+ "validated": true,
+ "validated_at": "2026-12-15T20:06:16+00:00",
+ "started_at": "2026-12-15T20:06:13+00:00",
+ "run_id": "us016-smoke",
+ "candidate_id": "best",
+ "calibration_experiment": null,
+ "held_out_experiments": [
+  "nutri-rate-025",
+  "ref-phagocyte-baseline",
+  "salinity-stress",
+  "salt-050-mid-salinity"
+ ],
+ "dataset": "calibration-ref#v1",
+ "reference_backend_pref": "original",
+ "candidate_parameters": {
+  "viscosity": 1.3267023221617071,
+  "salinity": 0.6914479104099687
+ },
+ "per_experiment": [
+  {
+   "experiment": "nutri-rate-025",
+   "reference_backend": "original",
+   "reference_samples": 19,
+   "candidate_fitness": 1.0144930475234601,
+   "candidate_failed": false,
+   "candidate_severe": [
+    "categorical:food_present_ever",
+    "categorical:trend"
+   ],
+   "baseline_fitness": 1.1166212136783051,
+   "baseline_failed": false,
+   "status": "compared",
+   "delta_vs_baseline": -0.10212816615484499,
+   "regressed": false
+  },
+  {
+   "experiment": "ref-phagocyte-baseline",
+   "reference_backend": "original",
+   "reference_samples": 18,
+   "candidate_fitness": 0.9638052916585822,
+   "candidate_failed": false,
+   "candidate_severe": [
+    "categorical:food_present_ever",
+    "categorical:survived_to_end"
+   ],
+   "baseline_fitness": 1.0626544867136354,
+   "baseline_failed": false,
+   "status": "compared",
+   "delta_vs_baseline": -0.09884919505505319,
+   "regressed": false
+  },
+  {
+   "experiment": "salinity-stress",
+   "reference_backend": "original",
+   "reference_samples": 10,
+   "candidate_fitness": 0.969617439456136,
+   "candidate_failed": false,
+   "candidate_severe": [
+    "categorical:food_present_ever",
+    "categorical:survived_to_end"
+   ],
+   "baseline_fitness": 1.1116663741637884,
+   "baseline_failed": false,
+   "status": "compared",
+   "delta_vs_baseline": -0.14204893470765245,
+   "regressed": false
+  },
+  {
+   "experiment": "salt-050-mid-salinity",
+   "reference_backend": "original",
+   "reference_samples": 19,
+   "candidate_fitness": 0.9643653729337758,
+   "candidate_failed": false,
+   "candidate_severe": [
+    "categorical:food_present_ever",
+    "categorical:survived_to_end"
+   ],
+   "baseline_fitness": 0.99756077986706,
+   "baseline_failed": false,
+   "status": "compared",
+   "delta_vs_baseline": -0.033195406933284266,
+   "regressed": false
+  }
+ ],
+ "aggregate_fitness": 0.9780702878929886,
+ "baseline_aggregate_fitness": 1.0721257136056972,
+ "aggregate_improved": true,
+ "regressions": [],
+ "note": "every held-out experiment completed and was compared"
+}

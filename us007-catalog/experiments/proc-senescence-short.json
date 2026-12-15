@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "proc-senescence-short",
+  "name": "Senescence: short maximum age",
+  "objective": "Measure death timing under a short lifespan setting (rust-only).",
+  "description": "Measure death timing under a short lifespan setting (rust-only). Max age 6 h with aging on; the deaths curve clusters near the scheduled expiry, calibrating the rust-only lifespan control.",
+  "category": "process",
+  "manipulates": [
+    "plate.max_age_hours",
+    "cell_aging"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 300,
+  "measure_every_s": 5,
+  "parameters": {},
+  "checkboxes": {
+    "cell_aging": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 3
+    }
+  ],
+  "plate": {
+    "max_age_hours": 6.0
+  },
+  "measure_final": true,
+  "tags": [
+    "senescence"
+  ]
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "t_wall": 6.97e-05,
+  "sim_seconds": 0.0,
+  "age_hours": 0.0,
+  "cells": 1,
+  "food_mass": 0.0,
+  "food_particles": 0,
+  "bonds": 0,
+  "nitrates": 120.0,
+  "births": 0,
+  "deaths": 0
+ },
+ {
+  "t_wall": 0.0004354,
+  "sim_seconds": 0.5,
+  "age_hours": 0.01666666753590107,
+  "cells": 1,
+  "food_mass": 2.8726115226745605,
+  "food_particles": 7,
+  "bonds": 0,
+  "nitrates": 120.0,
+  "births": 0,
+  "deaths": 0
+ },
+ {
+  "t_wall": 0.0007452,
+  "sim_seconds": 1.0,
+  "age_hours": 0.03333333507180214,
+  "cells": 1,
+  "food_mass": 5.869743824005127,
+  "food_particles": 14,
+  "bonds": 0,
+  "nitrates": 120.0,
+  "births": 0,
+  "deaths": 0
+ },
+ {
+  "t_wall": 0.001064,
+  "sim_seconds": 1.5000001192092896,
+  "age_hours": 0.05000000447034836,
+  "cells": 1,
+  "food_mass": 8.80083179473877,
+  "food_particles": 21,
+  "bonds": 0,
+  "nitrates": 120.0,
+  "births": 0,
+  "deaths": 0
+ },
+ {
+  "t_wall": 0.0013908,
+  "sim_seconds": 2.0,
+  "age_hours": 0.06666667014360428,
+  "cells": 1,
+  "food_mass": 12.289387702941895,
+  "food_particles": 29,
+  "bonds": 0,
+  "nitrates": 120.0,
+  "births": 0,
+  "deaths": 0
+ }
+]

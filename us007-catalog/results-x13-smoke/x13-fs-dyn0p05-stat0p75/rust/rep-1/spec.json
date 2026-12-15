@@ -1,0 +1,19 @@
+{
+ "substrate": {
+  "dynamic_friction": 0.05,
+  "static_friction": 0.75
+ },
+ "spawn": [
+  {
+   "kind": "flagellocyte",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "count": 1
+  }
+ ],
+ "ticks": 7200,
+ "sample_every": 360,
+ "inspect_after": true
+}

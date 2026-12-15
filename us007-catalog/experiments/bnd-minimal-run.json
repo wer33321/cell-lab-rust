@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "bnd-minimal-run",
+  "name": "Minimal 2-second run",
+  "objective": "Verify the framework survives the shortest possible experiment.",
+  "description": "Verify the framework survives the shortest possible experiment. Two seconds at 0.5 s sampling: the smallest legal duration; samples must still be produced and the result marked complete.",
+  "category": "boundary",
+  "manipulates": [
+    "duration_s",
+    "measure_every_s"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 2,
+  "measure_every_s": 0.5,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "framework"
+  ]
+}

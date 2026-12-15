@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "chk-mobile-food-on",
+  "name": "Mobile food enabled: supply diffusion",
+  "objective": "Measure how food mobility changes supply distribution and foraging.",
+  "description": "Measure how food mobility changes supply distribution and foraging. Mobile nutrients drift through the dish; static food (control) only moves when pushed. Compare food-mass drawdown geometry.",
+  "category": "isolation-checkbox",
+  "manipulates": [
+    "mobile_food"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {
+    "mobile_food": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "food"
+  ]
+}

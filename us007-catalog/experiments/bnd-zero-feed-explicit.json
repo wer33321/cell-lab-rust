@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "bnd-zero-feed-explicit",
+  "name": "Explicit zero feed bolus",
+  "objective": "Contrast an explicit feed of zero against no feed key at all.",
+  "description": "Contrast an explicit feed of zero against no feed key at all. Feed 0 must behave identically to the absent-feed default; any divergence is a framework bug, not sim behaviour.",
+  "category": "boundary",
+  "manipulates": [
+    "feed"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {},
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "boundary",
+    "framework",
+    "control"
+  ],
+  "feed": 0
+}

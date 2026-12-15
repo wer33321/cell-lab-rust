@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "light-range-025-photocyte",
+  "name": "Light range 0.25: point-source light",
+  "objective": "Measure photosynthesis geometry under point-source light.",
+  "description": "Measure photosynthesis geometry under point-source light. Light range controls the illuminated area; an off-centre photocyte experiences less light at small ranges, decoupling brightness from coverage.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "light_range"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "light_amount": 1.0,
+    "light_range": 0.25
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "light"
+  ]
+}

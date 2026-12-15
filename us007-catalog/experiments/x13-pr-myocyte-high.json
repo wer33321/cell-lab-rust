@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "x13-pr-myocyte-high",
+  "name": "Myocyte contraction drive 0.7",
+  "objective": "Measure myocyte force output at friction drive 0.7.",
+  "description": "Measure myocyte force output at friction drive 0.7. Myocyte pair under a dynamic-friction setting: contraction displacement responds to the drive level.",
+  "category": "process",
+  "manipulates": [
+    "dynamic_friction",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "dynamic_friction": 0.7
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "myocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 2
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "process",
+    "locomotion"
+  ]
+}

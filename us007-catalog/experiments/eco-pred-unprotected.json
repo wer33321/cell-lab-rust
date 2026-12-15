@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "eco-pred-unprotected",
+  "name": "Predation control: no shield",
+  "objective": "Establish the unprotected prey baseline for the protection assay.",
+  "description": "Establish the unprotected prey baseline for the protection assay. Identical predator-prey pair without the keratinocyte, under the same controlled low supply and population cap; the difference against the protected run isolates the shielding effect.",
+  "category": "ecology",
+  "manipulates": [
+    "entities",
+    "nutrient_rate",
+    "plate.cell_limit"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 240,
+  "measure_every_s": 5,
+  "parameters": {
+    "nutrient_rate": 0.5
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "devorocyte",
+      "position": [
+        0.5,
+        0.0
+      ],
+      "count": 1
+    },
+    {
+      "kind": "photocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {
+    "cell_limit": 300
+  },
+  "measure_final": true,
+  "tags": [
+    "predation",
+    "control"
+  ]
+}

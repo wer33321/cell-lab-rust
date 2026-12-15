@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "traj-edge-kill-sweep",
+  "name": "Rim mortality sweep under gravity",
+  "objective": "Record progressive rim deaths as gravity spreads the colony outward.",
+  "description": "Record progressive rim deaths as gravity spreads the colony outward. Eight rim-side cells with gravity and edge kill on over 300 s; the deaths staircase tracks sedimentation into the lethal band.",
+  "category": "trajectory",
+  "manipulates": [
+    "gravity",
+    "kill_at_edge",
+    "entities"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "deaths"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 300,
+  "measure_every_s": 5,
+  "parameters": {
+    "gravity": 1.0
+  },
+  "checkboxes": {
+    "kill_at_edge": true
+  },
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.7,
+        0.0
+      ],
+      "count": 8
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "edge",
+    "settling",
+    "long-horizon"
+  ]
+}

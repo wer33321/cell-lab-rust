@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "x13-fs-dyn0p05-stat0p05",
+  "name": "Friction pair dyn=0.05 stat=0.05",
+  "objective": "Isolate sliding behaviour for dynamic 0.05 / static 0.05.",
+  "description": "Isolate sliding behaviour for dynamic 0.05 / static 0.05. Flagellocyte glide under the friction pair; the set separates static-versus-dynamic contributions to stopping distance, previously swept only one variable at a time.",
+  "category": "interaction",
+  "manipulates": [
+    "dynamic_friction",
+    "static_friction"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust"
+  ],
+  "repetitions": 1,
+  "duration_s": 120.0,
+  "measure_every_s": 6.0,
+  "parameters": {
+    "dynamic_friction": 0.05,
+    "static_friction": 0.05
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "flagellocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "friction",
+    "grid"
+  ]
+}

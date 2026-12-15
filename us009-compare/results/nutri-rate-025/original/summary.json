@@ -1,0 +1,14 @@
+{
+ "experiment_id": "nutri-rate-025",
+ "backend": "original",
+ "repetitions": 1,
+ "definitions_are_separate": "..\\us007-catalog\\experiments\\nutri-rate-025.json",
+ "results": [
+  {
+   "repetition": 1,
+   "status": "ok",
+   "duration_wall": 167.543,
+   "samples": 19
+  }
+ ]
+}

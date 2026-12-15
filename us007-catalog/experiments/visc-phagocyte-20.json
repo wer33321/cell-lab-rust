@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "visc-phagocyte-20",
+  "name": "Viscosity 2.0: feeder maintenance under drag",
+  "objective": "Measure phagocyte survival and feeding under substrate drag 2.0.",
+  "description": "Measure phagocyte survival and feeding under substrate drag 2.0. Feeder colony with the nutrient supply held at default; drag changes how readily the cell reaches food, separating upkeep costs from foraging costs.",
+  "category": "isolation-slider",
+  "manipulates": [
+    "viscosity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 90,
+  "measure_every_s": 3.0,
+  "parameters": {
+    "viscosity": 2.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "locomotion"
+  ]
+}

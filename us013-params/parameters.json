@@ -1,0 +1,1627 @@
+{
+ "schema": 1,
+ "registry_version": 1,
+ "generated": "2026-12-15T19:32:02+00:00",
+ "generated_by": "us013-params/build_params.py",
+ "purpose": "tunable parameters of the EXISTING rust simulation exposed to calibration; calibration may only vary values, never formulas or mechanics",
+ "sources": {
+  "sliders": "src/sim/testing.rs SLIDERS + set_slider",
+  "checkboxes": "src/sim/testing.rs set_checkbox",
+  "spec_keys": "src/main.rs substrate spec handling",
+  "constants": "src/sim/world.rs pub const",
+  "tuning": "src/sim/substrate.rs CellTuning, src/app/settings.rs tuning UI, src/sim/world.rs use",
+  "defaults": "src/sim/substrate.rs default_* fns"
+ },
+ "confidence_vocab": {
+  "confirmed": "value + semantics verified against source/code",
+  "rust-only-confirmed": "no original counterpart, but rust behaviour verified against source/code",
+  "documented-difference": "semantics differ from the original (DIFFERENCES.md); rust behaviour confirmed",
+  "inferred": "meaning inferred, not yet verified"
+ },
+ "constants": {
+  "CELL_LIMIT": 1200.0,
+  "FOOD_LIMIT": 2400.0,
+  "DISH_RADIUS": 260.0,
+  "SECONDS_PER_HOUR": 30.0
+ },
+ "parameters": [
+  {
+   "id": "param.substrate.radiation",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider radiation",
+   "bounds": {
+    "min": 0.0,
+    "max": 0.09,
+    "inclusive": true
+   },
+   "default": 0.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.viscosity",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider viscosity",
+   "bounds": {
+    "min": 0.2,
+    "max": 3.0,
+    "inclusive": true
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.dynamic_friction",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider dynamic_friction",
+   "bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "inclusive": true
+   },
+   "default": 0.15,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.static_friction",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider static_friction",
+   "bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "inclusive": true
+   },
+   "default": 0.05,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.nutrient_rate",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider nutrient_rate",
+   "bounds": {
+    "min": 0.0,
+    "max": 3.0,
+    "inclusive": true
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.nutrient_chunk_size",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider nutrient_chunk_size",
+   "bounds": {
+    "min": 0.0216,
+    "max": 1.152,
+    "inclusive": true
+   },
+   "default": 0.65,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.nutrient_lumpiness",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider nutrient_lumpiness",
+   "bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "inclusive": true
+   },
+   "default": 0.2,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.nutrient_lump_size",
+   "family": "surface",
+   "type": "integer",
+   "unit": "count",
+   "description": "substrate slider nutrient_lump_size",
+   "bounds": {
+    "min": 1.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "setter rounds to the nearest whole count and clamps >= 1"
+   },
+   "default": 4,
+   "quantized": true,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.nutrient_coating",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider nutrient_coating",
+   "bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "inclusive": true
+   },
+   "default": 0.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.salinity",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider salinity",
+   "bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "inclusive": true
+   },
+   "default": 0.3,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.light_amount",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider light_amount",
+   "bounds": {
+    "min": 0.0,
+    "max": 2.0,
+    "inclusive": true
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.light_range",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider light_range",
+   "bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "inclusive": true
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.light_rotation",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider light_rotation",
+   "bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "inclusive": true
+   },
+   "default": 0.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.gravity",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider gravity",
+   "bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "inclusive": true
+   },
+   "default": 0.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.density",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider density",
+   "bounds": {
+    "min": -3.3,
+    "max": 3.3,
+    "inclusive": true
+   },
+   "default": 0.5,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.density_gradient",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider density_gradient",
+   "bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "inclusive": true
+   },
+   "default": 0.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "original slider law matches the Rust field one-to-one; verified against DIFFERENCES.md and us008-registry"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.max_age_hours",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim units",
+   "description": "substrate slider max_age_hours",
+   "bounds": {
+    "min": 1.0,
+    "max": 48.0,
+    "inclusive": true
+   },
+   "default": 8.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "rust-only-confirmed",
+    "note": "Rust-only slider (no original counterpart; us004-runner GAPS.md) \u2014 behaviour confirmed by src/sim code and cargo tests"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.contamination",
+   "family": "surface",
+   "type": "boolean",
+   "unit": "",
+   "description": "substrate checkbox contamination",
+   "bounds": {
+    "choices": [
+     false,
+     true
+    ]
+   },
+   "default": false,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "toggles one substrate flag consumed by the src/sim steppers; us008-registry confirmed"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.kill_at_edge",
+   "family": "surface",
+   "type": "boolean",
+   "unit": "",
+   "description": "substrate checkbox kill_at_edge",
+   "bounds": {
+    "choices": [
+     false,
+     true
+    ]
+   },
+   "default": false,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "toggles one substrate flag consumed by the src/sim steppers; us008-registry confirmed"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.point_mutations_only",
+   "family": "surface",
+   "type": "boolean",
+   "unit": "",
+   "description": "substrate checkbox point_mutations_only",
+   "bounds": {
+    "choices": [
+     false,
+     true
+    ]
+   },
+   "default": true,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "toggles one substrate flag consumed by the src/sim steppers; us008-registry confirmed"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.cell_aging",
+   "family": "surface",
+   "type": "boolean",
+   "unit": "",
+   "description": "substrate checkbox cell_aging",
+   "bounds": {
+    "choices": [
+     false,
+     true
+    ]
+   },
+   "default": true,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "toggles one substrate flag consumed by the src/sim steppers; us008-registry confirmed"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.mobile_food",
+   "family": "surface",
+   "type": "boolean",
+   "unit": "",
+   "description": "substrate checkbox mobile_food",
+   "bounds": {
+    "choices": [
+     false,
+     true
+    ]
+   },
+   "default": false,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "toggles one substrate flag consumed by the src/sim steppers; us008-registry confirmed"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.nitrates_enabled",
+   "family": "surface",
+   "type": "boolean",
+   "unit": "",
+   "description": "substrate checkbox nitrates_enabled",
+   "bounds": {
+    "choices": [
+     false,
+     true
+    ]
+   },
+   "default": false,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "toggles one substrate flag consumed by the src/sim steppers; us008-registry confirmed"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.dish_diameter",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "sim px",
+   "description": "dish diameter (radius = diameter/2)",
+   "bounds": {
+    "min": 80.0,
+    "max": 4000.0,
+    "inclusive": true,
+    "note": "no hard cap in code; lower bound keeps the dish usable (spawn rejection happens beyond radius-8)"
+   },
+   "default": 520.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "spec key in src/main.rs; set_dish_radius + spawn bounds in src/sim/testing.rs"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.initial_nitrates",
+   "family": "surface",
+   "type": "continuous",
+   "unit": "nitrate units",
+   "description": "initial nitrate reserve",
+   "bounds": {
+    "min": 0.0,
+    "max": 100000.0,
+    "inclusive": true,
+    "note": "rust reserve ledger; no hard cap in code"
+   },
+   "default": 120.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "documented-difference",
+    "note": "original e.z slider has DIFFERENT semantics (findings: fnd.original-nitrates-semantics, DIFFERENCES.md); rust meaning confirmed by the reserve ledger accounting"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.cell_limit",
+   "family": "surface",
+   "type": "integer",
+   "unit": "cells",
+   "description": "population cap",
+   "bounds": {
+    "min": 1,
+    "max": 100000,
+    "inclusive": true,
+    "note": "0 is rejected by Substrate::is_valid()"
+   },
+   "default": 1200,
+   "quantized": false,
+   "integer": true,
+   "semantics": {
+    "status": "confirmed",
+    "note": "spec key in src/main.rs; default from src constants; is_valid()/step_with_limit behaviour in src/sim"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.substrate.food_limit",
+   "family": "surface",
+   "type": "integer",
+   "unit": "particles",
+   "description": "food cap (0 = unlimited)",
+   "bounds": {
+    "min": 1,
+    "max": 100000,
+    "inclusive": true,
+    "note": "0 means UNLIMITED (step_with_limit skips food refill) \u2014 calibration should avoid this value to stay bounded"
+   },
+   "default": 2400,
+   "quantized": false,
+   "integer": true,
+   "semantics": {
+    "status": "confirmed",
+    "note": "spec key in src/main.rs; default from src constants; is_valid()/step_with_limit behaviour in src/sim"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.global_upkeep",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier global_upkeep",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.division_force",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier division_force",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.division_cost",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier division_cost",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.division_min_age",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier division_min_age",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.division_nitrate_cost",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier division_nitrate_cost",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.cytoskeleton_upkeep",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier cytoskeleton_upkeep",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.mass_storage",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier mass_storage",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.lipocyte_storage",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier lipocyte_storage",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.starvation_mass",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier starvation_mass",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.brownian_motion",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier brownian_motion",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.photosynthesis",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier photosynthesis",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.photocyte_shading",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier photocyte_shading",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.digestion",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier digestion",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.phagocyte_reach",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier phagocyte_reach",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.flagellum_thrust",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier flagellum_thrust",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.flagellum_steering",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier flagellum_steering",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.flagellum_swim_upkeep",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier flagellum_swim_upkeep",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.cilia_strength",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier cilia_strength",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.cilia_thrust",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier cilia_thrust",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.cilia_reach",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier cilia_reach",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.buoyancy_strength",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier buoyancy_strength",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.predation",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier predation",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.predation_efficiency",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier predation_efficiency",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.keratin_protection",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier keratin_protection",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.infection_chance",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier infection_chance",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.infection_cost",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier infection_cost",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.virocyte_energy",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier virocyte_energy",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.nitrate_fixation",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier nitrate_fixation",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.sensing",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier sensing",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.sensing_range",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier sensing_range",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.signal_decay",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier signal_decay",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.signal_diffusion",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier signal_diffusion",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.muscle_strength",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier muscle_strength",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.muscle_frequency",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier muscle_frequency",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.bond_stiffness",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier bond_stiffness",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.bond_break_stretch",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier bond_break_stretch",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.nutrient_transfer",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier nutrient_transfer",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.lipocyte_transfer",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier lipocyte_transfer",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.glue_stiffness",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier glue_stiffness",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.toxin_damage",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier toxin_damage",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.lipase_strength",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier lipase_strength",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.secretion_cost",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier secretion_cost",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.plume_radius",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier plume_radius",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.plume_lifetime",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier plume_lifetime",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.stemocyte_energy",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier stemocyte_energy",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  },
+  {
+   "id": "param.cell_tuning.stemocyte_timer",
+   "family": "tuning",
+   "type": "continuous",
+   "unit": "multiplier (1.0 = default)",
+   "description": "cell-tuning multiplier stemocyte_timer",
+   "bounds": {
+    "min": 0.0,
+    "max": 1000.0,
+    "inclusive": true,
+    "note": "0.0..=MAX_CELL_TUNING enforced by CellTuning::is_valid() and the egui range"
+   },
+   "default": 1.0,
+   "quantized": false,
+   "integer": false,
+   "semantics": {
+    "status": "confirmed",
+    "note": "editable via the real cell-tuning UI (src/app/settings.rs draw_cell_tuning); consumed as a pure multiplier in src/sim/world.rs; range-checked by is_valid()"
+   },
+   "enabled_by_default": true,
+   "excluded_reason": ""
+  }
+ ],
+ "validation": {
+  "validated": "2026-12-15T19:32:02+00:00",
+  "n_parameters": 73,
+  "continuous": 64,
+  "integer": 3,
+  "boolean": 6,
+  "errors": 0
+ }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "int-visc-020-grav-100",
+  "name": "Fast settling in thin medium",
+  "objective": "Fast settling in thin medium",
+  "description": "Fast settling in thin medium Minimal drag with full gravity: sedimentation runs unrestrained, the fastest consolidation of the dish. Two-variable design: each manipulated term sits at an extreme or contrast point so the interaction term is readable against the single-variable isolations.",
+  "category": "interaction",
+  "manipulates": [
+    "viscosity",
+    "gravity"
+  ],
+  "measures": [
+    "cells",
+    "food_mass",
+    "age_hours",
+    "cell_readout"
+  ],
+  "backends": [
+    "rust",
+    "original"
+  ],
+  "repetitions": 1,
+  "duration_s": 120,
+  "measure_every_s": 4,
+  "parameters": {
+    "viscosity": 0.2,
+    "gravity": 1.0
+  },
+  "checkboxes": {},
+  "entities": [
+    {
+      "kind": "phagocyte",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "count": 1
+    }
+  ],
+  "plate": {},
+  "measure_final": true,
+  "tags": [
+    "interaction"
+  ]
+}
