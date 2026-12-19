@@ -42,12 +42,39 @@ import argparse
 import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
 ADB = r"C:\Users\lenny\.rea-tools\platform-tools\adb.exe"
 WSA_SERIAL = "127.0.0.1:58526"
 PKG = "com.saterskog.cell_lab"
+
+# --- multi-device lanes ----------------------------------------------------
+# Every adb call targets the device bound to the CURRENT THREAD. Untouched
+# threads keep the historical default (WSA), so single-device behaviour is
+# byte-identical to before. Worker threads (parallel original experiments)
+# bind themselves with set_device() before touching the device; the dump
+# cache lives in the same thread-local so lanes never read each other's UI.
+_ctx = threading.local()
+
+
+def set_device(serial: str) -> None:
+    """Bind the current thread to an adb device serial."""
+    _ctx.serial = serial
+    _ctx.cache = None
+
+
+def get_device() -> str:
+    return getattr(_ctx, "serial", None) or WSA_SERIAL
+
+
+def _cache() -> dict:
+    cache = getattr(_ctx, "cache", None)
+    if cache is None:
+        cache = {"xml": None, "at": 0.0}
+        _ctx.cache = cache
+    return cache
 
 
 def adb(*args, check=True, timeout=30):
@@ -57,9 +84,10 @@ def adb(*args, check=True, timeout=30):
     # split-argument form ("input", "tap", ...).
     if len(args) >= 2 and args[0] == "shell" \
             and str(args[1]).split(" ")[0] == "input":
-        _dump_cache["xml"] = None
-        _dump_cache["at"] = 0.0
-    cmd = [ADB, "-s", WSA_SERIAL, *args]
+        cache = _cache()
+        cache["xml"] = None
+        cache["at"] = 0.0
+    cmd = [ADB, "-s", get_device(), *args]
     # explicit UTF-8: the Windows locale default (cp1252) mojibakes the
     # uiautomator XML and breaks text comparisons (e.g. the "…" placeholder)
     p = subprocess.run(cmd, capture_output=True, text=True,
@@ -69,20 +97,41 @@ def adb(*args, check=True, timeout=30):
     return p.stdout
 
 
+def _is_network_serial(serial: str) -> bool:
+    """True for WSA-style host:port serials. Local serials (emulator-NNNN,
+    USB ids) come and go through the adb server itself — `adb connect` on
+    them errors out ('cannot resolve host'), so they must never be passed
+    to connect; the device list check below is the right readiness probe."""
+    return ":" in serial
+
+
 def connect():
-    out = adb("connect", WSA_SERIAL, check=False)
-    if "connected" not in out and "already connected" not in out:
-        raise RuntimeError(f"cannot reach WSA adb: {out}")
+    serial = get_device()
+    if _is_network_serial(serial):
+        out = adb("connect", serial, check=False)
+        if "connected" not in out and "already connected" not in out:
+            raise RuntimeError(f"cannot reach {serial} adb: {out}")
     devices = adb("devices")
-    if not any(WSA_SERIAL in line and "device" in line for line in devices.splitlines()):
+    if not any(serial in line and "device" in line
+               for line in devices.splitlines()):
         raise RuntimeError(f"device not listed: {devices}")
-    print(f"connected: {WSA_SERIAL}")
+    print(f"connected: {serial}")
 
 
 def ensure_connected():
-    out = adb("connect", WSA_SERIAL, check=False)
-    if "connected" not in out and "already connected" not in out:
-        connect()
+    serial = get_device()
+    if _is_network_serial(serial):
+        out = adb("connect", serial, check=False)
+        if "connected" not in out and "already connected" not in out:
+            connect()
+            return
+    # local serial: verify it is actually listed, else fall back to the
+    # network-style connect attempt (harmless for WSA)
+    devices = adb("devices", check=False)
+    if any(serial in line and "device" in line
+           for line in (devices or "").splitlines()):
+        return
+    connect()
 
 
 def start(cells=None, food=None, radius=None):
@@ -142,7 +191,6 @@ _UI_DUMP_COMBINED = (f"uiautomator dump {UI_XML_DEVICE} >/dev/null 2>&1;"
                      f" cat {UI_XML_DEVICE}")
 
 _DUMP_CACHE_TTL_S = 0.4  # sub-second: screens cannot plausibly change faster
-_dump_cache: dict = {"xml": None, "at": 0.0}
 
 
 def ui_dump(fresh: bool = False):
@@ -150,22 +198,25 @@ def ui_dump(fresh: bool = False):
 
     With `fresh=True` (or when the cache is stale) one combined adb shell
     launch performs dump+cat; otherwise a cached dump (< 0.4 s old) is
-    reused. Every input write below invalidates the cache, so reads between
-    taps are always current.
+    reused. Every input write invalidates the cache, so reads between taps
+    are always current. The cache is thread-local: parallel device lanes
+    never read each other's UI.
     """
+    cache = _cache()
     now = time.monotonic()
-    if not fresh and _dump_cache["xml"] is not None \
-            and now - _dump_cache["at"] < _DUMP_CACHE_TTL_S:
-        return _dump_cache["xml"]
+    if not fresh and cache["xml"] is not None \
+            and now - cache["at"] < _DUMP_CACHE_TTL_S:
+        return cache["xml"]
     xml = adb("shell", _UI_DUMP_COMBINED, check=False)
-    _dump_cache["xml"] = xml
-    _dump_cache["at"] = time.monotonic()
+    cache["xml"] = xml
+    cache["at"] = time.monotonic()
     return xml
 
 
 def invalidate_dump_cache():
-    _dump_cache["xml"] = None
-    _dump_cache["at"] = 0.0
+    cache = _cache()
+    cache["xml"] = None
+    cache["at"] = 0.0
 
 
 
@@ -207,7 +258,7 @@ def poll(interval=1.0, count=10, outdir="polls"):
         ts = time.strftime("%Y%m%d-%H%M%S")
         path = out / f"frame-{i:03d}-{ts}.png"
         with open(path, "wb") as fh:
-            r = subprocess.run([ADB, "-s", WSA_SERIAL, "exec-out", "screencap", "-p"],
+            r = subprocess.run([ADB, "-s", get_device(), "exec-out", "screencap", "-p"],
                                capture_output=True, timeout=30)
             fh.write(r.stdout)
         print(f"{path} ({len(r.stdout)} bytes)")

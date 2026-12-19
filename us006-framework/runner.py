@@ -234,7 +234,7 @@ def cmd_run(args) -> int:
             reps = args.reps if args.reps is not None else exp.repetitions
             tasks.append((exp, backend_name, reps))
 
-    SERIAL_BACKENDS = {"original"}  # one shared adb device: never parallel
+    SERIAL_BACKENDS = {"original"}  # drives Android devices via adb lanes
     # Each worker is a short-lived subprocess; slight oversubscription wins
     # because process-spawn overhead overlaps with simulation time.
     jobs = args.jobs if args.jobs else max(
@@ -252,9 +252,42 @@ def cmd_run(args) -> int:
 
     rust_tasks = [t for t in tasks if t[1] not in SERIAL_BACKENDS]
     serial_tasks = [t for t in tasks if t[1] in SERIAL_BACKENDS]
+
+    # Tier 2: device lanes. Original-backend experiments run concurrently,
+    # one per reachable Android device (WSA + any AVD lanes in
+    # us006-framework/devices.json). With a single device this degenerates
+    # to exactly the old serial behaviour; the per-device lock keeps the
+    # same device from ever being double-booked.
+    lanes = 1
+    if serial_tasks:
+        try:
+            import original_backend  # importing registers the backend
+            lanes = max(1, original_backend.device_count())
+        except Exception as exc:
+            _print(f"device-lane detection failed ({exc}); "
+                   "original tasks run serially on one device")
+    if lanes > 1:
+        _print(f"original tasks will run on {lanes} device lane(s) "
+               "in parallel")
+    lane_workers = lanes if lanes > 1 else 1
+
     if jobs <= 1 or not rust_tasks:
-        for exp, backend_name, reps in tasks:
-            _accumulate(_do(exp, backend_name, reps))
+        if serial_tasks and lane_workers > 1:
+            with ThreadPoolExecutor(max_workers=lane_workers) as pool:
+                futures = [pool.submit(_do, exp, b, r)
+                           for exp, b, r in serial_tasks]
+                for fut in futures:
+                    try:
+                        _accumulate(fut.result())
+                    except Exception as exc:
+                        _print(f"worker error: {exc}")
+                        with failed_lock:
+                            total_failed += 1
+            for exp, backend_name, reps in rust_tasks:
+                _accumulate(_do(exp, backend_name, reps))
+        else:
+            for exp, backend_name, reps in tasks:
+                _accumulate(_do(exp, backend_name, reps))
     else:
         with ThreadPoolExecutor(max_workers=jobs) as pool:
             futures = [pool.submit(_do, exp, b, r)
@@ -266,9 +299,21 @@ def cmd_run(args) -> int:
                     _print(f"worker error: {exc}")
                     with failed_lock:
                         total_failed += 1
-            # serial (adb) tasks run after the parallel batch completes
-            for exp, backend_name, reps in serial_tasks:
-                _accumulate(_do(exp, backend_name, reps))
+            # serial (adb) tasks: one pool worker per device lane
+            if serial_tasks and lane_workers > 1:
+                with ThreadPoolExecutor(max_workers=lane_workers) as pool2:
+                    futures2 = [pool2.submit(_do, exp, b, r)
+                                for exp, b, r in serial_tasks]
+                    for fut in futures2:
+                        try:
+                            _accumulate(fut.result())
+                        except Exception as exc:
+                            _print(f"worker error: {exc}")
+                            with failed_lock:
+                                total_failed += 1
+            else:
+                for exp, backend_name, reps in serial_tasks:
+                    _accumulate(_do(exp, backend_name, reps))
     _print(f"\ndone: {total_failed} non-ok repetition(s)")
     return 1 if total_failed else 0
 

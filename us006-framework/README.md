@@ -86,16 +86,35 @@ lumpiness ×100, gradient sign-flip ×2, lump-size linear map — see
   but contamination and nutrient spawning are stochastic in the app; the
   result metadata states this explicitly rather than claiming determinism.
 
-## Shared-device contract (original backend)
+## Device lanes (original backend)
 
-The original backend drives ONE shared Android device (WSA). It force-stops
-and relaunches the game per experiment, so two concurrent harness instances
-would destroy each other's runs. `original_backend.py` therefore claims a
-device lock (`.original_backend.lock`, holds the owning PID) for the duration
-of each run: a second caller fails with an explicit "device busy" record
-instead of racing. Locks whose owner process is gone (or leaked by this same
-process) are reclaimed automatically; an inconclusive liveness check never
-steals the device.
+The original backend force-stops and relaunches the game per experiment, so
+two concurrent callers on the SAME device would destroy each other's runs.
+It therefore runs on **device lanes**: WSA is always lane 0, and any extra
+reachable Android device declared in `devices.json` becomes an additional
+lane. Multiple original experiments run in parallel — one per lane — while
+the same device is never double-booked.
+
+- Each experiment claims its device for the whole run via a per-device lock
+  (`.locks/original-<serial>.lock`, holds the owning PID). A second caller
+  for that device waits for another free device rather than racing.
+- Locks whose owner process is gone (or leaked by this same process) are
+  reclaimed automatically; an inconclusive liveness check never steals a
+  device. A legacy single lock (`.original_backend.lock`) from an old-code
+  runner is honoured as "WSA busy" so a new run can never interrupt it.
+- A `try/finally` in `execute()` guarantees the lock and lane slot are
+  released on every exit path (including mid-run crashes), so a failed
+  experiment can never wedge its lane.
+- Adding a lane: put one entry per extra device in `devices.json`
+  (`{"serial": ..., "name": ...}`). A device only becomes a lane once it
+  answers adb; an unreachable entry degrades to fewer lanes, never fails
+  runs. With no extra devices this behaves exactly like the old single-device
+  serial path. **Verify touch input registers on any added device before
+  trusting it** — a device whose injected taps are dropped cannot run the
+  original backend (an API-30 AVD on this host exhibited exactly that).
+- Each worker thread binds itself to its device (`celllab_bridge.set_device`),
+  so every adb call and UI-dump cache a lane touches targets only that
+  device; lanes never read each other's screen.
 
 ## Tier 1 harness speedups (behaviour-preserving)
 

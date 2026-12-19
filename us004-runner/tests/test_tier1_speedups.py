@@ -191,6 +191,10 @@ class MicroscopeSkipTests(unittest.TestCase):
 
         class FakeRuntime:
             @staticmethod
+            def set_device(serial):
+                pass  # lane binding is a no-op offline
+
+            @staticmethod
             def ensure_connected():
                 pass
 
@@ -230,11 +234,17 @@ class MicroscopeSkipTests(unittest.TestCase):
         naming.entity_screen_position.return_value = (1280, 739)
 
         backend = ob.OriginalBackend()
+        # Lane pool: pin one fixed fake device and skip reachability
+        # probing so the offline test never touches real adb.
         with mock.patch.object(ob, "_import_runtime",
                                return_value=(FakeRuntime(), fake_runner,
                                              fake_variables)), \
                 mock.patch.object(ob, "naming", naming), \
                 mock.patch.object(ob, "_flush_partial"), \
+                mock.patch.object(ob, "available_devices",
+                                  return_value=["lane-device"]), \
+                mock.patch.object(ob, "_claim_device", return_value=None), \
+                mock.patch.object(ob, "_release_device"), \
                 mock.patch.object(time, "sleep"):
             meta = backend.execute(exp, 1, Path(self.tmp))
         return meta, calls
@@ -259,29 +269,68 @@ class MicroscopeSkipTests(unittest.TestCase):
 
 
 class DeviceLockTests(unittest.TestCase):
-    """The original backend must refuse to run while another process owns
-    the shared device (two harnesses force-stop each other's game)."""
+    """Per-device guards: the original backend force-stops and relaunches
+    the game, so two harnesses on the SAME device destroy each other's
+    runs. Each device gets its own lock; a second caller for that device
+    fails explicitly instead of racing."""
+
+    SERIAL = "lane-test-device"
 
     def setUp(self):
         import original_backend as ob
         self.ob = ob
-        ob._release_device()
-        self.addCleanup(ob._release_device)
+        # isolate locks in a temp dir so tests never touch real run locks
+        self.tmp = tempfile.mkdtemp(prefix="tier1-locks-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self._old_lock_dir = ob.LOCK_DIR
+        ob.LOCK_DIR = Path(self.tmp)
+        self.addCleanup(lambda: setattr(ob, "LOCK_DIR", self._old_lock_dir))
+        self.ob._release_device(self.SERIAL)
+
+    def _lock_file(self):
+        return self.ob._lock_path(self.SERIAL)
 
     def test_claim_release_round_trip(self):
-        self.assertIsNone(self.ob._claim_device())
-        self.assertTrue(self.ob.DEVICE_LOCK.exists())
-        self.ob._release_device()
-        self.assertFalse(self.ob.DEVICE_LOCK.exists())
+        self.assertIsNone(self.ob._claim_device(self.SERIAL))
+        self.assertTrue(self._lock_file().exists())
+        self.ob._release_device(self.SERIAL)
+        self.assertFalse(self._lock_file().exists())
+
+    def test_two_devices_have_independent_locks(self):
+        a, bdev = "lane-a", "lane-b"
+        self.assertIsNone(self.ob._claim_device(a))
+        self.assertIsNone(self.ob._claim_device(bdev))
+        self.assertTrue(self.ob._lock_path(a).exists())
+        self.assertTrue(self.ob._lock_path(bdev).exists())
+        self.ob._release_device(a)
+        self.assertFalse(self.ob._lock_path(a).exists())
+        # the other device is untouched -> can run in parallel
+        self.assertIsNone(self.ob._device_busy(bdev))
+        self.ob._release_device(bdev)
+
+    def test_claim_refused_while_foreign_process_owns(self):
+        import subprocess
+        proc = subprocess.Popen([sys.executable, "-c",
+                                 "import time; time.sleep(20)"])
+        try:
+            # a second harness process must be refused, not race
+            self._lock_file().write_text(
+                json.dumps({"pid": proc.pid, "started": "test"}))
+            reason = self.ob._claim_device(self.SERIAL)
+            self.assertIsNotNone(reason)
+            self.assertIn("busy", reason)
+        finally:
+            proc.kill()
+            proc.wait()
 
     def test_live_foreign_owner_refused(self):
         import subprocess
         proc = subprocess.Popen([sys.executable, "-c",
                                  "import time; time.sleep(20)"])
         try:
-            self.ob.DEVICE_LOCK.write_text(
+            self._lock_file().write_text(
                 json.dumps({"pid": proc.pid, "started": "test"}))
-            busy = self.ob._device_busy()
+            busy = self.ob._device_busy(self.SERIAL)
             self.assertIsNotNone(busy)
             self.assertIn("busy", busy)
         finally:
@@ -289,15 +338,67 @@ class DeviceLockTests(unittest.TestCase):
             proc.wait()
 
     def test_stale_lock_reclaimed(self):
-        self.ob.DEVICE_LOCK.write_text(
+        self._lock_file().write_text(
             json.dumps({"pid": 999999, "started": "test"}))
-        self.assertIsNone(self.ob._device_busy())
-        self.assertFalse(self.ob.DEVICE_LOCK.exists())
+        self.assertIsNone(self.ob._device_busy(self.SERIAL))
+        self.assertFalse(self._lock_file().exists())
 
     def test_self_leak_reclaimed(self):
-        self.ob.DEVICE_LOCK.write_text(
+        self._lock_file().write_text(
             json.dumps({"pid": os.getpid(), "started": "test"}))
-        self.assertIsNone(self.ob._device_busy())
+        self.assertIsNone(self.ob._device_busy(self.SERIAL))
+
+
+class DeviceLaneRoutingTests(unittest.TestCase):
+    """Tier 2 lane routing: every adb call must target the device bound to
+    the CURRENT THREAD, and threads must not interfere with each other."""
+
+    def test_get_device_defaults_to_wsa(self):
+        # a thread that never called set_device keeps the historical default
+        self.assertEqual(b.get_device(), b.WSA_SERIAL)
+
+    def test_set_device_binds_current_thread(self):
+        b.set_device("emulator-5556")
+        self.addCleanup(b.set_device, b.WSA_SERIAL)
+        self.assertEqual(b.get_device(), "emulator-5556")
+
+    def test_threads_route_independently(self):
+        """Two threads bound to different devices must each see their own
+        serial and their own dump cache — never the other lane's."""
+        import threading
+        seen = {}
+
+        def _worker(serial):
+            b.set_device(serial)
+            seen[serial] = b.get_device()
+            # cache is thread-local: writing here must not be seen by the
+            # sibling thread
+            cache = b._cache()
+            cache["xml"] = f"xml-for-{serial}"
+
+        t1 = threading.Thread(target=_worker, args=("emulator-5556",))
+        t2 = threading.Thread(target=_worker, args=("127.0.0.1:9999",))
+        t1.start(); t2.start(); t1.join(); t2.join()
+        self.assertEqual(seen["emulator-5556"], "emulator-5556")
+        self.assertEqual(seen["127.0.0.1:9999"], "127.0.0.1:9999")
+
+    def test_adb_targets_bound_device(self):
+        """adb() must pass -s <bound serial> for the calling thread."""
+        captured = {}
+
+        def fake_run(cmd, *a, **k):
+            captured["cmd"] = cmd
+            return mock.Mock(returncode=0, stdout="", stderr="")
+
+        b.set_device("emulator-5556")
+        try:
+            with mock.patch.object(b.subprocess, "run", side_effect=fake_run):
+                b.adb("shell", "true")
+        finally:
+            b.set_device(b.WSA_SERIAL)
+        self.assertIn("-s", captured["cmd"])
+        self.assertEqual(captured["cmd"][captured["cmd"].index("-s") + 1],
+                         "emulator-5556")
 
 
 if __name__ == "__main__":

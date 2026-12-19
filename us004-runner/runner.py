@@ -89,6 +89,11 @@ def node_center(xml, text):
     if not m:
         return None
     x1, y1, x2, y2 = map(int, m.groups())
+    if x2 <= x1 or y2 <= y1:
+        # system overlays (e.g. the permission prompt) can report zero-area
+        # bounds that uiautomator cannot resolve; tapping there is always
+        # wrong, so treat the node as untappable
+        return None
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
@@ -102,14 +107,64 @@ def _wait_until(predicate, budget_s, poll_s=0.4):
     return False
 
 
+def _grant_game_permissions():
+    """Pre-grant the game's runtime permissions (pm grant works without
+    root for these compat-permission cases on API 30+). Cheap and
+    idempotent; failures are ignored — the launch retry below copes."""
+    for perm in ("android.permission.READ_EXTERNAL_STORAGE",
+                 "android.permission.ACCESS_MEDIA_LOCATION"):
+        b.adb("shell", "pm", "grant", b.PKG, perm, check=False)
+
+
+def _dismiss_launch_dialogs(budget_s=6.0):
+    """First launches on a fresh device can sit behind a transient system
+    dialog (verified live in the second AVD lane):
+      * the OS legacy-permission review prompt — the game's process dies
+        while it is up, and uiautomator reports its buttons as zero-area;
+        its Continue button sits bottom-right, just above the nav bar.
+    HANDLING RULE: only the permissioncontroller prompt is dismissed. The
+    game's own dialogs (e.g. "Discard current substrate?") are NEVER
+    touched: tapping their buttons or pressing Back can destroy a live
+    plate (documented harness rule — see open_substrate_screen).
+    Steady-state launches find no permissioncontroller node and return
+    immediately, so normal runs pay nothing."""
+    t_end = time.monotonic() + budget_s
+    w, h = 2560, 1440
+    try:
+        out = b.adb("shell", "wm", "size", check=False) or ""
+        m = re.search(r"Physical size: (\d+)x(\d+)", out)
+        if m:
+            w, h = int(m.group(1)), int(m.group(2))
+    except Exception:
+        pass
+    while time.monotonic() < t_end:
+        xml = b.ui_dump() or ""
+        if "permissioncontroller" not in xml:
+            return
+        # zero-area overlay buttons: Continue is bottom-right, just
+        # above the navigation bar (position derived from live size;
+        # h-80 verified live on the 2560x1440 lane)
+        b.tap(w - 40, h - 80)
+        time.sleep(1.2)
+
+
 def launch(cells=None, food=None, radius=None, settle_s=6.0):
     """(Re)launch into a fresh Quick-Sandbox plate."""
     b.ensure_connected()
     b.adb("shell", "am", "force-stop", b.PKG, check=False)
+    _grant_game_permissions()
     time.sleep(1.0)
     b.start(cells, food, radius)
     if not wait_for(lambda: app_pid() is not None, 15):
-        raise RuntimeError("PlayActivity did not start")
+        # a permission-review prompt can block the very first launch;
+        # dismiss it and relaunch (grants survive, so the retry is clean)
+        _dismiss_launch_dialogs()
+        b.adb("shell", "am", "force-stop", b.PKG, check=False)
+        b.start(cells, food, radius)
+        if not wait_for(lambda: app_pid() is not None, 12):
+            raise RuntimeError("PlayActivity did not start")
+    # the game may now sit behind its deprecated-SDK warning on first run
+    _dismiss_launch_dialogs()
     # Tier 1: adaptive settle — poll for the substrate sample overlay
     # instead of always sleeping the full budget. The overlay appearing is
     # a stronger readiness signal than the old fixed sleep, so proceeding

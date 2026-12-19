@@ -1,0 +1,4 @@
+{
+  "devices": [],
+  "_comment": "Parallel Android test lanes (Tier 2). WSA (lane 0) is always available and needs no entry here. Add one entry per EXTRA reachable Android device to run original-backend experiments on multiple devices at once, e.g. {\"serial\": \"emulator-5554\", \"name\": \"my AVD\"} or a USB phone serial. A device only becomes a lane once it answers adb; an unreachable entry degrades to fewer lanes, never fails runs. WARNING: verify touch input works on any added device before using it (uiautomator taps must register)."
+}

@@ -570,7 +570,7 @@ def _screen_blob_count(x, y, pad=90):
         from PIL import Image
 
         raw = subprocess.run(
-            [b.ADB, "-s", b.WSA_SERIAL, "exec-out", "screencap", "-p"],
+            [b.ADB, "-s", b.get_device(), "exec-out", "screencap", "-p"],
             capture_output=True, timeout=30).stdout
         img = Image.open(io.BytesIO(raw)).convert("RGB")
     except Exception:
@@ -612,7 +612,7 @@ def inspect_cell(x, y, spawn=True):
 
         from PIL import Image
 
-        raw = subprocess.run([b.ADB, "-s", b.WSA_SERIAL, "exec-out", "screencap", "-p"],
+        raw = subprocess.run([b.ADB, "-s", b.get_device(), "exec-out", "screencap", "-p"],
                              capture_output=True, timeout=30).stdout
         return Image.open(io.BytesIO(raw)).convert("RGB")
 
