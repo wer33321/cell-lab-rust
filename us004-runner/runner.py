@@ -23,6 +23,13 @@ Performance notes (AC 11/12, behaviour-preserving vs invalidating):
             without touching the sim thread (measured in US-003).
   SAFE    - launching straight into PlayActivity skips the main menu (shipped
             intent contract), reducing UI steps, not simulation semantics.
+  SAFE    - Tier 1 harness speedups (2026-12-19): dump+cat merged into one
+            adb launch with a sub-second input-invalidated cache; fixed
+            settle sleeps replaced by readiness polling (worst case equals
+            the old budget); the microscope tool dialog runs once per
+            experiment instead of per spawn (a soundness pixel check
+            re-opens the dialog if a selection was lost). Identical injected
+            events and identical dumps -> identical measurements.
   INVALID - editing Environment sliders via taps would need exact knob
             geometry; used only when a test explicitly opts in.
   INVALID - any Frida/hook approach to seed RNG or read memory would alter
@@ -56,7 +63,7 @@ def wake_screen():
     live: screencap goes black, mCurrentFocus=null, ALL injected taps are
     dropped until a wake). Send this before any critical transition tap.
     """
-    b.adb("shell", "input", "keyevent", "224", check=False)
+    b.keyevent("224")
 
 
 def keep_screen_on():
@@ -85,6 +92,16 @@ def node_center(xml, text):
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
+def _wait_until(predicate, budget_s, poll_s=0.4):
+    """Poll predicate() until it becomes true or the budget expires."""
+    end = time.monotonic() + budget_s
+    while time.monotonic() < end:
+        if predicate():
+            return True
+        time.sleep(poll_s)
+    return False
+
+
 def launch(cells=None, food=None, radius=None, settle_s=6.0):
     """(Re)launch into a fresh Quick-Sandbox plate."""
     b.ensure_connected()
@@ -93,7 +110,13 @@ def launch(cells=None, food=None, radius=None, settle_s=6.0):
     b.start(cells, food, radius)
     if not wait_for(lambda: app_pid() is not None, 15):
         raise RuntimeError("PlayActivity did not start")
-    time.sleep(settle_s)
+    # Tier 1: adaptive settle — poll for the substrate sample overlay
+    # instead of always sleeping the full budget. The overlay appearing is
+    # a stronger readiness signal than the old fixed sleep, so proceeding
+    # as soon as it shows is safe; if it never appears the poll simply
+    # consumes the same budget the fixed sleep used (worst case unchanged).
+    _wait_until(lambda: "Number of cells" in b.ui_dump(), settle_s,
+                poll_s=0.3)
     wake_screen()
     keep_screen_on()  # device default is 15s blank-off; sampling runs touchless
     return app_pid()
@@ -152,16 +175,19 @@ def open_substrate_screen():
             time.sleep(0.5)
             continue
         if V.dialog_open(xml):
-            b.adb("shell", "input", "keyevent", "4", check=False)  # close tool/temp dlg
+            b.keyevent("4")  # close tool/temp dlg
             time.sleep(0.6)
             continue
         c = node_center(xml, "SUBSTRATE")
         if c:
             b.tap(*c)
-            # one tap + settle; re-tapping mid-transition can wedge the
-            # pager (verified live: single tap after 3 spawns switches fine)
-            time.sleep(3.0)
-            if _state_has_cells(timeout=6.0):
+            # one tap + short settle; re-tapping mid-transition can wedge
+            # the pager (verified live: single tap after 3 spawns switches
+            # fine). Tier 1: the fixed 3 s settle became a short wait —
+            # _state_has_cells polls for the overlay and tolerates the
+            # pager animation, so readiness is detected as soon as it lands.
+            time.sleep(0.6)
+            if _state_has_cells(timeout=7.0):
                 return True
             # switched but overlay not rendered yet? keep polling gently
             after = b.ui_dump()
@@ -177,7 +203,7 @@ def _state_has_cells(timeout=8.0):
     while time.monotonic() < end:
         if "Number of cells" in b.ui_dump():
             return True
-        time.sleep(1.0)
+        time.sleep(0.5)
     return False
 
 

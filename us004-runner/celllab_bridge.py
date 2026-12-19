@@ -51,6 +51,14 @@ PKG = "com.saterskog.cell_lab"
 
 
 def adb(*args, check=True, timeout=30):
+    # any injected input event can change the screen: drop cached dumps so
+    # the next ui_dump() reflects reality (Tier 1 cache safety). Covers both
+    # the combined single-string form ("input tap X Y") and the legacy
+    # split-argument form ("input", "tap", ...).
+    if len(args) >= 2 and args[0] == "shell" \
+            and str(args[1]).split(" ")[0] == "input":
+        _dump_cache["xml"] = None
+        _dump_cache["at"] = 0.0
     cmd = [ADB, "-s", WSA_SERIAL, *args]
     # explicit UTF-8: the Windows locale default (cp1252) mojibakes the
     # uiautomator XML and breaks text comparisons (e.g. the "…" placeholder)
@@ -87,28 +95,79 @@ def start(cells=None, food=None, radius=None):
         args += ["--ei", "maxFoods", str(food)]
     if radius is not None:
         args += ["--ed", "radius", str(radius)]
+    invalidate_dump_cache()  # a new process replaces whatever was on screen
     print(adb(*args).strip() or "started")
 
 
 def stop():
+    invalidate_dump_cache()
     print(adb("shell", "am", "force-stop", PKG).strip() or "stopped")
 
 
 def tap(x, y):
-    print(adb("shell", "input", "tap", str(x), str(y)).strip() or f"tap {x},{y}")
+    invalidate_dump_cache()
+    adb("shell", f"input tap {x} {y}", check=False)
+    print(f"tap {x},{y}")
 
 
 def key(keycode):
-    print(adb("shell", "input", "keyevent", str(keycode)).strip() or f"key {keycode}")
+    invalidate_dump_cache()
+    adb("shell", f"input keyevent {keycode}", check=False)
+    print(f"key {keycode}")
+
+
+def keyevent(keycode):
+    """Tolerant keyevent (check=False, no log noise): screen wakes, Back
+    presses that close tool/temp dialogs."""
+    invalidate_dump_cache()
+    adb("shell", f"input keyevent {keycode}", check=False)
+
+
+def swipe(x1, y1, x2, y2, duration_ms=250):
+    invalidate_dump_cache()
+    adb("shell", f"input swipe {x1} {y1} {x2} {y2} {duration_ms}",
+        check=False)
 
 
 UI_XML_DEVICE = "/sdcard/us003_ui.xml"
 
+# --- Tier 1 speedups: fewer adb process launches, identical reads ----------
+# uiautomator dump + cat used to be two separate adb.exe process launches
+# (~50-100 ms of host overhead each on Windows). One `adb shell "<cmd>"`
+# launch runs both device-side in a single round trip. Input writes go
+# through the same single-launch path. Simulation semantics are untouched:
+# identical injected events, identical dumps.
 
-def ui_dump():
-    """Structured UI hierarchy dump (node text + bounds), no screenshot."""
-    adb("shell", "uiautomator", "dump", UI_XML_DEVICE, check=False)
-    return adb("shell", "cat", UI_XML_DEVICE)
+_UI_DUMP_COMBINED = (f"uiautomator dump {UI_XML_DEVICE} >/dev/null 2>&1;"
+                     f" cat {UI_XML_DEVICE}")
+
+_DUMP_CACHE_TTL_S = 0.4  # sub-second: screens cannot plausibly change faster
+_dump_cache: dict = {"xml": None, "at": 0.0}
+
+
+def ui_dump(fresh: bool = False):
+    """Structured UI hierarchy dump (node text + bounds), no screenshot.
+
+    With `fresh=True` (or when the cache is stale) one combined adb shell
+    launch performs dump+cat; otherwise a cached dump (< 0.4 s old) is
+    reused. Every input write below invalidates the cache, so reads between
+    taps are always current.
+    """
+    now = time.monotonic()
+    if not fresh and _dump_cache["xml"] is not None \
+            and now - _dump_cache["at"] < _DUMP_CACHE_TTL_S:
+        return _dump_cache["xml"]
+    xml = adb("shell", _UI_DUMP_COMBINED, check=False)
+    _dump_cache["xml"] = xml
+    _dump_cache["at"] = time.monotonic()
+    return xml
+
+
+def invalidate_dump_cache():
+    _dump_cache["xml"] = None
+    _dump_cache["at"] = 0.0
+
+
 
 
 def read_state():

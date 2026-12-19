@@ -195,13 +195,16 @@ def apply_settings(settings):
     check_alias = {"contaminate": "add_random"}
     below_fold = ("lightT", "grav", "dens", "grad", "nitrates")
 
-    # 1. checkboxes first (they sit above the fold)
+    # 1. checkboxes first (they sit above the fold). One fresh dump feeds
+    # all checkbox reads (they were redundant per-checkbox dumps before).
+    xml = b.ui_dump(fresh=True)
     for key, value in checks.items():
         suffix = check_alias.get(key, key)
-        cur = checkbox_state(suffix)
+        _, checked = _check_bounds(xml, suffix)
         want = "true" if value else "false"
-        if cur != want:
-            applied.append(toggle_checkbox(suffix))
+        if checked == want:
+            continue  # already in the desired state: no toggle needed
+        applied.append(toggle_checkbox(suffix))
 
     # 2. on-screen sliders in document order
     scrolled = False
@@ -283,7 +286,7 @@ def ensure_no_dialog(max_tries=3, keep_cells=True):
             continue
         if not dialog_open():
             return True
-        b.adb("shell", "input", "keyevent", "4", check=False)
+        b.keyevent("4")
         time.sleep(0.8)
     return not dialog_open()
 
@@ -378,10 +381,12 @@ def _pick_dialog_item(index, name, button_suffix=None):
             if not _wait_dialog_open(timeout=6.0):
                 continue
         # let the dialog finish animating in; poll for rows instead of a
-        # fixed sleep (dump timing varies with system load)
+        # fixed sleep (dump timing varies with system load). Tier 1: start
+        # with a short settle — the dialog is usually ready immediately —
+        # and widen the waits only when rows are still missing.
         item = None
-        for _ in range(3):
-            time.sleep(0.8)
+        for settle in (0.15, 0.5, 0.9):
+            time.sleep(settle)
             item = _dialog_item_center(index)
             if item is not None:
                 break
@@ -400,7 +405,27 @@ def _pick_dialog_item(index, name, button_suffix=None):
     return {"ok": False, "reason": f"{name} dialog did not settle"}
 
 
-def select_tool(tool):
+# Tier 1: the microscope tool stays selected between calls (shipped game
+# behaviour), so re-running the whole dialog dance for every spawn of a
+# multi-spawn experiment is pure overhead. Remember the last successful
+# selection per tool_button presence and skip the dialog when it already
+# matches. `reset_tool_memory()` clears it whenever the microscope screen
+# is (re)opened, so a fresh process/tool list can never inherit a stale
+# assumption.
+_tool_memory: dict = {"tool": None}
+
+
+def reset_tool_memory():
+    _tool_memory["tool"] = None
+
+
+def _tool_button_present(xml=None):
+    return _resource_id_center(
+        xml if xml is not None else b.ui_dump(),
+        "com.saterskog.cell_lab:id/tool_button_id") is not None
+
+
+def select_tool(tool, force=False):
     """Pick a microscope tool via its dialog.
 
     Dialog items (live-verified labels in sandbox play mode):
@@ -410,17 +435,26 @@ def select_tool(tool):
       remove -> "Cell removal"
       info   -> "Cell diagnostics"  (per-cell readout overlay)
     Waits for the dialog to open/close (dumps are slow) and dismisses stale
-    dialogs first — a leftover dialog blocks every other tap."""
+    dialogs first — a leftover dialog blocks every other tap.
+
+    Tier 1 fast path: when the same tool was selected moments ago and the
+    tool button is still on screen, the dialog is skipped entirely (the
+    selection persists in the shipped UI). Pass force=True to always run
+    the full dialog."""
+    if not force and _tool_memory["tool"] == tool \
+            and _tool_button_present():
+        return {"ok": True, "tool": tool, "sticky": True}
     ensure_no_dialog()
     if not _wait_button("com.saterskog.cell_lab:id/tool_button_id"):
         return {"ok": False, "reason": "tool_button not on screen"}
-    b.tap(*_resource_id_center(b.ui_dump(),
+    b.tap(*_resource_id_center(b.ui_dump(fresh=True),
                                "com.saterskog.cell_lab:id/tool_button_id"))
     idx = TOOL_ITEMS.index(tool)
     res = _pick_dialog_item(idx, f"tool {tool}",
                             "com.saterskog.cell_lab:id/tool_button_id")
     if not res.get("ok"):
         return res
+    _tool_memory["tool"] = tool
     time.sleep(0.4)
     return {"ok": True, "tool": tool}
 
@@ -482,19 +516,84 @@ def spawn_cell(x, y):
 
     Guards against blind taps on the substrate screen: spawn coordinates are
     meaningless there, so the microscope view is verified (or opened) first
-    and the call fails explicitly if the scope view cannot be reached."""
+    and the call fails explicitly if the scope view cannot be reached.
+
+    Tier 1: the synthesizer tool stays selected between spawns in the shipped
+    UI, so the full tool dialog runs only on the first spawn (or after a
+    scope switch). A soundness check protects the fast path: when the spot
+    was provably empty before the tap AND still empty after it (nothing
+    appeared), the spawn is retried once with the full dialog — covering a
+    stale/lost tool selection that would have made the tap a blind miss.
+    The verification only ever triggers extra work; it never changes the
+    reported outcome, so legacy behaviour (tap issued => ok) holds."""
     if not in_scope_view():
         import runner
         if not runner.open_microscope():
             return {"ok": False, "reason": "scope view unreachable; "
                     "spawn tap would be blind"}
+        reset_tool_memory()  # fresh scope screen: dialog state unknown
         time.sleep(0.8)
     r = select_tool("cell")
     if not r.get("ok"):
         return r
+    # soundness baseline: was the spot empty before the tap?
+    before = _screen_blob_count(x, y)
     b.tap(x, y)
     time.sleep(1.0)
+    if before == 0:
+        # provably-empty spot: a successful spawn must leave a blob behind.
+        # None (screenshot channel down) or any blob present => accept.
+        after = _screen_blob_count(x, y)
+        if after == 0:
+            # nothing appeared: the sticky tool may have been lost — retry
+            # once with the full dialog, then accept as before (the outcome
+            # matches the legacy tap-only behaviour)
+            reset_tool_memory()
+            r = select_tool("cell", force=True)
+            if r.get("ok"):
+                b.tap(x, y)
+                time.sleep(1.0)
     return {"ok": True, "spawned_at": [x, y]}
+
+
+def _screen_blob_count(x, y, pad=90):
+    """Count non-background blobs near (x, y) in one screencap.
+
+    Returns None when the screenshot/PIL channel is unavailable (callers
+    must treat None as 'cannot verify', never as failure). Blob detection
+    mirrors _blob_center_near: substrate is pale blue, cells/food are darker
+    or coloured, the black plate outline is excluded."""
+    try:
+        import io
+        import subprocess
+
+        from PIL import Image
+
+        raw = subprocess.run(
+            [b.ADB, "-s", b.WSA_SERIAL, "exec-out", "screencap", "-p"],
+            capture_output=True, timeout=30).stdout
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
+    except Exception:
+        return None
+    px = img.load()
+    W, H = img.size
+    x1, y1 = max(0, x - pad), max(0, y - pad)
+    x2, y2 = min(W - 1, x + pad), min(H - 1, y + pad)
+    clusters = []
+    for yy in range(y1, y2, 2):
+        for xx in range(x1, x2, 2):
+            r, g, bl = px[xx, yy]
+            if (r < 170 or g < 170 or bl < 190) and not (r < 60 and g < 60
+                                                         and bl < 60):
+                for cl in clusters:
+                    cx = sum(p[0] for p in cl) / len(cl)
+                    cy = sum(p[1] for p in cl) / len(cl)
+                    if abs(cx - xx) < 40 and abs(cy - yy) < 40:
+                        cl.append((xx, yy))
+                        break
+                else:
+                    clusters.append([(xx, yy)])
+    return len(clusters)
 
 
 def inspect_cell(x, y, spawn=True):

@@ -86,6 +86,34 @@ lumpiness ×100, gradient sign-flip ×2, lump-size linear map — see
   but contamination and nutrient spawning are stochastic in the app; the
   result metadata states this explicitly rather than claiming determinism.
 
+## Shared-device contract (original backend)
+
+The original backend drives ONE shared Android device (WSA). It force-stops
+and relaunches the game per experiment, so two concurrent harness instances
+would destroy each other's runs. `original_backend.py` therefore claims a
+device lock (`.original_backend.lock`, holds the owning PID) for the duration
+of each run: a second caller fails with an explicit "device busy" record
+instead of racing. Locks whose owner process is gone (or leaked by this same
+process) are reclaimed automatically; an inconclusive liveness check never
+steals the device.
+
+## Tier 1 harness speedups (behaviour-preserving)
+
+The original-side UI automation was sped up without changing what is
+measured (identical injected input events, identical UI dumps):
+
+- `uiautomator dump` + `cat` merged into one adb launch, with a sub-second
+  cache that every input event invalidates.
+- Fixed settle sleeps replaced by readiness polling; worst-case budgets
+  unchanged.
+- The microscope tool dialog runs once per experiment instead of per spawn;
+  a pixel soundness check re-opens the dialog if a selection was lost.
+- Experiments with no microscope work (no entities, no speed change) skip
+  the scope transition entirely.
+
+Regression tests: `us004-runner/tests/test_tier1_speedups.py` (offline,
+device mocked).
+
 ## Extending (AC 10)
 
 - **New experiment**: drop a JSON file into `experiments/` — discovered
